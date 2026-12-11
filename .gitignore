@@ -1,0 +1,8 @@
+# Grabaciones de la sesión (pesadas; viven solo en disco)
+*.mp4
+*.m4a
+# Builds que genera el dev para el paquete
+Liberacion/Compilados/
+# Temporales de Office y Windows
+~$*
+Thumbs.db

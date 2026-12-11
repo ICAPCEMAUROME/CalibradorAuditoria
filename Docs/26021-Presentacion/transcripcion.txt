@@ -1,0 +1,601 @@
+Archivo de audio
+
+Transcripción
+00:00:01 Orador 1
+Este va a estar integrado en la plataforma comercial operativa.
+00:00:06 Orador 1
+Este módulo lo que nos va a permitir es realizar las auditorías sobre los folios que fueron validados en su totalidad por la inteligencia artificial.
+00:00:16 Orador 1
+Esto sí es muy importante.
+00:00:18 Orador 1
+Tanto los que fueron aceptados como los folios que fueron rechazados.
+00:00:23 Orador 1
+Entonces únicamente vamos a considerar los folios
+00:00:28 Orador 1
+que la validación se concluyó completamente por la inteligencia artificial.
+00:00:34 Orador 1
+Y bueno para llevar a cabo este proceso vamos a contar con tres perfiles.
+00:00:40 Orador 1
+El perfil de coordinador que es de tipo A, el perfil de coordinador también pero es tipo B y un tercer este perfil que se llama calibrador.
+00:00:52 Orador 1
+Okay.
+00:00:53 Orador 1
+Los coordinadores que son tipo A y B
+00:00:56 Orador 1
+van a poder generar las muestras, realizar auditorías sobre los folios.
+00:01:04 Orador 1
+La diferencia que hay entre el coordinador tipo A y tipo B es que el tipo A va a poder reabrir los folios que ya tengan un estatus de finalizado y eso es como que independiente de que si fueron auditados por
+00:01:26 Orador 1
+un calibrador o por un coordinador, porque también pueden auditar los coordinadores.
+00:01:33 Orador 1
+Entonces, para el coordinador de tipo B, no se tendría la opción de reabrir los folios que tengan estatus de finalizado.
+00:01:44 Orador 1
+Solamente van a poder generar la muestra y realizar las auditorías.
+00:01:53 Orador 1
+Y para el caso del perfil de calibrador,
+00:01:55 Orador 1
+pues únicamente va a poder auditar los los folios.
+00:02:01 Orador 1
+Okay.
+00:02:03 Orador 1
+No sé si tengan alguna duda antes de poder avanzar.
+00:02:06 Orador 1
+Yo sí tengo duda.
+00:02:10 Orador 2
+¿A qué se refieren con reabrir los folios?
+00:02:14 Orador 1
+Bueno más adelante va a haber un módulo este en donde vamos a poder ver esa funcionalidad pero bueno no es más que por ejemplo
+00:02:25 Orador 1
+el calibrador o el coordinador auditan el folio y ya cuando terminan de auditarlo su estatus pasa a finalizado pero en la vista del coordinador tipo A va a tener la opción de reabrir el folio aunque haya finalizado esto porque puede entrar y decir ¿Sabes qué?
+00:02:47 Orador 1
+Es que no lo auditaron bien, entonces lo reabre y su estatus pasa a pendiente
+00:02:56 Orador 1
+Y lo que evaluó, o sea, todas las opciones que aparecen como los criterios van a permanecer, digamos que tal como los auditó el calibrador o el coordinador, para que cuando la persona que tenía asignado ese folio lo reabra, se dé cuenta de que mira este folio yo ya lo había auditado.
+00:03:25 Orador 1
+pero el coordinador lo reabrió porque algo encontró mal, pero bueno más adelante igual con las pantallas pues le van a entender un poco mejor.
+00:03:34 Orador 2
+Igual nada más ahí son folios, folios, o sea que se generan como un folio de calibración o te refieres a los folios de la solicitud?
+00:03:43 Orador 3
+No, ahí voy.
+00:03:46 Orador 1
+¿Cómo?
+00:03:47 Orador 3
+No, mira,, yo creo que vamos a dar un poquito.
+00:03:50 Orador 2
+Más que si va a alterar algo de eso, pero igual si van a explicar algo más de.
+00:03:55 Orador 3
+Eso, sí, mira, lo que pasa es que.
+00:03:57 Orador 2
+Si quieres no tan.
+00:03:58 Orador 3
+No para darles un contexto previo a lo que vamos a explicar, porque a lo mejor y nosotros pensamos que lo tienen, pero igual y no.
+00:04:06 Orador 3
+este El módulo que les vamos a estar presentando ahorita es el módulo de auditoría y de aquí pues vienen desarrolladas ciertas pantallas para pues llevar todo este proceso de auditorías.
+00:04:17 Orador 3
+Este proceso de auditoría esta fue creado después de que integramos la inteligencia artificial y más que nada para el entendimiento.
+00:04:26 Orador 3
+Estos folios que se van a auditar son folios que ya fueron aceptados o rechazados en su totalidad por la inteligencia artificial.
+00:04:35 Orador 3
+Es decir, el calibrador los va a auditar, pero va a auditar lo que la IA validó.
+00:04:41 Orador 3
+Vamos a decir, no sé, la IE me aceptó el CURP, entonces yo como.
+00:04:47 Orador 3
+Calibrador, voy a ver si lo que la I A hizo está correcto o incorrecto.
+00:04:53 Orador 3
+o K Por eso el reabrir el folio no se refiere a que a lo mejor está activo el folio, más bien nos estamos refiriendo a un estatus de auditoría.
+00:05:07 Orador 3
+No sé si ya quedó un poquito más claro.
+00:05:09 Orador 2
+Sí, me queda claro, ya gracias.
+00:05:11 Orador 1
+Bueno, entonces este pues vamos a comenzar.
+00:05:16 Orador 1
+ingresando con el perfil de coordinador tipo A, que en la parte superior está seleccionado la sesión, dice Elia, coordinador, ahí no sé si le pueda señalar o algo así, ella tiene un perfil de coordinador tipo A, ahí les vamos a mostrar como pues se va a generar la muestra, como se distribuyen los folios entre pues las personas que van a realizar la auditoría.
+00:05:43 Orador 1
+Una vez que ingresamos a ese módulo, pues vamos a seleccionar o va a estar seleccionada la pestaña que dice generación muestreo, que es la que está como Pember.
+00:05:54 Orador 1
+Aquí lo primero que vamos a hacer es definir el periodo de folios que queremos auditar y para ello contamos con los campos que son fecha desde y fecha desde.
+00:06:07 Orador 1
+Esta consulta la vamos a poder realizar pues considerando tres escenarios, ¿no?
+00:06:14 Orador 1
+El primer escenario es a día vencido, el segundo es fin de semana y el tercero es día festivo.
+00:06:24 Orador 1
+Por ejemplo, si queremos generar una muestra a día vencido, hoy lunes 23 de noviembre, pues vamos a seleccionar en fecha inicial el día 22 de noviembre y en el campo fecha final
+00:06:42 Orador 1
+22 de noviembre.
+00:06:44 Orador 1
+Esto porque pues únicamente queremos considerar los folios que corresponden al día anterior.
+00:06:49 Orador 1
+A eso le llamamos pues ya vencido.
+00:06:52 Orador 1
+Ahora, si queremos generar una muestra de fin de semana tomando como referencia que hoy es 23, lunes 23, perdón, pues vamos a seleccionar en el campo fecha desde 20 de viernes 20 de
+00:07:12 Orador 1
+de noviembre y en fecha hasta 22 de noviembre.
+00:07:18 Orador 1
+Ya de esta manera pues estamos considerando los folios que corresponden a estos tres días.
+00:07:24 Orador 1
+Y tenemos un tercer escenario que es cuando se presentan días festivos y por ejemplo ya ven que este dieciséis pues lo consideraron como como festivo perdón.
+00:07:37 Orador 1
+Entonces suponiendo que estamos
+00:07:40 Orador 1
+realizando la consulta un martes 17, vamos a hacer la selección de las fechas en fecha desde, vamos a poner desde el viernes 13 hasta la fecha hasta 16 de noviembre, para considerar los folios de ese periodo, entonces dependiendo de los días que necesitemos auditar, vamos a definir el rango de fechas.
+00:08:08 Orador 1
+En este caso yo creo que sería bueno que para el ejemplo y para que les podamos seguir explicando, seleccionar el ejemplo de fin de semana, en fecha desde ponemos 20 de noviembre y en fecha hasta 22.
+00:08:29 Orador 1
+Y una vez que ya seleccionamos el periodo podemos consultar la información correspondiente.
+00:08:36 Orador 1
+Abajo
+00:08:40 Orador 1
+nos va a mostrar el total de, bueno una sección de indicadores, abajo de esa consulta hay una sección de indicadores, nos va a mostrar el total de folios que fueron validados en su totalidad por la inteligencia artificial durante ese periodo que nosotros hicimos la pues la consulta, después el los dos siguientes recuadros son indicadores que nos van a mostrar cuántos de
+00:09:07 Orador 1
+esos folios fueron aceptados y cuántos fueron rechazados por la I.
+00:09:14 Orador 1
+Estos indicadores la verdad es que nada más son informativos y bueno nos van a bueno al coordinador le va a permitir pues conocer la cantidad de folios disponibles hasta ese momento con base a la pues a la consulta.
+00:09:33 Orador 1
+O sea, hasta aquí todavía no estamos dando
+00:09:37 Orador 1
+determinando cuántos folios se van a auditar sino que estamos únicamente consultando el total de folios que cumplen con pues con el criterio de la consulta que hicimos en la parte de arriba ¿ okay?
+00:09:51 Orador 1
+No sé si tengan alguna duda o puedo avanzar.
+00:09:59 Orador 4
+Ahí la consulta se hace hasta que se selecciona una fecha hasta o porque veo que no hay algún botón como que.
+00:10:09 Orador 1
+Que te diga este consultar.
+00:10:11 Orador 4
+Ajá.
+00:10:12 Orador 4
+Ya ven que el reporte que se hizo hay uno como que de limpiar filtros y así algo así.
+00:10:19 Orador 4
+Entonces aquí como que no hay, entonces hasta que seleccionen las 2 fechas ya se hace la consulta.
+00:10:24 Orador 1
+Ajá, como automáticamente aparecería abajo pues los folios validados en su totalidad por la IA.
+00:10:30 Orador 1
+Esta información se actualizaría como pues automáticamente.
+00:10:34 Orador 4
+Okay va.
+00:10:37 Orador 1
+Bueno, este, ahora debajo de esos indicadores vamos a encontrar dos secciones, una que dice muestra APK WEA y otra que dice muestra afore móvil.
+00:10:50 Orador 1
+Y bueno, por el momento la sección de afore móvil va a estar pues deshabilitada, ya ya después les diremos este cuál sería la funcionalidad.
+00:11:00 Orador 1
+Y bueno, por ahora vamos a trabajar únicamente con la muestra del APK y
+00:11:06 Orador 1
+Y WEA, aquí vamos a visualizar pues el origen de los folios que vamos a considerar donde está la etiqueta como verde.
+00:11:15 Orador 1
+Ahí dice cuál es el origen que puede ser a Pk nada más o WEA o ambas.
+00:11:22 Orador 1
+Ajá.
+00:11:24 Orador 1
+Y debajo de esa ese título y esa etiqueta vamos a encontrar una otra etiqueta que dice configuración predeterminada.
+00:11:34 Orador 1
+¿Esto qué significa?
+00:11:37 Orador 1
+Bueno, independientemente de la cantidad de folios que hayamos consultado en los indicadores, nosotros tenemos definida una muestra de 80 folios, de los cuales 40 van a ser folios aceptados y 40 rechazados por la inteligencia artificial.
+00:11:57 Orador 1
+Por ejemplo, aunque los indicadores arriba tengamos una cantidad mayor a los folios,
+00:12:04 Orador 1
+eso no significa que vamos a auditar toda esa cantidad, o sea nada más la muestra sería 80 folios, 40 aceptados y 40 rechazados, si estamos, si el coordinador está de acuerdo con esta configuración simplemente va a seleccionar el botón de generar muestra, pero este bueno generar muestra no sé si le puedas dar
+00:12:37 Orador 1
+Y bueno, el sistema debe obtener los folios que corresponden al periodo de consulta definido en el primer bloque.
+00:12:46 Orador 1
+Este y la cantidad que serían 80 en total, 40 aceptados y 40 rechazados y se muestran en la parte de abajo.
+00:12:57 Orador 1
+Pero ¿Qué pasa si necesitamos auditar una cantidad?
+00:13:02 Orador 1
+Pues diferente.
+00:13:04 Orador 1
+de esos folios.
+00:13:05 Orador 1
+Pues para eso nosotros contamos con un botón de editar y bueno no sé lo seleccionamos y bueno al consultar esos indicadores identificamos que una una pues una cantidad este que se estaría validando ¿no?
+00:13:31 Orador 1
+tanto de los aceptados como de los rechazados, pero lo que queremos a lo mejor es ampliar o reducir esa cantidad.
+00:13:41 Orador 1
+Y entonces ahí vamos a poder modificar la cantidad de los folios que queremos recibir aceptados y rechazados y que queremos incluir en esta en esta muestra.
+00:13:52 Orador 1
+Por ejemplo, en lugar de auditar 40 aceptados y 40 rechazados, no sé, podríamos definir 60 y 60
+00:14:07 Orador 1
+Y ya pues el total de la muestra son ciento veinte.
+00:14:12 Orador 1
+También ahí arribita dice que podemos definir el origen de dónde queremos tomar esa muestra de la PK, de WEA o de ambos.
+00:14:21 Orador 1
+Y bueno, ya eso es a criterio del coordinador.
+00:14:24 Orador 1
+Si selecciona una o las dos, le da este en
+00:14:31 Orador 1
+Actualizar muestra y bueno, una vez que ya realizamos los ajustes, seleccionamos la opción que les decía de auditar muestra y de esta forma pues no estaríamos como que limitando al coordinador a que utilice siempre los 80 folios de la configuración predeterminada, sino que podemos ajustar
+00:15:03 Orador 1
+la cantidad, el origen, pues con base ahora sí que a las necesidades de y a la capacidad sobre todo de que puedan auditar porque no siempre tienen la misma cantidad de calibradores o de personas que puedan estar haciendo la auditoría.
+00:15:22 Orador 1
+Okay, bueno también tenemos otra manera de generar la muestra y es reutilizando los parámetros
+00:15:32 Orador 1
+y esta se encuentra seleccionando el botón de pues de historial.
+00:15:39 Orador 1
+Esto sirve porque no sé, si por ejemplo anteriormente utilizamos una configuración que nos funciona para la muestra que queremos generar actualmente, pues no necesitamos volver a capturar todas las cantidades en el botón de editar, este únicamente entramos a ese apartado, ubicamos
+00:16:01 Orador 1
+la configuración que pues que podría quedar para la nueva configuración, selecciono la acción que dice reutilizar parámetros y lo que sucede es que se genera un nuevo registro en la parte de arriba, pero si se dan cuenta en la primera, en el primer campo que se dice fecha de configuración,
+00:16:30 Orador 1
+debe de tener la fecha que yo definí en la consulta en el primer bloque.
+00:16:47 Orador 1
+Bueno, luego nosotros ya tenemos este generados todos los folios y en la parte de abajo, en la tablita, está la fecha de solicitud, la fecha firma de solicitud a eso se refiere, el número de folio, la nómina de la
+00:17:06 Orador 1
+B, el resultado de la IA que puede ser aceptado, rechazado, el origen que puede ser APK, FUEA y ya.
+00:17:16 Orador 1
+El estatus, por ahora, todos van a estar en pendiente porque hasta el momento no han sido auditados por ningún calibrador o incluso ningún coordinador porque también lo puede auditar y el campo que dice asignación está vacío por ahora, porque ahí
+00:17:37 Orador 1
+tendría que aparecer el nombre del calibrador o del coordinador que va a auditar ese ese folio.
+00:17:47 Orador 1
+Y bueno para poder hacerlo vamos a seleccionar el botón de autoasignar folios.
+00:17:55 Orador 1
+Y aquí el sistema pues nos va a mostrar un listado de los coordinadores y calibradores que puedan participar en esta auditoría.
+00:18:04 Orador 1
+Aquí la función del pues del coordinador que es el responsable de asignar estos folios.
+00:18:12 Orador 1
+Es este seleccionar de esa lista cuáles van a ser las personas que van a participar en esta auditoría.
+00:18:21 Orador 1
+Y bueno también es importante que recordemos que quienes pueden hacer esta asignación van a ser los coordinadores de tipo A y B.
+00:18:30 Orador 1
+Entonces una vez que ya haya seleccionado de la lista
+00:18:33 Orador 1
+los nombres de estos eh coordinadores y calibradores ya va a seleccionar el botón de repartir automáticamente.
+00:18:44 Orador 1
+Cuando le de repartir automáticamente con base a los coordinadores y calibradores que haya seleccionado los va a repartir de manera como justa ¿No?
+00:18:56 Orador 1
+O sea si fueron dos bueno entonces le voy a dar mitad y mitad y así.
+00:19:01 Orador 1
+Entonces ya lo vemos ahí como
+00:19:04 Orador 1
+asignar.
+00:19:06 Orador 1
+Luego dentro de esta misma vista hay un botón que se llama ver reporte de auditoría, ese reporte de auditoría, puedes seleccionar, únicamente lo va a poder visualizar los coordinadores, no los calibradores.
+00:19:30 Orador 1
+y bueno ¿Para qué va a servir este este reporte?
+00:19:35 Orador 1
+Bueno pues su finalidad es que el área de operaciones necesita consultar el estatus de todos los folios que se han ido ahoritando.
+00:19:47 Orador 1
+Poder descargar un reporte y compartirlo con contraloría para que ellos le den como seguimiento.
+00:19:54 Orador 1
+Déjenme meto a ese
+00:20:00 Orador 1
+reporte se puede entrar desde la generación del muestreo, seleccionando ese botón o en la pestaña de arriba que dice reporte detallado, al lado del botón de consulta general, que es la primera parte que ya se desarrolló, ahí podemos también pues entrar ¿no?
+00:20:21 Orador 1
+Y bueno está compuesto por una sección de filtros de búsqueda, puedes seleccionar la fecha de solicitud desde hasta
+00:20:30 Orador 1
+Seleccionar el filtro de observaciones que puede ser aceptado, rechazado, esto es con base a la auditoría que más adelante se les va a explicar, la revisión documental y el estatus que puede ser finalizado, pendiente o revisión, o sea la finalidad de esto es que el equipo de operaciones seleccione el estatus de finalizado porque son los trámites que
+00:20:56 Orador 1
+que se supone que ya están ya han sido habilitados para que lo pueda pueda seleccionar el botón de consultar y le muestre únicamente pues esos folios ¿No?
+00:21:05 Orador 1
+Con ese estatus y demás lo exporte en formato Excel eso sería como únicamente la funcionalidad de pues de ese reporte.
+00:21:18 Orador 1
+No sé si tengan alguna otra duda.
+00:21:27 Orador 2
+No de mi parte no?
+00:21:30 Orador 1
+Bueno entonces ahora vamos a regresar al muestreo diario pero vamos a ingresar con un perfil de calibrador aquí recordemos que también puede ingresar el coordinador tipo A y coordinador tipo B porque ellos también pueden este asignarles folios para que los auditen y bueno esta pantalla
+00:21:54 Orador 1
+Ahorita entramos como calibradores, entonces si se dan cuenta la pestaña de generación de muestreo está deshabilitada y únicamente tiene habilitada la pestaña de muestreo diario, las que están al lado, o sea también se tienen que pintar pero pues por el momento no tienen funcionalidad.
+00:22:13 Orador 1
+En la primera sección vamos a tener filtros de consulta, que es el folio, fecha desde, fecha hasta
+00:22:23 Orador 1
+la nómina de la P y el estatus que puede ser pendiente en revisión y finalizar.
+00:22:30 Orador 1
+Aquí puede ver en este caso el calibrador todos los folios que ya auditó o los folios que recién le han asignado.
+00:22:39 Orador 1
+En este caso bueno pues podría ser que recientemente le asignaron esos folios y viene pues la fecha de solicitud, el folio, la nómina, el resultado de
+00:22:52 Orador 1
+De la IA, el origen y el estatus en revisión podría aparecer este pendiente en revisión o finalizado, si es que a lo mejor consulta este o visualiza los folios anteriores, pudiera ser que a lo mejor le faltó alguno y todavía esté pendiente, entonces todos esos todavía los podría visualizar y en la acción.
+00:23:22 Orador 1
+Hay un enlace que dice ahorita el expediente y bueno, eso ya se los explicaría.
+00:23:30 Orador 3
+Bueno, aquí nada más para aclarar, a los calibradores solamente le van a aparecer los folios que les fueron asignados.
+00:23:38 Orador 3
+Por el contrario, si eres un coordinador te va a aparecer todos los folios del muestreo.
+00:23:42 Orador 3
+Si nos damos cuenta, aquí son los 80 que hicimos de la muestra o que generamos de la muestra y cuando vamos a muestreo diario.
+00:23:49 Orador 3
+Pues vamos a ver la vista del coordinador, que pues son los 80 folios que se generaron, pero en caso de que yo sea el calibrador, pues solamente se me van a me voy a poder visualizar 40 folios que fueron los que se me asignaron a mí.
+00:24:03 Orador 3
+Sí, ahora pasamos al auditar expediente.
+00:24:08 Orador 3
+Como ya lo habíamos comentado anteriormente, esto es una auditoría que se realiza posteriormente a que el folio.
+00:24:16 Orador 3
+ya fue aceptado o rechazado por la inteligencia artificial.
+00:24:20 Orador 3
+¿Esto qué quiere decir?
+00:24:22 Orador 3
+Que pues al final de cuentas ya finalizó el trámite, entonces pues en teoría los documentos debieran de estar capturados, pero pues dependiendo de qué tipo de trámite sea, es la cantidad de documentos que vamos a evaluar.
+00:24:39 Orador 3
+Sabemos que depende mucho si es un registro, un traspaso, qué tipo de traspaso es
+00:24:44 Orador 3
+O si en dado caso a lo mejor se canceló en el flujo por consumir el máximo de intentos.
+00:24:51 Orador 3
+Entonces, pues todo va a depender de el escenario para saber cuántos documentos se van a validar.
+00:24:58 Orador 3
+Primero que nada, tenemos una sección que es como información general del expediente o del folio, más bien es el número de folio.
+00:25:08 Orador 3
+su estatus de la auditoría, recordemos que esto es un estatus de auditoría, pueden ser pendientes en revisión o finalizada, el origen que si viene de la APK o de la UEA, el AP que lo realizó, la zona y la sucursal.
+00:25:25 Orador 3
+También tenemos el botón de volver a bandeja en dado caso que queramos regresar a la pantalla principal del muestreo diario.
+00:25:33 Orador 3
+Tenemos unas instrucciones que nos están indicando que tenemos que evaluar todos los documentos y además obligatoriamente también tenemos que evaluar la geolocalización de esto de este folio para nosotros poder finalizar la auditoría.
+00:25:50 Orador 3
+Tenemos un contador que no se va que se va a estar actualizando conforme nosotros vayamos evaluando o los calibradores vayan evaluando este trámite o este folio.
+00:26:01 Orador 3
+Tenemos 2 pestañas que es la revisión documental, donde se incluyen todos los documentos y la geolocalización de documentos, que bueno, pues son las coordenadas de la captura de ellos.
+00:26:15 Orador 3
+En la parte izquierda tenemos un listado de los documentos del expediente.
+00:26:21 Orador 3
+En el medio tenemos un visor donde nos está mostrando el resultado de la IA, si este documento fue aceptado o rechazado.
+00:26:30 Orador 3
+Y en dado caso de ser rechazado, pues nos va a estar mostrando también sus observaciones de la inteligencia artificial.
+00:26:37 Orador 3
+Y del lado derecho tenemos la evaluación del calibrador.
+00:26:40 Orador 3
+Aquí ya el calibrador va a decidir si lo que validó o revisó la inteligencia artificial estuvo correcto o incorrecto.
+00:26:50 Orador 3
+Vamos a empezar con el primer escenario, que sería la constancia CURP.
+00:26:54 Orador 3
+Supongamos que este pues lo revisó bien la IA, entonces vamos a darle correcto.
+00:27:00 Orador 3
+Al darle clic a guardar evaluación, observamos que se actualiza primero que nada el estatus.
+00:27:07 Orador 3
+Ya no lo tenemos como pendiente, lo tenemos en revisión e importante también decir que este estatus se actualiza en este encabezado como en el reporte detallado y en la generación de muestreo para que le aparezca también a los coordinadores.
+00:27:29 Orador 3
+Lo que vemos también que se actualiza, pues es el conteo de los documentos evaluados y en automático, al momento de yo dar clic en "Guardar evaluación", me manda a la siguiente comparativa que tengo que evaluar.
+00:27:43 Orador 3
+En este caso, pues es CURP Datos.
+00:27:46 Orador 3
+Aquí el visor va a cambiar dependiendo de lo que yo esté revisando, que pues es básicamente lo mismo que se consideró para BackOffice o como lo tenemos en BackOffice.
+00:27:58 Orador 3
+Por ejemplo, para los datos, pues se coloca el documento contra el formulario para fotografía, pues es la INE contra la foto, el video INE contra la foto más el script para los documentos PDFs, pues es el INE Anverso, reverso más el documento.
+00:28:18 Orador 3
+Todo eso pues es lo mismo, no cambia algo.
+00:28:23 Orador 3
+Pasamos a CURP de datos, vamos a decir que este.
+00:28:28 Orador 3
+Este escenario pues está incorrecto, la IA lo evaluó mal, entonces aquí en la evaluación del calibrador va a crecer y nos va a habilitar los campos de tipo de hallazgo, comentarios de hallazgo y una pregunta de si queremos marcar al asesor como riesgo.
+00:28:47 Orador 3
+Estos tres pueden ser opcional entre sí.
+00:28:51 Orador 3
+¿Qué quiere decir?
+00:28:52 Orador 3
+Que si yo le puse incorrecto
+00:28:56 Orador 3
+Y pongo tipo de hallazgo, vamos a decir que aquí pues los datos no pertenecen al titular.
+00:29:02 Orador 3
+Si yo coloco mi tipo de hallazgo, no es necesario que yo coloque un comentario, así lo puedo mandar.
+00:29:11 Orador 3
+Le voy a dar clic aquí a guardar evaluación y nos damos cuenta que esta comparativa se actualizó como registrado, que hubo ahí algún algún alguna marca en este caso.
+00:29:25 Orador 3
+De en el lado en el lado inferior o en la parte inferior tenemos una sección de hallazgos de este folio y se van a estar colocando todo lo que se vaya registrando.
+00:29:36 Orador 3
+Ahorita lo que registré fue pues que en la comparativa de CURP de datos encontramos un tipo de hallazgo: datos no pertenecen al titular, ¿de acuerdo?
+00:29:47 Orador 3
+Y en la constancia CURP, como yo evalúe que estaba correcto, pues aquí solamente aparece como evaluado pues correctamente verde.
+00:29:56 Orador 3
+Pasamos a aviso de privacidad, aquí vamos a decir que todo está correcto nuevamente y vamos viendo cómo también se van actualizando pues este contador.
+00:30:07 Orador 3
+Vamos a decir que todo está correcto.
+00:30:09 Orador 3
+Pasamos a la inversa datos, aquí nuevamente podremos decir a lo mejor que algo está incorrecto.
+00:30:17 Orador 3
+Aquí yo coloco nuevamente que a lo mejor los datos no pertenecen al titular.
+00:30:21 Orador 3
+Aquí sí decido colocar algún comentario, no son los mismos datos y quiero marcar al asesor, voy a decir que no.
+00:30:34 Orador 3
+Entonces guardo y nos damos cuenta que se vuelve a registrar un nuevo hallazgo nuevamente en donde lo encontré, qué tipo de hallazgo fue y también se colocan el comentario que yo.
+00:30:46 Orador 3
+que yo capturé.
+00:30:50 Orador 3
+Pasamos a comprobante de domicilio, está correcto, los datos aquí están correctos.
+00:30:55 Orador 3
+Pasamos a fotografía.
+00:30:57 Orador 3
+Aquí en la fotografía vamos a decir que también está incorrecto.
+00:31:01 Orador 3
+No decido poner tipo de hallazgo ni comentario, pero sí quiero marcar al asesor porque yo detecté que hubo una suplantación.
+00:31:10 Orador 3
+Entonces vamos a poner aquí algo importante es que si yo decido marcar al asesor,
+00:31:16 Orador 3
+Las observaciones de marcaje sí son obligatorias.
+00:31:20 Orador 3
+Cuando yo ponga sí, en automático tengo que seleccionar alguna de estas opciones, si no, no me va a dejar guardar la evaluación.
+00:31:31 Orador 3
+Voy a dar aquí en suplantación, voy a guardar la evaluación y observamos que aquí en fotografía marcamos al asesor como riesgo por motivo de suplantación.
+00:31:42 Orador 3
+Además de colocarlo aquí,
+00:31:45 Orador 3
+También se está colocando en el encabezado una marca de asesor marcado por su plantación.
+00:31:54 Orador 3
+Nos vamos a video, vamos a decir que aquí también no hubo suplantación, pero aquí yo sí decido colocar o rellenar todo tipo de hallazgo, vamos a decir que no es la persona visible, es distinta a la ID, no se parecen, si quiero marcar al asesor,
+00:32:14 Orador 3
+¿Por qué lo quiero marcar?
+00:32:15 Orador 3
+Pues también por su plantación y voy a guardar la evaluación.
+00:32:18 Orador 3
+Todo lo que yo vaya marcando se va a ir registrando en los hallazgos.
+00:32:23 Orador 3
+Si nos damos cuenta aquí nuevamente vemos dónde se encontró el hallazgo, qué tipo de hallazgo fue, qué comentario capturé y además la marca de riesgo.
+00:32:34 Orador 3
+Y nos damos cuenta que, bueno, en cualquiera de esos cuatro escenarios se tiene que plasmar en esta sección y que sí se puede colocar.
+00:32:44 Orador 3
+O sea que no son, no son, no son obligatorios entre sí, a excepción de el marcaje de riesgo, que forzosamente se tienen que se tiene que marcar la observación.
+00:32:57 Orador 3
+o KY aquí, como yo tengo 2 marcajes, pero son por suplantación, que es el mismo tipo de marcaje, solamente aquí se va a colocar, pues una vez o k nos vamos a la solicitud, aquí vamos a decir que todo está correcto.
+00:33:12 Orador 3
+Después el DRN, vamos a guardarlo como correcto en excepción de video igual y en enrolamiento voy a decir que está incorrecto, que sí quiero marcar al asesor y lo quiero marcar porque alteró los documentos.
+00:33:27 Orador 3
+Vamos a decir que la firma pues es diferente.
+00:33:29 Orador 3
+Guardamos la evaluación, ya tenemos 33 marcajes para el asesor, 2 de suplantación y una para documentos alterados.
+00:33:39 Orador 3
+Lo que va a pasar aquí es que.
+00:33:42 Orador 3
+Solamente vamos a tener un indicador como asesor marcado, pero sí se van a colocar las 2 observaciones diferentes: suplantación y documentos alterados.
+00:33:54 Orador 3
+De acuerdo, aquí yo ya terminé de evaluar todos los documentos, pero si nos damos cuenta, aunque yo ya haya terminado, el botón de finalizar auditoría no se ha habilitado.
+00:34:06 Orador 3
+¿Por qué?
+00:34:07 Orador 3
+Porque como les comenté al principio, la geolocalización es obligatoria.
+00:34:14 Orador 3
+¿Antes de pasar a la otra pantalla, tendrán alguna duda de aquí?
+00:34:21 Orador 4
+De mi parte no está bien.
+00:34:25 Orador 3
+Un poco de la mía.
+00:34:26 Orador 2
+En la parte de arriba, Carol, donde se muestra este cuando es un asesor marcado y yo entro a otro folio de ese mismo.
+00:34:37 Orador 3
+Asesor, va a salir la misma etiqueta o solo es por folio?
+00:34:43 Orador 3
+No, la marcación es porfolio.
+00:34:52 Orador 3
+Bueno, no sé si tengan alguna duda, o k, voy a continuar.
+00:35:00 Orador 3
+Después pasamos a geolocalización de documentos.
+00:35:04 Orador 3
+Aquí en geolocalización, la parte de arriba no cambia, pero hacia abajo nos aparece una tabla.
+00:35:12 Orador 3
+Aquí nos muestra todos los documentos que fueron capturados.
+00:35:15 Orador 3
+Su fecha, hora, coordenadas de latitud y longitud con la comparativa del domicilio de con el del domicilio del asesor.
+00:35:26 Orador 3
+Aquí porque lo hicimos así para que visualmente para el calibrador fuera más sencillo a primera vista, pues ver dónde hay coincidencia, ¿no?
+00:35:37 Orador 3
+De igual forma, nosotros también colocamos otra columna que dice coincidencia con domicilio del asesor aquí.
+00:35:44 Orador 3
+Si en dado caso no coinciden, pues va a aparecer sin coincidencia.
+00:35:49 Orador 3
+En caso de que sí coincidan, como es en el caso del enrolamiento, estamos poniendo un indicador que dice coincide con el domicilio.
+00:35:57 Orador 3
+Aquí para que lo veamos mejor, al momento de seleccionar cualquiera de estos de estos documentos perdón, se va a estar actualizando este mapa interactivo.
+00:36:12 Orador 3
+con la comparativa de dónde está el domicilio.
+00:36:16 Orador 3
+Si damos clic aquí en enrolamiento que sí tiene coincidencia, pues nos va a estar apareciendo que fue en la misma parte.
+00:36:24 Orador 3
+Tenemos aquí una sección de comparación de evidencia seleccionada, donde pues el domicilio registrado de la AP nunca va a cambiar porque va a ser el mismo siempre, pero mediante yo voy seleccionando cualquiera de los documentos, esta sección sí se me va a estar actualizando.
+00:36:39 Orador 3
+Después yo tengo la pregunta de si quiero marcar al asesor como riesgo.
+00:36:44 Orador 3
+Si nos damos cuenta, al momento de entrar en automático o por default, el sistema no tiene ninguna de las opciones seleccionadas.
+00:36:53 Orador 3
+¿Por qué?
+00:36:54 Orador 3
+Porque para mí, como sí es obligatorio, bueno, para mí no verdad, para el calibrador, sí es obligatorio validar esta parte.
+00:37:03 Orador 3
+Entonces yo necesito que realice una acción para poder finalizar la auditoría.
+00:37:10 Orador 3
+y no dar por hecho que si la revisó sin hacerlo, entonces aquí el sistema por default no va a estar seleccionado ninguno de los radio button.
+00:37:20 Orador 3
+En dado caso, en un escenario donde no haya coincidencias, pues entonces solamente me va a quedar a mí dar clic donde no lo quiero marcar y en automático el botón de finalizar auditoría se me va a habilitar.
+00:37:36 Orador 3
+Ok, aquí importante es
+00:37:38 Orador 3
+¿Para qué tenemos un botón de finalizar auditoría?
+00:37:42 Orador 3
+Porque una vez dando clic a ese botón no podemos modificar nada de la evaluación, al menos yo como calibrador no lo puedo modificar.
+00:37:51 Orador 3
+Entonces, pues bueno, es importante que antes de dar clic a este botón, pues sí nos demos una revisada antes de darle clic para ver que todo esté correcto.
+00:38:07 Orador 3
+Y en dado caso que sí haya coincidencia, como es este caso, le voy a dar que sí.
+00:38:12 Orador 3
+Si nos damos cuenta, este botón de finalizar auditoría sigue sin estar habilitado, porque como les comenté, una vez que nosotros marcamos al asesor, es obligatorio seleccionar la observación de marcaje, entonces, hasta que la seleccione, en este caso voy a dar clic en Geolocalización Residencia AP, guardo el marcaje.
+00:38:37 Orador 3
+Y bueno, aquí ya nos habilita el "Finalizar auditoría".
+00:38:42 Orador 3
+Aquí se está marcando lo que acabo de guardar.
+00:38:50 Orador 3
+Marqué al asesor en "Geolocalización residencia P".
+00:38:52 Orador 3
+En este caso la evidencia fue solicitud, aquí yo me equivoqué.
+00:38:56 Orador 3
+Aquí debería de ser en este de aquí.
+00:39:00 Orador 3
+Entonces yo le doy clic en "Sí", "Geolocalización residencia P", guardar marcaje.
+00:39:05 Orador 3
+Ya se guardó aquí en enrolamiento y si nos damos cuenta para el indicador el asesor marcado ya lo tengo como por suplantación, por documentos alterados y por geolocalización residencia AP.
+00:39:22 Orador 3
+Le voy a dar clic aquí en finalizar auditoría porque ya terminé con ella y me manda pues ya la pantalla principal del muestreo diario.
+00:39:31 Orador 3
+Vemos que el estatus cambia a finalizado.
+00:39:34 Orador 3
+Hasta aquí pues yo estoy bien, ¿verdad?
+00:39:36 Orador 3
+Yo ya terminé con esta auditoría de folio, pero a mí no me aparece la opción de reabrir, como lo mencionó Adri.
+00:39:44 Orador 3
+Entonces, en dado caso que yo me haya equivocado, por ejemplo, ahorita que sí me equivoqué porque coloqué este la marca en el documento de solicitud, pero yo como calibrador no lo puedo realizar.
+00:40:00 Orador 3
+No puedo reabrir este folio, entonces pues le comunico a mi coordinador y a mi coordinador si le va a aparecer esta opción de reabrir tanto en la sección de generación de muestreo como en el muestreo diario.
+00:40:16 Orador 3
+Todos los folios que tengan estatus finalizados les debe de aparecer esta posibilidad o esta opción para poder reabrir el folio.
+00:40:24 Orador 3
+Una vez que yo doy clic a reabrir, pues ya aparece el estatus.
+00:40:30 Orador 3
+Como pendiente y pues el calibrador o la persona que sea la responsable de auditar este folio, pues lo va a poder hacer nuevamente dando clic en auditar expediente.
+00:40:42 Orador 3
+Se guarda, se queda guardado todo lo que yo evalué, no se borra, pero bueno, pues ya sería este actividad del calibrador o el del coordinador.
+00:40:55 Orador 3
+Pues ponerse de acuerdo para ver qué es lo que van a modificar de este folio y poder finalizar la auditoría nuevamente.
+00:41:03 Orador 3
+Y hasta aquí sería la parte que le compete al módulo de auditoría.
+00:41:09 Orador 3
+Por lo pronto, no sé si tengan alguna duda.
+00:41:17 Orador 4
+Nada más para la parte de la geolocalización de documentos solamente con un este.
+00:41:27 Orador 4
+Bueno, con un registro de poner que de marcar o no o no marcar al AP ya puede finalizar la auditoría.
+00:41:39 Orador 3
+A ver, otra vez.
+00:41:41 Orador 4
+Sí, hay que este, o sea, por ejemplo, ahí se te muestra toda la los documentos, no con su localización.
+00:41:50 Orador 4
+Entonces al momento de solamente poner uno como marcar o no marcar, ya se habilita.
+00:41:56 Orador 4
+el botón de finalizar.
+00:41:57 Orador 4
+Entonces solamente con uno que selecciono.
+00:42:01 Orador 3
+Sí, sí.
+00:42:03 Orador 3
+Sí, ya con uno solamente ya le puedes marcar.
+00:42:08 Orador 4
+Okay.
+00:42:09 Orador 4
+Y si todo está bien, o sea, con que pongan en un documento nada más como que no marcar, ya está bien.
+00:42:16 Orador 3
+Sí.
+00:42:19 Orador 4
+Okay.
+00:42:24 Orador 3
+Bueno, aquí no se ha habilitado porque me fui directa a geolocalización, pero me falta evaluar todos los recursos.
+00:42:34 Orador 3
+No sé si tengan alguna otra duda.
+00:42:45 Orador 3
+Bueno, muy bien.
+00:42:52 Orador 3
+Bueno, pues entonces yo creo que quedaría mandarles por correo.
+00:42:58 Orador 3
+Bueno, esto ya también ya está documentado.
+00:43:00 Orador 3
+Ahí en Confluence, lo del reporte detallado, que es el reporte de auditorías.
+00:43:07 Orador 3
+Esa historia de usuario la podemos encontrar en el módulo de reporte detallado y las otras historias en el módulo de auditorías para que no vayamos a omitir alguna de ellas, y pues les mandamos ahí el correo con el bueno con la liga de Figma y Confluence para que nos puedan apoyar con estimación.
+00:43:31 Orador 3
+Sí.
+00:43:37 Orador 2
+Sí, muy bien, ya revisé la presentación, si surge alguna duda, pues ahí lo buscamos y estaremos comenzando a trabajar en el análisis y estimación.
+00:43:49 Orador 3
+Muy bien, ok, de acuerdo.
+00:43:51 Orador 3
+Bueno, muchas gracias entonces.
+00:43:53 Orador 2
+Gracias.
+00:43:54 Orador 2
+Gracias, cuídense mucho.
+00:43:55 Orador 2
+Muchas gracias.
+
+
+
+

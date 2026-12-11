@@ -1,0 +1,50 @@
+# Pedido 26021: Calibrador › Auditoría (HU-04 a HU-08)
+
+Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git local): especificación, plan, preguntas, documentos de negocio y paquete de liberación.
+**No es código productivo**: el código vive en los repos de abajo.
+
+## Repos
+| Repo | Ruta | Rama del pedido |
+|---|---|---|
+| PCO (front) | `C:\Invercap\InverGithub\Angular\PlataformaComercialOperativa` | `feature/calibrador-auditoria` (desde `develop`, la crea el dev) |
+| API | `C:\Invercap\InverGithub\Api_Internas\Api_PlataformaComercialOperativa` | `feature/calibrador-auditoria` (desde `develop`, la crea el dev) |
+
+## Documentos (leer antes de cada tarea)
+| Archivo | Para qué |
+|---|---|
+| `SPEC.md` | **Fuente de verdad.** Diseño = DT del arquitecto + los ajustes y decisiones de aquí. Si algo cambia, se cambia aquí primero |
+| `PLAN.md` | Fases, tareas, criterios de salida y avance |
+| `PREGUNTAS.md` | Dudas abiertas y resueltas, quién responde y qué fase bloquean |
+| `PRESENTACION-vs-DT.md` | Cruce de la sesión de soluciones (2026-11-23) contra el DT |
+| `../Docs/DefinicioNegocio/HU-04..HU-08` | HU de negocio |
+| `../Docs/26021-DefinicionTecnica/` | DT del arquitecto (8 páginas) |
+| `../Docs/DefinicioNegocio/26021 - Estimación.md` | Estimación del arquitecto (IDs A1…H5) |
+| `../Docs/26021-Presentacion/` | Grabación y transcripción de la sesión de soluciones |
+| `../Liberacion/MANIFIESTO.md` | Inventario de liberación del pedido |
+
+**Referencias en la carpeta de Reporte Detallado** (`C:\Invercap\Pedidos\ReporteDetallado`, pedido anterior, ya en producción): HU-01 y HU-02 (`Docs/DefinicioNegocio`), su liberación (`Liberacion/`, scripts 01 a 07, entre ellos el esquema `Calibrador` y `Calibrador.Sps_ReporteDetallado`) y copias de SPs existentes (`StoredProcedures/`).
+
+## Reglas de trabajo
+1. **Aprobación previa, tarea por tarea.** Nada se escribe en repos ni en scripts sin VoBo del dev.
+2. Ciclo de tarea: plan corto → VoBo → implementación → el dev prueba y revisa el diff → commit (lo hace el dev) → se actualizan PLAN, SPEC y MANIFIESTO.
+3. **Trabajo por fases.** Una fase no se cierra hasta que pasa sus pruebas de salida **y** el dev hizo el recorrido de cierre (puede explicar qué se construyó y cómo fluye el dato). Ver `PLAN.md`.
+4. La lógica difícil (universo, muestra, permisos) se escribe primero en el SPEC en pseudocódigo con ejemplos; el SQL va después del VoBo.
+5. El agente no se conecta a BD, no compila, no hace commit/push. Dice "escrito, pendiente de probar" hasta que el dev confirme.
+6. Scripts SQL: `Liberacion/Scripts` + `Liberacion/Rollback` + fila en `MANIFIESTO.md`, en el mismo paso. **Numeración propia desde 01**, independiente de Reporte Detallado. El rollback del pedido **nunca borra el esquema `Calibrador`** (lo creó Reporte Detallado y ahí vive `Sps_ReporteDetallado`).
+7. Lo que negocio no ha definido se marca `-- PENDIENTE (P-xx)` en el código y se lista en `PREGUNTAS.md`. No se inventan reglas.
+8. Una sesión de agente por fase o tarea grande; el estado vive en estos archivos, no en el chat.
+
+## Convenciones (las de HU-02, decididas para todo el pedido)
+- BD: esquema `Calibrador` (no `Aud`), SQL Server 2012 como piso, resultado `EjecucionCorrecta`/`Mensaje` en RS1, paginación `@p_Pagina`/`@p_TamanioPagina`.
+- API: un sub-módulo por pantalla (`Calibrador<Pantalla>Controller`, ruta `api/calibrador/<pantalla>`), `ExecuteStoredProcedureAsync<T>` + `TranslateMapper`, Excel como archivo directo. Sin `[Authorize]`.
+- Front: micro app `calibrador`, `features/<feature>/{data-access,ui,pages}`, tabla y paginador propios de calibrador, `matDatepicker` + `CustomDateAdapter`, `_tokens.scss`.
+- **Front sin cálculos**: el SP resuelve todo lo derivado.
+- Skills: `pco-flujo-hu`, `pco-sql`, `pco-api`, `pco-front`.
+
+## Estado (2026-12-11)
+- DT entregado; decisiones del dev registradas en `SPEC.md` y `PREGUNTAS.md`. Abiertas: P-10, P-31 y menores (P-11c, P-18, P-25, P-26). P-35 en pausa.
+- Forma de trabajo (PLAN 0.9): base de datos por capas (Fase 1); después un flujo a la vez (2A a 2D), cada uno con esqueleto SQL → API → pantalla con datos de ejemplo (.1 a .3, congela el contrato) y lógica real solo en BD (.4 y .5), que puede atrasarse sin frenar el siguiente esqueleto; QA y liberación (3). Commits por subtarea con prefijo `26021 <subtarea>`.
+- 2026-12-11: el pedido pasa a esta carpeta, con repo y numeración de scripts propios (desde 01).
+- Tarea 1.1 con VoBo (SPEC §9); perfiles nuevos 29, 30 y 31, libres en desa y producción (verificado por el dev). Solo hay desa y producción (sin QA). Los Ids de perfiles existentes difieren entre ambientes: las reglas de visibilidad usan solo 1, 29, 30 y 31.
+- **Siguiente:** tarea 1.2 (catálogos y parámetros, scripts 01 y 02). Pendiente VoBo de SPEC §8 (cierra la Fase 0).
+- Trabaja solo el dev; otro dev podría sumarse después (fases marcadas como paralelizables).
