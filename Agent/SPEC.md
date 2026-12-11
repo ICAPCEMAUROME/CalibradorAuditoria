@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.9 (2026-12-10). Borrador para VoBo del dev.
+Versión 0.17 (2026-12-11). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -34,7 +34,7 @@ Versión 0.9 (2026-12-10). Borrador para VoBo del dev.
 | AJ-06 | Regla de resultado IA (DT Datos 2.2) | Regla de §4.2 | DEC-A01 |
 | AJ-07 | Pantallas de firma 6, 23, 24, 25, 28 excluidas | Se incluyen; además el DT omitió la **26**. `ISpu_EvaluarResultado` siempre les pone estado 2, así que no cambian el resultado | Revisión del SP |
 | AJ-08 | Fecha firma con `Fn_ObtenerFechaFirmaSolicitud` por fila | Misma tabla (DEC-15 de HU-02) pero en `JOIN` por conjunto, como el SP 02, para no llamar la función por fila | Rendimiento (HB-08) |
-| AJ-09 | `Sps_ValidaPermisoAuditoria` (A2) | **Se quita.** Permisos solo en el front (§5) | P-19 |
+| AJ-09 | `Sps_ValidaPermisoAuditoria` (A2) | **Se quita.** En su lugar, la matriz de §5 vive en `Calibrador.Fn_PermisosAuditoria`: el front obedece banderas y los SPs filtran y rechazan con la misma función (§10.0, decisión de la A.1) | P-19; cambiar permisos solo en BD |
 | AJ-10 | `Spu_IniciarRevision` | **Se quita.** Pasa a *En revisión* al guardar la primera evaluación | P-22 |
 | AJ-11 | `tbl_DisponibilidadCalibrador`, `Spi_DisponibilidadCalibrador` | **Se quitan.** Todos los calibradores salen disponibles | P-08 |
 | AJ-12 | `Tbl_Dia_Inhabil` y reparto automático por festivos | **Se quita.** El coordinador elige el rango; se reparte entre los días del rango | P-07 (sesión) |
@@ -227,7 +227,7 @@ Domicilio del AP y tolerancia de "coincide": **PENDIENTE P-10**.
 | Reporte de auditorías | Sí | Sí | No |
 
 - Los Ids de los perfiles nuevos los necesita el front, así que deben ser iguales en desa y producción (DEC-A08). `PerfilUsuarioId` es IDENTITY y hay descripciones repetidas (§9.6), así que los perfiles se identifican por Id, no por nombre. **29 Coordinador A, 30 Coordinador B, 31 Calibrador** con `SET IDENTITY_INSERT` (VoBo 2026-12-11); libres en desa y producción (§9.6). En el catálogo se llaman `COORDINADOR A`, `COORDINADOR B` y `CALIBRADOR` (VoBo de Soluciones, 2026-12-11; script 04).
-- Los Ids de los perfiles **existentes** no coinciden entre desa y producción (§9.6). Por eso las reglas de visibilidad solo usan Ids iguales en los dos: *Auditoría* para 1, 29, 30 y 31; *Consulta general* oculta solo para 31; *Reporte de auditorías* para 1, 29 y 30. Ninguna regla nombra al 24 ni al 25. En la A.1 se decide si estas reglas viven en el front o salen de un SP (así, cambiar quién ve qué sería solo de BD).
+- Los Ids de los perfiles **existentes** no coinciden entre desa y producción (§9.6). Por eso las reglas de visibilidad solo usan Ids iguales en los dos: *Auditoría* para 1, 29, 30 y 31; *Consulta general* oculta solo para 31; *Reporte de auditorías* para 1, 29 y 30. Ninguna regla nombra al 24 ni al 25. Decidido en la A.1: salen de `Calibrador.Fn_PermisosAuditoria` (§10.0); cambiar quién ve qué es solo de BD.
 - Asignación de usuarios (P-32b): por script, al final, en la liberación. Se piden las nóminas a Operaciones y se arma el script en la tarea 3.3. En desa se prueba con usuarios de prueba.
 
 ---
@@ -497,7 +497,188 @@ GROUP BY PerfilUsuarioId;
 ```
 ---
 
-## 10. Historial
+## 10. Contratos de los SPs
+
+Se fija en la subtarea .1 de cada flujo y se congela al cerrar su esqueleto (.3). Después, solo cambia el interior de los SPs (.4).
+
+### 10.0 Reglas comunes
+
+- **Parámetros:** prefijo `@p_`. Todos reciben `@p_Nomina INT` (la manda el API; de ella sale el perfil). Fechas `VARCHAR(10)` `'yyyymmdd'`; vacío = `NULL`. Paginado `@p_Pagina` (1) y `@p_TamanioPagina` (10), como HU-02.
+- **RS1 siempre** `EjecucionCorrecta BIT`, `Mensaje VARCHAR(500)`. Error de negocio: `0` y en `Mensaje` el texto para el usuario, que el front muestra tal cual. Error técnico: `0` y `'[Calibrador].[Sp] ERROR: …'`. Con error se devuelven igual todos los result sets, vacíos, para no romper el `TranslateMapper` (§8.2).
+- **Front sin cálculos:** fechas ya en `dd/mm/yyyy`, textos, estatus y banderas `Puede…`/`Ver…` los entrega el SP. El front no decide nada por perfil ni por estatus: obedece banderas. Los combos de catálogos con Id fijo (estatus 1 a 3) pueden ir como constante en el front (DEC-A08).
+- **Permisos (decisión A.1, reemplaza AJ-09):** la matriz de §5 vive en un solo lugar, `Calibrador.Fn_PermisosAuditoria`. Los SPs la usan para dar banderas al front, filtrar datos (el Calibrador solo ve lo suyo) y rechazar escrituras sin permiso. Cambiar quién ve qué = `ALTER` de la función, sin tocar API ni front.
+- **Esqueleto (A.1):** los SPs de lectura arman filas de ejemplo fijas en una variable de tabla y aplican sobre ellas, de verdad, filtros, orden y paginado. Los de escritura validan de verdad y **no escriben**; su mensaje de éxito termina en `[EJEMPLO]`. Permisos y validaciones de entrada son reales desde el esqueleto. Las validaciones que dependen de datos (que exista la muestra o la configuración, días ya muestreados, disponibles, pendientes) se hacen contra los mismos datos de ejemplo, que cuadran entre SPs (muestra 1, días de hace 3 a 5, configuraciones 1 a 12, nóminas ficticias 999991 a 999994). En la A.4 cambian los datos de ejemplo por los reales y se quita `[EJEMPLO]`; las pruebas de la A.1 están en `Pruebas/A1_Pruebas_SPs_Muestreo.sql`.
+- **Mensajes:** los textos de esta sección son los finales.
+
+### 10.A Flujo A: Muestreo (HU-04 y bandeja de HU-05)
+
+**Qué SP usa cada momento de la pantalla** (el front vuelve a consultar después de guardar, regla 3 del contrato completo):
+
+| Momento | SP |
+|---|---|
+| Entrar a Calibrador (pestañas) y a Auditoría (botones) | `Sps_PermisosAuditoria` |
+| Abrir Generación de muestreo | `Sps_ConfiguracionVigente`; `Sps_IndicadoresMuestra` sin fechas (calendario); `Sps_MuestreoDiario` vista 1 |
+| Elegir las dos fechas | `Sps_IndicadoresMuestra` |
+| Modal Editar: abrir y cambiar orígenes (máximos) | `Sps_IndicadoresMuestra` con los orígenes del modal |
+| Modal Editar: Actualizar muestra | `Spi_ConfiguracionMuestra` → `Sps_ConfiguracionVigente` |
+| Modal Historial; Reutilizar parámetros | `Sps_HistorialConfiguraciones`; `Spi_ConfiguracionMuestra` con `@p_IdConfiguracionReutilizar` → los dos de nuevo |
+| Generar Muestra | `Spp_GenerarMuestra` → `Sps_MuestreoDiario` vista 1 y `Sps_IndicadoresMuestra` |
+| Modal Auto-asignar: abrir; Repartir automáticamente | `Sps_CalibradoresDisponibles`; `Spp_AsignarFolios` → `Sps_MuestreoDiario` vista 1 |
+| Ver Reporte de Auditorías | Navega con el `IdMuestra` de la vista 1 (contrato del reporte en la D.1) |
+| Muestreo diario: entrar, Consultar histórico, Limpiar | `Sps_MuestreoDiario` vista 2 |
+| Reabrir | `Spu_ReabrirFolio` (contrato en la C.1; aquí solo la bandera `PuedeReabrir`) |
+
+**Scripts:** 07 `Fn_PermisosAuditoria`, 08 `Sps_PermisosAuditoria`, 09 `Sps_IndicadoresMuestra`, 10 `Sps_ConfiguracionVigente`, 11 `Spi_ConfiguracionMuestra`, 12 `Sps_HistorialConfiguraciones`, 13 `Spp_GenerarMuestra`, 14 `Sps_CalibradoresDisponibles`, 15 `Spp_AsignarFolios`, 16 `Sps_MuestreoDiario`. Cada uno con su rollback (`DROP`).
+
+#### `Calibrador.Fn_PermisosAuditoria(@p_Nomina INT)` — función en línea
+Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esqueleto.
+
+| Columna | Tipo | Regla (§5) |
+|---|---|---|
+| `PerfilUsuarioId` | `INT` | `dbo.tbl_Usuarios` por `Nomina` con `Activo = 1`; `NULL` si no existe |
+| `VerConsultaGeneral` | `BIT` | Todos menos 31 |
+| `VerAuditoria` | `BIT` | 1, 29, 30, 31 |
+| `PuedeGenerarMuestreo` | `BIT` | 1, 29, 30 (configurar, generar y asignar). Con 0 el botón Generación de muestreo se ve deshabilitado (DEC-A12) |
+| `VerTodosLosFolios` | `BIT` | 1, 29, 30. El 31 solo ve los asignados a su nómina |
+| `PuedeAuditar` | `BIT` | 1, 29, 30, 31 |
+| `PuedeReabrir` | `BIT` | 1, 29 |
+| `VerReporteAuditorias` | `BIT` | 1, 29, 30 |
+
+#### `Calibrador.Sps_PermisosAuditoria`
+- **Parámetros:** `@p_Nomina`.
+- **RS2 (una fila):** las columnas de la función.
+- **Uso:** layout de `calibrador` (pestañas Consulta general y Auditoría, botón *Reporte de auditorías*) y botones de Auditoría.
+
+#### `Calibrador.Sps_IndicadoresMuestra`
+- **Parámetros:** `@p_Nomina`, `@p_FechaDesde`, `@p_FechaHasta` (ambas `NULL` = solo datos del calendario), `@p_IncluyeAPK BIT = 1`, `@p_IncluyeUEAP BIT = 1`.
+- **Validaciones:** una fecha sin la otra → *Selecciona la fecha desde y la fecha hasta.* · fecha inválida → *La fecha no es válida.* · desde > hasta → *La fecha desde no puede ser mayor que la fecha hasta.* · fecha futura → *No se pueden consultar fechas futuras.* · ningún origen → *Selecciona al menos un origen.*
+- **RS2 (una fila):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `FoliosValidados`, `FoliosAceptados`, `FoliosRechazados` | `INT` | `NULL` sin fechas |
+| `PeriodoDisponible` | `BIT` | 0 si el rango incluye días ya muestreados |
+| `MensajePeriodo` | `VARCHAR(500)` | `NULL` o *El periodo incluye días que ya se muestrearon: 15/11/2026, 16/11/2026.* |
+| `PuedeGenerar` | `BIT` | `PuedeGenerarMuestreo` y fechas completas y `PeriodoDisponible` y `FoliosValidados > 0` |
+| `FechaMaxima` | `VARCHAR(10)` `yyyymmdd` | Último día seleccionable (hoy) |
+
+- **RS3 (calendario):** `Fecha VARCHAR(10)` `yyyymmdd`, un renglón por día ya muestreado.
+- **Lógica real (A.4):** §4.1 puntos 1 a 4 y §4.2 (con DEC-A17), sobre los orígenes recibidos; sin las exclusiones del punto 5 (DT B1). Días usados: todos los días entre `PeriodoDesde` y `PeriodoHasta` de `tbl_Muestra`.
+- **Ejemplo:** varios días, 130 validados (85 aceptados, 45 rechazados); un solo día, 72 (35 y 37); solo hoy, 0. Con un solo origen, APK 3/4 de las cifras y UEAP el resto, para ver cambiar los máximos del modal. Tres días usados (hace 3, 4 y 5 días) para probar el calendario y el aviso.
+
+#### `Calibrador.Sps_ConfiguracionVigente`
+- **Parámetros:** `@p_Nomina`.
+- **RS2 (una fila):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `IdConfiguracionMuestra` | `INT` | `NULL` = predeterminada |
+| `IncluyeAPK`, `IncluyeUEAP` | `BIT` | Para precargar el modal Editar |
+| `FoliosAceptados`, `FoliosRechazados`, `TotalFolios` | `INT` | |
+| `UltimaEjecucion` | `VARCHAR(200)` | *Última ejecución: 08/11/2026 10:30 hrs por Martha Ruiz* o *Última ejecución: Configuración predeterminada* |
+| `MuestraConfigurada` | `VARCHAR(100)` | *Muestra configurada 80 folios (40 . 40)* |
+| `TotalConfiguraciones` | `INT` | Número del botón Historial: sin reutilizadas ni predeterminada (HU-04) |
+| `PuedeEditar` | `BIT` | `PuedeGenerarMuestreo` |
+
+- **Lógica real (A.4):** vigente = la última configuración, solo si se registró hoy (la HU fija 1 día); si no, la predeterminada de los parámetros `AUD_MUESTRA_*_DEFAULT` con ambos orígenes.
+- **Ejemplo:** una configuración personalizada de hoy. El front no distingue los casos: pinta los textos.
+
+#### `Calibrador.Spi_ConfiguracionMuestra`
+- **Parámetros:** `@p_Nomina`, `@p_FechaDesde`, `@p_FechaHasta` (el periodo de la pantalla, que se guarda como periodo auditado), `@p_IncluyeAPK BIT`, `@p_IncluyeUEAP BIT`, `@p_FoliosAceptados INT`, `@p_FoliosRechazados INT`, `@p_IdConfiguracionReutilizar INT = NULL` (con él, orígenes y cantidades salen de esa configuración y se ignoran los recibidos).
+- **Validaciones, en orden:** sin permiso → *Tu perfil no permite configurar la muestra.* · sin fechas → *Selecciona el periodo antes de configurar la muestra.* · fechas (mismos mensajes de Indicadores) · reutilizar inexistente → *La configuración que quieres reutilizar no existe.* · sin origen → *Selecciona al menos un origen.* · negativos o suma 0 → *Captura al menos un folio aceptado o rechazado.* · excede lo disponible → *Hay 85 folios aceptados disponibles; no puedes pedir 90.* (igual para rechazados).
+- **RS2 (una fila):** `IdConfiguracionMuestra INT` (`NULL` en el esqueleto).
+- **Éxito:** *Configuración guardada.* o *Se reutilizó la configuración.*
+- **Lógica real (A.4):** inserta en `tbl_ConfiguracionMuestra`; al reutilizar, con `IdConfiguracionOrigen`. Nunca edita ni borra registros anteriores.
+
+#### `Calibrador.Sps_HistorialConfiguraciones`
+- **Parámetros:** `@p_Nomina`, `@p_Pagina`, `@p_TamanioPagina`.
+- **RS2 (una fila):** `TotalRegistros INT`.
+- **RS3:** de la más reciente a la más antigua; incluye las reutilizadas (P-09).
+
+| Columna | Tipo | Formato |
+|---|---|---|
+| `IdConfiguracionMuestra` | `INT` | |
+| `FechaConfiguracion` | `VARCHAR(16)` | `dd/mm/yyyy hh:mm` |
+| `PeriodoAuditado` | `VARCHAR(23)` | `dd/mm/yyyy - dd/mm/yyyy` |
+| `Origen` | `VARCHAR(20)` | `APK`, `UEAP` o `APK y UEAP` |
+| `Muestra` | `VARCHAR(20)` | `40 / 40` |
+| `Usuario` | `VARCHAR(150)` | Nombre completo de quien configuró |
+| `Estatus` | `VARCHAR(20)` | `En curso` (la vigente) o `Histórico` |
+| `PuedeReutilizar` | `BIT` | `Histórico` y `PuedeGenerarMuestreo` |
+
+- **Ejemplo:** 12 filas (una *En curso*, una reutilizada) para probar el paginado.
+
+#### `Calibrador.Spp_GenerarMuestra`
+- **Parámetros:** `@p_Nomina`, `@p_FechaDesde`, `@p_FechaHasta`.
+- **Validaciones, en orden:** sin permiso → *Tu perfil no permite generar la muestra.* · fechas (mismos mensajes; aquí son obligatorias) · días usados → *El periodo incluye días que ya se muestrearon: 15/11/2026.* · otra generación en curso → *Otro usuario está generando una muestra. Intenta de nuevo en unos segundos.* · sin folios → *No hay folios disponibles en el periodo para generar la muestra.*
+- **RS2 (una fila):** `IdMuestra INT` (`NULL` en el esqueleto).
+- **Éxito:** *Muestra generada con 80 folios (40 aceptados y 40 rechazados).* Si no alcanzó: *Muestra generada con 72 de 80 folios: en el periodo solo había 35 aceptados y 37 rechazados disponibles.*
+- **Lógica real (A.4):** §6, con la configuración vigente; bloqueo con `sp_getapplock`; inserta muestra, folios (*Pendiente*, sin asignar, con su foto) y un renglón `GENERAR` por folio en la bitácora; si algo falla no queda muestra parcial.
+
+#### `Calibrador.Sps_CalibradoresDisponibles`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestra INT`.
+- **Validaciones:** sin permiso → *Tu perfil no permite asignar folios.* · muestra inexistente → *La muestra no existe.*
+- **RS2 (una fila):** `FoliosPorAsignar INT` (folios *Pendiente* de la muestra; es el número del texto del modal).
+- **RS3:** `Nomina INT`, `Nombre VARCHAR(150)`, `Perfil VARCHAR(50)` (`Calibrador`, `Coordinador A`, `Coordinador B`), `Disponible BIT` (siempre 1 por P-08; el front pinta verde o rojo). Orden por nombre.
+- **Lógica real (A.4):** usuarios activos con perfil 29, 30 o 31.
+- **Ejemplo:** 4 personas ficticias (nóminas 999991 a 999994), 50 folios por asignar en la muestra 1.
+
+#### `Calibrador.Spp_AsignarFolios`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestra INT`, `@p_Nominas VARCHAR(2000)` (nóminas separadas por coma).
+- **Validaciones, en orden:** sin permiso → *Tu perfil no permite asignar folios.* · muestra inexistente → *La muestra no existe.* · lista vacía → *Selecciona al menos un calibrador.* · un valor no numérico o una nómina sin `PuedeAuditar` → *La nómina 1234 no tiene perfil para auditar.* · sin pendientes → *La muestra no tiene folios pendientes por asignar.*
+- **Sin RS2.** Éxito: *Se repartieron 80 folios entre 3 calibradores.*
+- **Lógica real (A.4):** los folios *Pendiente* de la muestra (asignados o no), en orden aleatorio, por turnos entre las nóminas, también en orden aleatorio; renglón `ASIGNAR` en la bitácora. No toca *En revisión* ni *Finalizado*.
+
+#### `Calibrador.Sps_MuestreoDiario`
+- **Parámetros:** `@p_Nomina`, `@p_Vista TINYINT` (1 = tabla Folios de Generación de muestreo; 2 = bandeja de Muestreo diario), `@p_IdMuestra INT = NULL` (vista 1; `NULL` = la última), `@p_Folio VARCHAR(11)`, `@p_FechaDesde`, `@p_FechaHasta` (sobre la fecha firma), `@p_NominaAP INT`, `@p_IdEstatusAuditoria TINYINT` (1 a 3), `@p_OrdenarPor VARCHAR(30) = 'FechaSolicitud'` (lista cerrada: `FechaSolicitud`, `Folio`, `NominaAP`, `ResultadoIA`, `Origen`, `Estatus`, `Asignacion`; otro valor = `FechaSolicitud`), `@p_Descendente BIT = 1`, `@p_Pagina`, `@p_TamanioPagina`.
+- **Qué folios:** vista 1, todos los de la muestra; vista 2, los asignados de todas las muestras. Con `VerTodosLosFolios = 0` (Calibrador), en las dos vistas solo los asignados a su nómina. Desempate del orden: `IdMuestraFolio DESC`.
+- **Validaciones:** sin `VerAuditoria` → *Tu perfil no tiene acceso a Auditoría.* · fechas (mismos mensajes; aquí sí se permiten fechas pasadas de cualquier día).
+- **RS2 (una fila):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `TotalRegistros` | `INT` | Para el paginado |
+| `IdMuestra` | `INT` | Vista 1: la muestra mostrada (Auto-asignar y Ver reporte); `NULL` en vista 2 o sin muestras |
+| `PuedeAutoAsignar` | `BIT` | Vista 1: `PuedeGenerarMuestreo` y la muestra tiene folios *Pendiente* |
+| `PuedeVerReporte` | `BIT` | Vista 1: `VerReporteAuditorias` y hay muestra |
+
+- **RS3:**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `IdMuestraFolio` | `INT` | |
+| `FechaSolicitud` | `VARCHAR(10)` | `dd/mm/yyyy`, fecha firma |
+| `FolioSolicitud` | `VARCHAR(11)` | |
+| `NominaAP` | `INT` | |
+| `ResultadoIA` | `VARCHAR(10)` | `Aceptado` o `Rechazado` |
+| `Origen` | `VARCHAR(5)` | `APK` o `UEAP` |
+| `IdEstatusAuditoria`, `Estatus` | `TINYINT`, `VARCHAR(30)` | Del catálogo |
+| `Asignacion` | `VARCHAR(150)` | Nombre del responsable o `Sin asignar` |
+| `PuedeAuditar` | `BIT` | `PuedeAuditar` del perfil (con *Finalizado* también: abre en solo lectura, HU-05 CA-04) |
+| `PuedeReabrir` | `BIT` | *Finalizado* y `PuedeReabrir` del perfil |
+
+- **Lógica real (A.4):** lee `tbl_MuestraFolio` (la foto) con estatus y nombre del asignado; no consulta tablas de `dbo` salvo `tbl_Usuarios` para nombres.
+- **Ejemplo:** 80 folios de la muestra 1 (40 aceptados y 40 rechazados, para cuadrar con la generación de ejemplo) que cubren *Pendiente* sin asignar, *Pendiente* asignado, *En revisión* y *Finalizado*; APK y UEAP. Los asignados se turnan entre la nómina que consulta y tres ficticias, así que con perfil Calibrador salen solo los suyos.
+
+**Cambios respecto al DT en este flujo:**
+
+| DT | Contrato | Por qué |
+|---|---|---|
+| `Sps_ValidaPermisoAuditoria` (quitado en AJ-09) | `Fn_PermisosAuditoria` + `Sps_PermisosAuditoria` | Cambiar permisos solo en BD |
+| Fechas `DATE`, `@p_Offset`/`@p_Limit` | `VARCHAR(10)` `yyyymmdd`, `@p_Pagina`/`@p_TamanioPagina` | Patrón de HU-02 (DEC-A02, AJ-03) |
+| Indicadores: solo conteos y días usados | Más `PeriodoDisponible`, `MensajePeriodo`, `PuedeGenerar`, `FechaMaxima` | El front no calcula el estado del botón ni la fecha máxima |
+| Configuración vigente: `EsPredeterminada` | Textos `UltimaEjecucion` y `MuestraConfigurada` listos; `PuedeEditar` | Front sin cálculos |
+| Historial: `TotalConfiguraciones`, `EsReutilizada` | `Muestra` y `PuedeReutilizar`; el contador va en la configuración vigente | Lo que pinta el modal |
+| Generar: aceptados y rechazados por separado y RS3 por día | Solo `IdMuestra`; el resultado va en `Mensaje` | Ninguna pantalla muestra el detalle por día |
+| Calibradores: `FoliosPendientes` | `FoliosPorAsignar` de la muestra (RS2) | Es el número del modal; la HU no pide pendientes por persona |
+| Asignar: RS2 por folio | Sin RS2 | El front vuelve a consultar la tabla |
+| Muestreo diario: `@p_SoloUltimaMuestra`, `IdMuestra` y `NominaAsignado` por fila | `@p_Vista`; `IdMuestra` y banderas en RS2; `PuedeAuditar` por fila | Una sola forma para las dos pantallas |
+
+La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro `Spp_GenerarMuestra` (A.4, P-31). La columna Zona del reporte va en el contrato de la D.1.
+
+---
+
+## 11. Historial
 
 | Versión | Fecha | Cambio |
 |---|---|---|
@@ -516,3 +697,5 @@ GROUP BY PerfilUsuarioId;
 | 0.13 | 2026-12-11 | §9.2: `CHECK` de `PlantillaVisor`; catálogos y parámetros escritos en los scripts 01 y 02 (tarea 1.2) |
 | 0.14 | 2026-12-11 | §9.3: agregados de la tarea 1.3 (`CHECK` de origen y periodo en `tbl_Muestra`, `CHECK` de `Accion`) y nota de los índices filtrados |
 | 0.15 | 2026-12-11 | §4.2 verificada en producción (tarea 1.5); DEC-A17: folio sin validación IA queda fuera |
+| 0.16 | 2026-12-11 | §10 Contratos: reglas comunes y flujo A (tarea A.1, pendiente VoBo). Permisos en `Fn_PermisosAuditoria` (AJ-09, §5). Historial pasa a §11 |
+| 0.17 | 2026-12-11 | VoBo del contrato del flujo A. §10.0: las validaciones que dependen de datos usan los datos de ejemplo; §10.A: ejemplos alineados con los scripts 07 a 16 |
