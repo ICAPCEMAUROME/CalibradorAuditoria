@@ -419,6 +419,8 @@ Calculado: estatus del documento = sin fila vigente *Pendiente*, Correcto *Evalu
 | `NominaAsignadoNuevo` | `INT NULL` | Solo ASIGNAR |
 | `Nomina`, `Fecha` | `INT NN`, `DATETIME NN` | |
 
+Agregados en la tarea 1.3 (script `03_Calibrador_Tablas_Auditoria.sql`): `tbl_Muestra` lleva los mismos `CHECK` de origen y periodo que la configuración; `Accion` de la bitácora solo acepta las 5 acciones. Los índices únicos filtrados exigen `QUOTED_IDENTIFIER` y `ANSI_NULLS` ON en quien escribe (los SPs del pedido se crean así).
+
 ### 9.4 Parámetros (tarea 1.2)
 `AUD_MUESTRA_ACEPTADOS_DEFAULT` = 40, `AUD_MUESTRA_RECHAZADOS_DEFAULT` = 40, `AUD_DISTRIBUCION_FIN_SEMANA` = `14,13;13,14;13,13` (se confirma en la tarea A.4), `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` = `026,027,494`. La tolerancia de geolocalización se agrega en la tarea C.4 (P-10).
 
@@ -500,3 +502,4 @@ GROUP BY PerfilUsuarioId;
 | 0.11 | 2026-12-11 | §9.6 en producción (no hay QA): los Ids de perfiles existentes difieren desde el 24; reglas de visibilidad solo con 1, 29, 30 y 31 (§5, §8.3); P-35 |
 | 0.12 | 2026-12-11 | El pedido pasa a su carpeta (`Pedidos/CalibradorAuditoria`) con numeración de scripts desde 01 (AJ-05); referencias a Reporte Detallado con su ruta; 29 a 31 verificados libres |
 | 0.13 | 2026-12-11 | §9.2: `CHECK` de `PlantillaVisor`; catálogos y parámetros escritos en los scripts 01 y 02 (tarea 1.2) |
+| 0.14 | 2026-12-11 | §9.3: agregados de la tarea 1.3 (`CHECK` de origen y periodo en `tbl_Muestra`, `CHECK` de `Accion`) y nota de los índices filtrados |
