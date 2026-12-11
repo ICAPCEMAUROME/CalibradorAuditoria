@@ -48,6 +48,6 @@ Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git l
 - Tarea 1.1 con VoBo (SPEC §9); perfiles nuevos 29, 30 y 31, libres en desa y producción (verificado por el dev). Solo hay desa y producción (sin QA). Los Ids de perfiles existentes difieren entre ambientes: las reglas de visibilidad usan solo 1, 29, 30 y 31.
 - Tarea 1.2: scripts 01 (catálogos) y 02 (parámetros) ejecutados en desa (2026-12-11).
 - Tarea 1.3: script 03 (tablas de negocio) ejecutado y probado en desa (2026-12-11); pruebas en `Pruebas/03_Pruebas_Tablas_Auditoria.sql`.
-- Tarea 1.4: scripts 04 (perfiles 29 COORDINADOR A, 30 COORDINADOR B, 31 CALIBRADOR; nombres con VoBo de Soluciones), 05 (menú Calibrador) y 06 (submenú Auditoría) escritos. Pendiente de que el dev ejecute 04 y 05 en desa; el 06 se ejecuta en la A.3.
+- Tarea 1.4: scripts 04 (perfiles 29 COORDINADOR A, 30 COORDINADOR B, 31 CALIBRADOR; nombres con VoBo de Soluciones), 05 (menú Calibrador) y 06 (submenú Auditoría) ejecutados en desa (2026-12-11). El 06 se adelantó: en desa la pestaña Auditoría aparece sin pantalla hasta la A.3.
 - **Siguiente:** tarea 1.5 (verificación de la regla del resultado IA), plan para VoBo. Pendiente VoBo de SPEC §8 (cierra la Fase 0).
 - Trabaja solo el dev; otro dev podría sumarse después (fases marcadas como paralelizables).
