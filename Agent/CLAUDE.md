@@ -46,5 +46,6 @@ Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git l
 - Forma de trabajo (PLAN 0.9): base de datos por capas (Fase 1); después un flujo a la vez (2A a 2D), cada uno con esqueleto SQL → API → pantalla con datos de ejemplo (.1 a .3, congela el contrato) y lógica real solo en BD (.4 y .5), que puede atrasarse sin frenar el siguiente esqueleto; QA y liberación (3). Commits por subtarea con prefijo `26021 <subtarea>`.
 - 2026-12-11: el pedido pasa a esta carpeta, con repo y numeración de scripts propios (desde 01).
 - Tarea 1.1 con VoBo (SPEC §9); perfiles nuevos 29, 30 y 31, libres en desa y producción (verificado por el dev). Solo hay desa y producción (sin QA). Los Ids de perfiles existentes difieren entre ambientes: las reglas de visibilidad usan solo 1, 29, 30 y 31.
-- **Siguiente:** tarea 1.2 (catálogos y parámetros, scripts 01 y 02). Pendiente VoBo de SPEC §8 (cierra la Fase 0).
+- Tarea 1.2: scripts 01 (catálogos) y 02 (parámetros) ejecutados en desa (2026-12-11).
+- **Siguiente:** tarea 1.3 (tablas de negocio, script 03), plan para VoBo. Pendiente VoBo de SPEC §8 (cierra la Fase 0).
 - Trabaja solo el dev; otro dev podría sumarse después (fases marcadas como paralelizables).

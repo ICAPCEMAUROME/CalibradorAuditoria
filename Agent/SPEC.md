@@ -328,7 +328,7 @@ Todas en `Calibrador`. `NN` = NOT NULL. Nóminas `INT`. Fechas de registro `DATE
 | 10 | 25 | Formato excepción de video | `14` | PDF |
 | 11 | 28 | Enrolamiento | `96` | PDF |
 
-La plantilla de cada documento se confirma contra el Figma en la tarea B.3 (P-26); cambiarla es un `UPDATE`.
+La plantilla de cada documento se confirma contra el Figma en la tarea B.3 (P-26); cambiarla es un `UPDATE`. `PlantillaVisor` tiene un `CHECK` con los 5 valores del visor (DATOS, FOTOGRAFIA, VIDEO, PDF, IMAGEN), porque el front elige la plantilla por ese texto. Script: `01_Calibrador_Catalogos_Auditoria.sql` (tarea 1.2).
 
 ### 9.3 Tablas de negocio
 
@@ -499,3 +499,4 @@ GROUP BY PerfilUsuarioId;
 | 0.10 | 2026-12-11 | Resultado de §9.6 en un ambiente: tipos confirmados, `NominaAP` NN, perfiles 29 a 31 (§5, DEC-A08); falta QA y producción. VoBo de §9. Referencias a tareas según el PLAN 0.9 (flujos A a D) |
 | 0.11 | 2026-12-11 | §9.6 en producción (no hay QA): los Ids de perfiles existentes difieren desde el 24; reglas de visibilidad solo con 1, 29, 30 y 31 (§5, §8.3); P-35 |
 | 0.12 | 2026-12-11 | El pedido pasa a su carpeta (`Pedidos/CalibradorAuditoria`) con numeración de scripts desde 01 (AJ-05); referencias a Reporte Detallado con su ruta; 29 a 31 verificados libres |
+| 0.13 | 2026-12-11 | §9.2: `CHECK` de `PlantillaVisor`; catálogos y parámetros escritos en los scripts 01 y 02 (tarea 1.2) |
