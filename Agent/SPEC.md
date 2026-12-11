@@ -65,6 +65,7 @@ Versión 0.9 (2026-12-10). Borrador para VoBo del dev.
 | DEC-A14 | Orden de reglas de la muestra cuando no alcanzan los folios: §6 (P-04). La HU pide "balance" Norte/Sur, no mitades exactas | 2026-12-10 |
 | DEC-A15 | Visibilidad por perfil: tabla de §5 (P-32) | 2026-12-10 |
 | DEC-A16 | Coordenadas por documento: §4.8 (P-11). Siempre el último registro por fecha | 2026-12-10 |
+| DEC-A17 | Folio sin registros en `ValidacionIA.tbl_ValidacionIA` queda **fuera**: no fue validado por la IA (dev, cierre de la Fase 1) | 2026-12-11 |
 
 ---
 
@@ -105,9 +106,20 @@ Resultado del folio:
 | Todos aceptados | **Aceptado** |
 | Alguno rechazado y ninguno "fuera" | **Rechazado** |
 
+Pseudocódigo (base del SP de la A.4; se verifica en la tarea 1.5 con `Pruebas/Verificacion_ResultadoIA.sql` contra producción):
+```
+para cada folio:
+  docs = por cada IdPantalla del folio en ValidacionIA.tbl_ValidacionIA, el registro con mayor IdValidacionIA
+  si algún doc.IdEstadoResultadoIA en (1, 3)   → Fuera
+  si no, si algún doc en (4, 5)                → Rechazado   (tipo de documento rechazado = esas pantallas)
+  si no, si todos en 2                         → Aceptado
+  folio sin registros en tbl_ValidacionIA       → Fuera (DEC-A17)
+  estado NULL u otro valor                      → sin regla: se decide antes de la A.4 si aparece
+```
+
 Notas:
 - Las pantallas 6, 23, 24, 25, 26 y 28 siempre quedan en 2 (AJ-07).
-- Se aplica sobre el último registro: un documento con un 3 viejo y un 2 posterior cuenta como aceptado. Se verifica en la tarea 1.5 si ese caso existe.
+- Se aplica sobre el último registro: un documento con un 3 viejo y un 2 posterior cuenta como aceptado. Regla verificada con folios de producción en la tarea 1.5 (2026-12-11): coincide con la revisión manual.
 - Un 5 normalmente cancela el folio (`EstatusId = 91`) y lo saca por DEC-A07. En la práctica, los rechazados son los folios con algún documento en 4.
 - "Tipo de documento rechazado" (para la regla de al menos uno por tipo) = la pantalla cuyo estado efectivo es 4 o 5.
 
@@ -503,3 +515,4 @@ GROUP BY PerfilUsuarioId;
 | 0.12 | 2026-12-11 | El pedido pasa a su carpeta (`Pedidos/CalibradorAuditoria`) con numeración de scripts desde 01 (AJ-05); referencias a Reporte Detallado con su ruta; 29 a 31 verificados libres |
 | 0.13 | 2026-12-11 | §9.2: `CHECK` de `PlantillaVisor`; catálogos y parámetros escritos en los scripts 01 y 02 (tarea 1.2) |
 | 0.14 | 2026-12-11 | §9.3: agregados de la tarea 1.3 (`CHECK` de origen y periodo en `tbl_Muestra`, `CHECK` de `Accion`) y nota de los índices filtrados |
+| 0.15 | 2026-12-11 | §4.2 verificada en producción (tarea 1.5); DEC-A17: folio sin validación IA queda fuera |

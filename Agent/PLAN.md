@@ -71,15 +71,15 @@ Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C �
 | 1.2 | Catálogos con Ids fijos y sus filas (estatus, tipos de hallazgo, observaciones de marcaje, documentos del expediente) y parámetros `AUD_*` | Las listas cerradas que usan los SPs y las pantallas, con los mismos Ids en todos los ambientes | Corre dos veces sin error; conteo de filas; el rollback las quita. Scripts 01 y 02 | "Creación de catálogos tablas/datos" | ✅ ejecutados en desa por el dev (2026-12-11) |
 | 1.3 | Tablas de negocio (configuración, muestra, folios, evaluaciones, marcajes, bitácora) | Dónde queda cada muestra y lo que se evalúa, con reglas que la base no deja romper | Corre dos veces; un `INSERT` inválido (Incorrecto sin hallazgo ni marca) falla por el `CHECK`; el rollback no borra el esquema. Script 03 y `Pruebas/03_Pruebas_Tablas_Auditoria.sql` (24 casos) | "Creación tablas de negocio" | ✅ ejecutado y probado en desa (2026-12-11) |
 | 1.4 | Perfiles 29 Coordinador A, 30 Coordinador B y 31 Calibrador; menú Calibrador para ellos; submenú *Auditoría* | Quién puede entrar al módulo | Un usuario de prueba con perfil nuevo ve el menú Calibrador (cerrar sesión antes). El script del submenú se **escribe** ahora y se **ejecuta** en desa en la A.3: antes, quien hoy ve Calibrador vería una pestaña sin pantalla. Scripts 04 (perfiles COORDINADOR A, COORDINADOR B y CALIBRADOR; nombres con VoBo de Soluciones), 05 (menú) y 06 (submenú) | "Creación de nuevos perfiles y asignación a menús" | ✅ ejecutado en desa (2026-12-11); el 06 se adelantó a la A.3 |
-| 1.5 | Regla del resultado IA con folios reales: pseudocódigo en el SPEC y script de solo lectura (`Agent/Verificacion/`, no se libera) que explica, documento por documento, por qué un folio queda Aceptado, Rechazado o Fuera, y su zona | Comprobar la regla más importante del proyecto antes de construir encima. También mide cuántos folios quedan sin zona (P-31) | 10 folios de desa elegidos a mano coinciden con la revisión manual | Subtarea sugerida: "Verificación de la regla de resultado IA" | ⬜ |
+| 1.5 | Regla del resultado IA con folios reales: pseudocódigo en el SPEC (§4.2) y script de solo lectura (`Pruebas/Verificacion_ResultadoIA.sql`, no se libera) que explica, documento por documento, por qué un folio queda Aceptado, Rechazado o Fuera, y su zona. Se corre en **producción** (acceso de solo consulta del dev): en desa hay datos de pruebas de QA que darían falsos positivos | Comprobar la regla más importante del proyecto antes de construir encima. También mide cuántos folios quedan sin zona (P-31) | Los folios de producción elegidos a mano, uno por caso, coinciden con la revisión manual | Subtarea sugerida: "Verificación de la regla de resultado IA" | ✅ verificado en producción por el dev (2026-12-11): coincide con la revisión manual. Zona de UEAP sigue en P-31 |
 
-Folios para la 1.5: aceptado; rechazado; recapturado 4 → 2; con estado 3 aceptado por el calibrador (debe quedar fuera); con estado 1; cancelado; con Enrolamiento en la pantalla 28; UEAP; de sucursal sin zona.
+Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recapturado 4 → 2; con estado 3 aceptado por el calibrador (debe quedar fuera); con un 3 viejo y un 2 posterior; con estado 1; cancelado; con Enrolamiento en la pantalla 28; UEAP; de sucursal sin zona; y, si aparecen, los de revisar (estado sin regla o pantalla fuera del catálogo que cambia el resultado).
 
 **Pruebas de salida:**
-- [ ] Cada script corre dos veces en desa sin error.
-- [ ] Cada rollback deja la BD como estaba y **no** borra el esquema `Calibrador`.
-- [ ] La Consulta general sigue funcionando igual.
-- [ ] Los 10 folios de la 1.5 coinciden con la revisión manual.
+- [x] Cada script corre dos veces en desa sin error.
+- [x] Cada rollback deja la BD como estaba y **no** borra el esquema `Calibrador`.
+- [x] La Consulta general sigue funcionando igual.
+- [x] Los folios de producción de la 1.5 coinciden con la revisión manual (2026-12-11).
 
 **Recorrido de cierre:** qué guarda cada tabla; cómo se relacionan muestra → folio → evaluación y marcaje; por qué catálogos y perfiles tienen Ids fijos; con un folio real, por qué quedó Aceptado, Rechazado o Fuera.
 

@@ -49,5 +49,6 @@ Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git l
 - Tarea 1.2: scripts 01 (catálogos) y 02 (parámetros) ejecutados en desa (2026-12-11).
 - Tarea 1.3: script 03 (tablas de negocio) ejecutado y probado en desa (2026-12-11); pruebas en `Pruebas/03_Pruebas_Tablas_Auditoria.sql`.
 - Tarea 1.4: scripts 04 (perfiles 29 COORDINADOR A, 30 COORDINADOR B, 31 CALIBRADOR; nombres con VoBo de Soluciones), 05 (menú Calibrador) y 06 (submenú Auditoría) ejecutados en desa (2026-12-11). El 06 se adelantó: en desa la pestaña Auditoría aparece sin pantalla hasta la A.3.
-- **Siguiente:** tarea 1.5 (verificación de la regla del resultado IA), plan para VoBo. Pendiente VoBo de SPEC §8 (cierra la Fase 0).
+- Tarea 1.5: verificada en producción por el dev (2026-12-11) con `Pruebas/Verificacion_ResultadoIA.sql`; la regla de SPEC §4.2 coincide con la revisión manual. La zona de UEAP sigue en P-31. **Fase 1 cerrada.**
+- **Siguiente:** A.1, contrato de los SPs de Muestreo en el SPEC para VoBo. Pendiente VoBo de SPEC §8 (cierra la Fase 0). Pendiente VoBo de SPEC §8 (cierra la Fase 0).
 - Trabaja solo el dev; otro dev podría sumarse después (fases marcadas como paralelizables).
