@@ -214,7 +214,7 @@ Domicilio del AP y tolerancia de "coincide": **PENDIENTE P-10**.
 | Reabrir | Sí | No | No |
 | Reporte de auditorías | Sí | Sí | No |
 
-- Los Ids de los perfiles nuevos los necesita el front, así que deben ser iguales en desa y producción (DEC-A08). `PerfilUsuarioId` es IDENTITY y hay descripciones repetidas (§9.6), así que los perfiles se identifican por Id, no por nombre. **29 Coordinador A, 30 Coordinador B, 31 Calibrador** con `SET IDENTITY_INSERT` (VoBo 2026-12-11); libres en desa y producción (§9.6).
+- Los Ids de los perfiles nuevos los necesita el front, así que deben ser iguales en desa y producción (DEC-A08). `PerfilUsuarioId` es IDENTITY y hay descripciones repetidas (§9.6), así que los perfiles se identifican por Id, no por nombre. **29 Coordinador A, 30 Coordinador B, 31 Calibrador** con `SET IDENTITY_INSERT` (VoBo 2026-12-11); libres en desa y producción (§9.6). En el catálogo se llaman `COORDINADOR A`, `COORDINADOR B` y `CALIBRADOR` (VoBo de Soluciones, 2026-12-11; script 04).
 - Los Ids de los perfiles **existentes** no coinciden entre desa y producción (§9.6). Por eso las reglas de visibilidad solo usan Ids iguales en los dos: *Auditoría* para 1, 29, 30 y 31; *Consulta general* oculta solo para 31; *Reporte de auditorías* para 1, 29 y 30. Ninguna regla nombra al 24 ni al 25. En la A.1 se decide si estas reglas viven en el front o salen de un SP (así, cambiar quién ve qué sería solo de BD).
 - Asignación de usuarios (P-32b): por script, al final, en la liberación. Se piden las nóminas a Operaciones y se arma el script en la tarea 3.3. En desa se prueba con usuarios de prueba.
 
