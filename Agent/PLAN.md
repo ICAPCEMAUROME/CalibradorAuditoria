@@ -35,10 +35,10 @@ Versión 0.9 (2026-12-11). Las reglas viven en `SPEC.md`; aquí están el orden,
 
 | Fase | Nombre | Qué funciona al cerrarla | Cubre | Jira | Bloqueos | Estado |
 |---|---|---|---|---|---|---|
-| 0 | Arranque | Documentos del pedido, ramas y lectura del código existente | — | Tarea "Revisión y análisis de documentación técnica" | — | 🟦 |
+| 0 | Arranque | Documentos del pedido, ramas y lectura del código existente | — | Tarea "Revisión y análisis de documentación técnica" | — | ✅ |
 | 1 | Base de datos | Tablas, catálogos, parámetros y perfiles en desa; la regla del resultado IA comprobada con folios reales | Todas | Historia "Base de datos" | — | ✅ |
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | P-31 (solo A.4) | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ⬜ |
-| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ⬜ · Lógica ⬜ |
+| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto 🟦 · Lógica ⬜ |
 | 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 (solo C.4) | Esqueleto ⬜ · Lógica ⬜ |
 | 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ⬜ · Lógica ⬜ |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
@@ -55,8 +55,8 @@ Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C �
 | 0.1 | Documentos del pedido (`CLAUDE.md`, `SPEC.md`, `PLAN.md`, `PREGUNTAS.md`, `PRESENTACION-vs-DT.md`) | Una sola fuente de verdad con los cambios al DT y las decisiones | ✅ |
 | 0.2 | Carpeta propia del pedido (`Pedidos/CalibradorAuditoria`) con repo git local | Historial de documentos y scripts separado de Reporte Detallado | ✅ 2026-12-11 |
 | 0.3 | Ramas `feature/calibrador-auditoria` en API y front | Trabajo aislado de `develop` | ✅ |
-| 0.4 | Lectura dirigida del código (SPEC §8) | Saber cómo llega el perfil al front, cómo lee el API varios result sets y cómo se agrega una pestaña, para no diseñar a ciegas | ✅ pendiente VoBo |
-| 0.5 | `Liberacion/MANIFIESTO.md` propio del pedido, scripts desde 01 | Inventario de liberación listo para llenarse tarea por tarea | ✅ pendiente VoBo |
+| 0.4 | Lectura dirigida del código (SPEC §8) | Saber cómo llega el perfil al front, cómo lee el API varios result sets y cómo se agrega una pestaña, para no diseñar a ciegas | ✅ VoBo 2026-12-14 |
+| 0.5 | `Liberacion/MANIFIESTO.md` propio del pedido, scripts desde 01 | Inventario de liberación listo para llenarse tarea por tarea | ✅ VoBo 2026-12-14 |
 
 **Salida:** VoBo del dev a SPEC §8.
 
@@ -112,7 +112,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 
 | # | Subtarea | Qué logra | Cómo se prueba | Estado |
 |---|---|---|---|---|
-| B.1 | SPs con datos de ejemplo: `Sps_ExpedienteAuditoria`, `Spi_EvaluacionDocumento`, `Sps_DatosCapturadosDocumento` (capturados vs. extraídos, endpoint 13 del DT). Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega el expediente | `EXEC` de ejemplo; mensajes de validación | ⬜ |
+| B.1 | SPs con datos de ejemplo: `Sps_ExpedienteAuditoria`, `Spi_EvaluacionDocumento`, `Sps_DatosCapturadosDocumento` y `Sps_ArchivoExpediente`. Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega el expediente | `EXEC` de ejemplo; mensajes de validación | 🟦 contrato en SPEC §10.B, pendiente VoBo |
 | B.2 | `CalibradorExpedienteController`: encabezado y documentos, archivo (12), datos capturados (13), evaluación. El de archivo es real desde ya: el SP de ejemplo devuelve la ruta de un folio real de desa | El API expone el expediente y comprueba temprano el permiso sobre el share y el streaming del video | Swagger; imagen, PDF y video de un folio de desa se abren desde la URL del 12; el video se adelanta sin cargarse completo | ⬜ |
 | B.3 | Página Muestreo diario (bandeja, reusa `Sps_MuestreoDiario` de A) y Auditar expediente: encabezado, lista de documentos, panel de evaluación y hallazgos, visor con las 5 plantillas, zoom, sin descarga | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-05, HU-06 y el Figma (P-26); checklist de contrato completo | ⬜ |
 | B.4 | Lógica real: documentos del folio según `tbl_ValidacionIA`; evaluación (el folio pasa a *En revisión* con la primera; volver a guardar reemplaza la vigente y deja historial); datos capturados (SPEC §4.3) | Registrar el juicio del calibrador por documento | Pruebas de salida de abajo | ⬜ |

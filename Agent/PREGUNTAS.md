@@ -77,3 +77,5 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-33 | Enrolamiento = pantalla 28. La 26 es un error del enum de PCO: se corrige en este pedido (tarea B.6). La 29 (biométrico) se ignora | 2026-12-10 | §4.3 |
 | P-05 | Registro: `tbl_PROCESAR_RespuestaOP10`, rechazo si `ResultadoOperacion = '02'`, clave en `IdMotivos`. Traspaso: `tbl_Procesar_RespuestaCertificadoTraspasos`, rechazo si `codigoRespuesta = '02'`, clave en `Motivo`. Cualquier rechazo con esas claves excluye | `IdMotivos` y `Motivo` traen una sola clave | 2026-12-10 | §4.1 |
 | P-34 | No existe ningún registro con la pantalla 26. APK registra el enrolamiento en la 28; UEAP no lo registraba por el error del enum. Folios UEAP previos a la corrección salen sin Enrolamiento, sin regla especial | 2026-12-10 | §4.3 |
+| P-36 | Cada documento lleva su propio resultado IA. Pantalla 4 = constancia y datos de CURP; pantalla 7 = INE `081`, `082` y sus datos; los datos se comparan con la lógica de `ISpu_EvaluarResultado`. Solo domicilio tiene pantalla de datos (17) | 2026-12-14 | §4.3, §10.B |
+| P-37 | "INE Anv - Rev" no se incluye: no está en el mockup. Quedan 14 documentos | 2026-12-14 | §10.B |

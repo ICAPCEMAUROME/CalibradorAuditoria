@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.20 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.21 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -39,7 +39,7 @@ Versión 0.20 (2026-12-14). Borrador para VoBo del dev.
 | AJ-11 | `tbl_DisponibilidadCalibrador`, `Spi_DisponibilidadCalibrador` | **Se quitan.** Todos los calibradores salen disponibles | P-08 |
 | AJ-12 | `Tbl_Dia_Inhabil` y reparto automático por festivos | **Se quita.** El coordinador elige el rango; se reparte entre los días del rango | P-07 (sesión) |
 | AJ-13 | Parámetro `AUD_ZONAS_NORTE` | **Se quita.** La zona sale del catálogo (§4.4) | P-06 |
-| AJ-14 | `tbl_CatDocumentoExpediente` por tipo de trámite | Los documentos del folio = pantallas con registro en `tbl_ValidacionIA`. El catálogo solo mapea pantalla → nombre → plantilla del visor | P-13, P-28 |
+| AJ-14 | `tbl_CatDocumentoExpediente` por tipo de trámite | Los documentos del folio = pantallas con registro en `tbl_ValidacionIA`. El catálogo solo mapea pantalla → nombre → plantilla del visor. **Cambio propuesto en §10.B (2026-12-14):** la llave es el documento, no la pantalla | P-13, P-28, P-36 |
 | AJ-15 | Prefijo `AUD_*` en parámetros | Se conserva el prefijo dentro de `dbo.tbl_Catalogo_Parametros` (se revisa en Fase 1) | — |
 | AJ-16 | `Sps_ReporteDetallado` sin cambios | Se modifica para incluir las marcas de auditoría (§4.7) | DEC-A03 |
 
@@ -124,8 +124,15 @@ Notas:
 - "Tipo de documento rechazado" (para la regla de al menos uno por tipo) = la pantalla cuyo estado efectivo es 4 o 5.
 
 ### 4.3 Documentos del folio (expediente)
-- Lista = pantallas con registro en `tbl_ValidacionIA` para el folio (P-28) que estén en el mapeo de abajo; la 26 y la 29 no cuentan (P-33). Contador "n de m": m = número de esas pantallas.
-- Resultado IA y Diagnóstico IA de cada documento: su último registro.
+- Lista = documentos de las pantallas con registro en `tbl_ValidacionIA` para el folio (P-28) que estén en el mapeo de abajo; la 26 y la 29 no cuentan (P-33). Una pantalla puede traer varios documentos (§10.B): la 4 son dos y la 7 son tres. Contador "n de m": m = número de documentos.
+- **Resultado y diagnóstico de cada documento (P-36, 2026-12-14).** Se toma el último registro de la pantalla (§4.2):
+  - Pantalla aceptada (2): todos sus documentos salen *Aceptado*, *Sin observaciones*.
+  - Pantalla rechazada (4 o 5) con un solo documento (16, 17, 18, 19): *Rechazado* con el diagnóstico de la pantalla.
+  - Pantalla rechazada 4 o 7, que agrupan varios: cada uno lleva el suyo.
+    - **Imagen** (Constancia CURP `58`, INE Anverso `081`, INE Reverso `082`): `Valido` y `Diagnostico` de su renglón en `tbl_ValidacionIAResultado`, por `DocumentoAnalizado`.
+    - **Datos** (CURP Datos, INE Anv - Datos): no tienen registro propio. Se extrae la comparación de `ISpu_EvaluarResultado` (capturado contra `tbl_DetalleValidacionCurp` o `tbl_DetalleValidacionIdentificacion` `081`): *Rechazado* si algún campo difiere, y el diagnóstico lista las diferencias. No se llama ni se modifica ese SP.
+  - Si la pantalla está rechazada y ninguna de sus partes sale rechazada, el rechazo se pone en las imágenes con el diagnóstico de la pantalla: un folio *Rechazado* siempre muestra al menos un documento rechazado.
+  - El detalle se presenta en pseudocódigo en la B.4, con folios reales de los dos casos.
 - Datos capturados vs. extraídos (plantilla DATOS): mismas fuentes que `ISpu_EvaluarResultado`:
   - pantalla 4 (CURP): datos particulares vs. detalle CURP;
   - pantalla 7 (INE): datos particulares + CURP vs. `tbl_DetalleValidacionIdentificacion`, documento `081`;
@@ -694,6 +701,123 @@ La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro 
 
 Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (lo usa el layout para las dos pestañas); guardar y reutilizar configuración en un solo endpoint; tabla Folios y bandeja en un solo endpoint con `vista`; asignar sin filas de respuesta.
 
+### 10.B Flujo B: Revisión documental (HU-06)
+
+**Propuesta del 2026-12-14, pendiente de VoBo.** Basada en la HU-06 y en los mockups de `Docs/Mockups/flujo-B/`.
+
+**Qué SP usa cada momento de la pantalla:**
+
+| Momento | SP |
+|---|---|
+| Muestreo diario: bandeja, filtros, *Auditar* | `Sps_MuestreoDiario` vista 2 (§10.A, ya probado). *Auditar* navega con el `IdMuestraFolio` |
+| Abrir el folio | `Sps_ExpedienteAuditoria` |
+| Elegir un documento: imágenes, PDF o video | `Sps_ArchivoExpediente` → el API abre el archivo |
+| Elegir un documento con plantilla DATOS | `Sps_DatosCapturadosDocumento` |
+| Elegir el video: texto del script | `Sps_ArchivoExpediente` → el API llama a `dbo.Sps_Video_ObtieneScript` |
+| Guardar evaluación | `Spi_EvaluacionDocumento` → `Sps_ExpedienteAuditoria` y el front pasa al siguiente documento |
+| Volver a bandeja | Solo navega: cada evaluación ya quedó guardada |
+
+#### Cambio de modelo: la llave deja de ser la pantalla IA
+La HU y los mockups evalúan **por separado** documentos que comparten pantalla IA (confirmado por el dev, 2026-12-14): la pantalla 4 valida la constancia y, dentro de la misma validación, los datos de CURP; la 7 valida INE anverso (`081`), INE reverso (`082`) y los datos de la INE. Solo los datos de domicilio tienen pantalla propia (17). Con `IdPantalla` como llave (AJ-14) solo cabría una evaluación por pantalla. P-28 no cambia: si la pantalla tiene registro en `tbl_ValidacionIA`, el folio muestra **todos** sus documentos.
+
+| Tabla | Hoy | Propuesta |
+|---|---|---|
+| `tbl_CatDocumentoExpediente` | PK `IdPantalla`, 11 filas | PK `IdDocumentoExpediente TINYINT` (Id fijo), `IdPantalla INT NN` sin ser única, `Documento` (título del visor), `NombreCorto VARCHAR(30) NN` (lista), `DocumentosApoyo VARCHAR(10) NULL`; 14 filas |
+| `tbl_EvaluacionDocumento` | `IdPantalla`, y en el índice único filtrado | `IdDocumentoExpediente` |
+| `tbl_MarcajeFolio` | `IdPantallaEvidencia` | `IdDocumentoEvidencia` |
+
+`tbl_MuestraFolio.IdPantallaRechazo` no cambia (la muestra sí trabaja por pantalla). Los scripts 01 y 03 no se han liberado y sus tablas de negocio están vacías: se corrigen en su lugar y se vuelven a ejecutar en desa (rollback 03 y 01, luego 01 y 03), con `Pruebas/03_Pruebas_Tablas_Auditoria.sql`.
+
+| Id y orden | `NombreCorto` | `Documento` | `IdPantalla` | `ClaveDocumento` | `PlantillaVisor` | `DocumentosApoyo` |
+|---|---|---|---|---|---|---|
+| 1 | Constancia CURP | Constancia CURP | 4 | `58` | IMAGEN | |
+| 2 | CURP Datos | CURP Datos | 4 | `58` | DATOS | |
+| 3 | Aviso Privacidad | Aviso Privacidad | 6 | `INTAP` | PDF | 4,5 |
+| 4 | INE Anverso | INE Anverso | 7 | `081,08` | IMAGEN | |
+| 5 | INE Reverso | INE Reverso | 7 | `082` | IMAGEN | |
+| 6 | INE Anv - Datos | INE Anverso Datos | 7 | `081,08` | DATOS | |
+| 7 | Com Dom | Comprobante Domicilio | 16 | `15` | IMAGEN | |
+| 8 | Com Dom - Datos | Comprobante Domicilio Datos | 17 | `15` | DATOS | |
+| 9 | Fotografía | Fotografía | 18 | `31` | FOTOGRAFIA | 4 |
+| 10 | Video | Video | 19 | `INTVD` | VIDEO | 4,9 |
+| 11 | Solicitud | Solicitud de Registro / Traspaso | 23 | `01,68` | PDF | 4,5 |
+| 12 | DRN | DRN | 24 | `34` | PDF | 4,5 |
+| 13 | Ex. Video | Excepción de Video | 25 | `14` | PDF | 4,5 |
+| 14 | Enrolamiento | Enrolamiento | 28 | `96` | PDF | 4,5 |
+
+- `ClaveDocumento`: lista en orden de preferencia; se usa la primera que exista en el expediente.
+- `DocumentosApoyo`: documentos que se pintan junto al principal. IMAGEN = uno; FOTOGRAFIA = apoyo y principal lado a lado; VIDEO = apoyos, video y script; PDF = dos apoyos arriba y el documento abajo; DATOS = documento y formulario.
+- "INE Anv - Rev" está en la HU-06, pero no en los mockups ni en el recorrido de la sesión: **no se incluye** (P-37). El contador sale de la lista real, no del "15" del mockup.
+- Apoyos según la sesión (27:58): fotografía = INE contra foto; video = INE contra foto más el script; PDF = INE anverso y reverso más el documento. En Video el mockup solo pinta la INE y el video; la foto es el apoyo 9 y quitarla es un `UPDATE`.
+
+#### `Calibrador.Sps_ExpedienteAuditoria`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
+- **Validaciones:** sin `PuedeAuditar` → *Tu perfil no permite auditar folios.* · folio inexistente, o de otra persona con `VerTodosLosFolios = 0` → *El folio no existe o no está asignado a ti.*
+- **RS2 Encabezado (una fila):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `IdMuestraFolio`, `FolioSolicitud` | `INT`, `VARCHAR(11)` | |
+| `IdEstatusAuditoria`, `Estatus` | `TINYINT`, `VARCHAR(30)` | |
+| `DatosFolio` | `VARCHAR(300)` | *Origen: APK · AP: Mario Perez · Zona: Norte · Sucursal: Monterrey 7* |
+| `Marcado` | `VARCHAR(500)` | *Marcado: Copia de Documentos - Suplantación*: una sola etiqueta, sin repetir; `NULL` sin marcas |
+| `DocumentosEvaluados`, `DocumentosTotal` | `INT` | Contador |
+| `PuedeEvaluar` | `BIT` | 0 con el folio *Finalizado*: abre en solo lectura (HU-05 CA-04) |
+| `PuedeFinalizar` | `BIT` | Siempre 0 en el flujo B; su regla llega en el C (falta la respuesta de geolocalización) |
+
+- **RS3 Documentos (en orden):** `IdDocumentoExpediente`, `NombreCorto`, `Documento`, `PlantillaVisor`, `IdEstatusDocumento TINYINT` y `EstatusDocumento` (1 Pendiente, 2 Registrado, 3 Evaluado), `ResultadoIA VARCHAR(10)` (`Aceptado` o `Rechazado`), `DiagnosticoIA VARCHAR(1000)` (*Sin observaciones* si fue aceptado) y la evaluación vigente para precargar el panel: `ResultadoRevision BIT` (`NULL` = sin evaluar), `IdTipoHallazgo`, `ComentarioHallazgo`, `MarcaRiesgo`, `IdObservacionMarcaje`.
+- **RS4 Archivos del visor:** `IdDocumentoExpediente` (documento de la lista), `Orden`, `IdDocumentoArchivo` (el que se pide al endpoint de archivo), `Etiqueta` (p. ej. *INE Anverso*), `EsPrincipal BIT`.
+- **RS5 Hallazgos de este folio:** `Documento`, `TipoHallazgo`, `ComentarioHallazgo`, `Riesgo VARCHAR(150)` (*Riesgo: Copia de Documentos* o `NULL`). Sin filas, el front muestra *No se han registrado hallazgos ni marcajes en este expediente.*
+- **RS6 y RS7 Catálogos activos:** `IdTipoHallazgo`, `TipoHallazgo` · `IdObservacionMarcaje`, `ObservacionMarcaje`.
+- **Lógica real (B.4):** §4.3, con el resultado y el diagnóstico de cada documento (P-36).
+- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con dos hallazgos, una marca repetida y otra distinta, para ver la etiqueta sin repetir); 66 a 80 *Finalizado* (todos, solo lectura). Los múltiplos de 4 son UEAP y salen sin Enrolamiento: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
+
+#### `Calibrador.Sps_ArchivoExpediente` (nuevo respecto al plan)
+- **Para qué:** comprobar el permiso y decir al API qué archivo abrir, sin armar el expediente completo por cada imagen. Uso interno: nada de esto llega al front.
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_IdDocumentoExpediente TINYINT`.
+- **Validaciones:** las dos del expediente · *El documento no pertenece al expediente del folio.*
+- **RS2 (una fila):** `RegistroTraspasoId INT`, `ClaveDocumento VARCHAR(30)`.
+- **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma el `Path` de la clave y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
+- **Ejemplo:** devuelve el `RegistroTraspasoId` de un folio real de desa con expediente completo, para probar desde la B.2 el permiso sobre el share y el video.
+- **Por comprobar en la B.2, antes de congelar:** si una clave trae varios `Consecutivo`, cuál se usa; y si la INE viene como `08` o como `081`/`082`.
+
+#### `Calibrador.Sps_DatosCapturadosDocumento`
+- **Parámetros y validaciones:** los mismos del archivo.
+- **RS2 Campos (en orden):** `Etiqueta VARCHAR(50)`, `Valor VARCHAR(200)`, `MediaColumna BIT` (1 = comparte renglón: No. Ext y No. Int).
+
+| Documento | Campos del mockup |
+|---|---|
+| CURP Datos | Nombre(s), Apellido Paterno, Apellido Materno, Fecha Nacimiento (`aaaa/mm/dd`), Género, CURP capturada |
+| INE Anv - Datos | Los mismos, sin CURP |
+| Com Dom - Datos | Estado, Municipio, Código Postal, Colonia, Calle, No. Ext, No. Int |
+
+- **Lógica real (B.4):** solo lo **capturado**, de las fuentes de §4.3: es lo que pinta el mockup. Lo extraído por la IA se usa en la comparación y sus diferencias se leen en el Diagnóstico IA del expediente.
+- **Ejemplo:** persona ficticia. Otros documentos: sin filas.
+
+#### `Calibrador.Spi_EvaluacionDocumento`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_IdDocumentoExpediente TINYINT`, `@p_ResultadoRevision BIT`, `@p_IdTipoHallazgo SMALLINT = NULL`, `@p_ComentarioHallazgo VARCHAR(500) = NULL`, `@p_MarcaRiesgo BIT = 0`, `@p_IdObservacionMarcaje TINYINT = NULL`.
+- **Validaciones, en orden:** las tres del archivo · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · sin resultado → *Selecciona el resultado de revisión.* · Incorrecto sin hallazgo ni marca (DEC-A04) → *Selecciona un tipo de hallazgo o marca al asesor como riesgo.* · hallazgo fuera de catálogo → *El tipo de hallazgo no es válido.* · marca sin observación → *Selecciona la observación del marcaje.* · observación fuera de catálogo → *La observación del marcaje no es válida.* Con Correcto se ignoran hallazgo, comentario y marca.
+- **RS2 (una fila):** `SiguienteIdDocumento TINYINT`: el siguiente *Pendiente* en el orden de la lista, y si ya no hay adelante, el primero; `NULL` si no queda ninguno (el front se queda en el actual).
+- **Éxito:** *Evaluación guardada.*
+- **Lógica real (B.4):** en una transacción, la evaluación vigente del documento y su marca pasan a `Vigente = 0`; inserta la nueva y, si aplica, su marca; con la primera evaluación el folio pasa a *En revisión* (P-22). Un renglón `EVALUAR` en la bitácora.
+
+**Cambios respecto al DT en este flujo:**
+
+| DT | Contrato | Por qué |
+|---|---|---|
+| Encabezado con columnas sueltas y `SoloLectura` | `DatosFolio` y `Marcado` como texto; `PuedeEvaluar` | Front sin cálculos |
+| `RegistroTraspasoId` y claves en el expediente | En `Sps_ArchivoExpediente` | No salen del API |
+| Archivo por `claveDocumento` y `consecutivo` | Por `idDocumentoExpediente` | El front no conoce claves |
+| Datos capturados con `Script` | Script en su propio endpoint | Sale de un SP existente |
+| Guardar: contador y estatus | Solo `SiguienteIdDocumento` | El front vuelve a consultar el expediente |
+| `Spu_IniciarRevision` | No se crea | P-22: cambia al guardar la primera evaluación |
+
+**Endpoints (tarea B.2)**, en `api/calibrador/expediente`: `GET` (`nomina`, `idMuestraFolio`) · `GET …/archivo` y `GET …/datos-capturados` (más `idDocumentoExpediente`) · `GET …/script-video` · `POST …/evaluacion`. El de archivo responde el binario y 404 si no existe; los demás, `ResultadoEjecucion`.
+
+**Scripts:** 17 `Sps_ExpedienteAuditoria`, 18 `Sps_ArchivoExpediente`, 19 `Sps_DatosCapturadosDocumento`, 20 `Spi_EvaluacionDocumento`, cada uno con su rollback.
+
+**Diferencias entre mockups y HU:** hallazgo y comentario van como *(Opcional)*; algunos mockups los marcan con asterisco, pero la HU-06 y DEC-A04 mandan. Los textos de hallazgo del mockup (*Documento firmas*) no están en el catálogo de 20: son ilustrativos. La HU dice que el visor podrá descargar y también que no: manda **sin descarga** (P-25).
+
 ---
 
 ## 11. Historial
@@ -720,3 +844,4 @@ Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (l
 | 0.18 | 2026-12-11 | §10.A: endpoints del flujo A (tarea A.2), regla de mensajes del API y cambios respecto al DT |
 | 0.19 | 2026-12-14 | §10.A: textos de `Origen` y `Muestra` del historial según el mockup (script 12, tarea A.3.2) |
 | 0.20 | 2026-12-14 | Contrato del flujo A (§10.A) **congelado**: pantalla probada y comparada con la HU-04 y el Figma; confirmación antes de Generar Muestra |
+| 0.21 | 2026-12-14 | Contrato del flujo B (§10.B) **propuesto**, con los mockups: 14 documentos con llave propia en lugar de la pantalla IA (cambia AJ-14). §8 con VoBo. P-36 y P-37 respondidas: resultado IA por documento (§4.3) y sin "INE Anv - Rev" |
