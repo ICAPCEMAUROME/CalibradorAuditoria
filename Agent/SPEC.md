@@ -810,6 +810,117 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 **Diferencias entre mockups y HU:** hallazgo y comentario van como *(Opcional)*; algunos mockups los marcan con asterisco, pero la HU-06 y DEC-A04 mandan. Los textos de hallazgo del mockup (*Documento firmas*) no están en el catálogo de 20: son ilustrativos. La HU dice que el visor podrá descargar y también que no: manda **sin descarga** (P-25).
 
+### 10.C Flujo C: Geolocalización y cierre (HU-07 y Reabrir de HU-04)
+
+**Propuesto (2026-12-14), pendiente VoBo del dev.** Se congela al cerrar la C.3. Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
+
+**Qué SP usa cada momento de la pantalla:**
+
+| Momento | SP |
+|---|---|
+| Entrar a *Geolocalización de documentos* | `Sps_GeolocalizacionFolio`. El encabezado, el contador y el catálogo de observaciones ya los trajo `Sps_ExpedienteAuditoria` |
+| Elegir una fila | Ninguno: la tarjeta y el mapa usan lo que ya está en la fila |
+| Responder *No* | `Spi_MarcajeGeolocalizacion` en ese momento (la HU deja *Guardar Marcaje* deshabilitado con *No*) |
+| Responder *Sí*, elegir observación y *Guardar Marcaje* | `Spi_MarcajeGeolocalizacion` |
+| Después de guardar | `Sps_ExpedienteAuditoria` (etiqueta y *Finalizar auditoría*) y `Sps_GeolocalizacionFolio` |
+| *Finalizar auditoría* | `Spu_FinalizarAuditoria` y regresa a la bandeja |
+| *Reabrir*, en Generación de muestreo y en Muestreo diario | `Spu_ReabrirFolio` y se vuelve a consultar la tabla |
+
+**Reglas del flujo:**
+- **Una sola respuesta por folio**, no por documento (sesión, 41:17 a 42:16). Guardar otra vez reemplaza la anterior; la marca anterior queda como historial con `Vigente = 0`.
+- **La evidencia es la fila seleccionada** en la tabla al guardar *Sí*.
+- **Documentos de la tabla:** los mismos del expediente (solo los analizados por la IA, §4.3), menos los de plantilla DATOS, que no se capturan (CURP Datos, INE Anv - Datos, Com Dom - Datos). El mockup tampoco los trae. Máximo 11.
+- **Responder no cambia el estatus del folio:** pasa a *En revisión* solo con la primera evaluación (P-22). Tampoco escribe en la bitácora, que no tiene esa acción (§9.3).
+- **Finalizar** pide todos los documentos evaluados y la respuesta de riesgo. Acepta un folio *Pendiente*: es el caso del folio reabierto, que conserva todo.
+- **Reabrir** conserva evaluaciones, marcas, respuesta de riesgo y calibrador asignado (P-17); solo cambia el estatus a *Pendiente* (P-27).
+
+#### `Calibrador.Sps_GeolocalizacionFolio`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
+- **Validaciones:** las dos del expediente: *Tu perfil no permite auditar folios.* · *El folio no existe o no está asignado a ti.*
+- **RS2 Domicilio y respuesta (una fila):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `CoordenadasDomicilio` | `VARCHAR(50)` | *20.5543, -100.8019*: la misma en la tabla y en la tarjeta. `NULL` = sin domicilio |
+| `LatitudDomicilio`, `LongitudDomicilio` | `DECIMAL(9,6)` | Para el mapa (C.6) |
+| `RespuestaRiesgoGeo` | `BIT` | `NULL` = sin responder: *Sí* y *No* sin selección. 0 = No, 1 = Sí |
+| `IdObservacionMarcaje`, `IdDocumentoEvidencia` | `TINYINT` | Para precargar una marca guardada; `NULL` sin marca |
+| `Marcaje` | `VARCHAR(250)` | *Geolocalización-Residencia AP (Evidencia: Enrolamiento)*; `NULL` sin marca. El título *Marcaje de riesgo en este folio:* lo pone el front |
+
+- **RS3 Documentos (en el orden del expediente):**
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `IdDocumentoExpediente`, `Documento` | `TINYINT`, `VARCHAR(60)` | |
+| `Fecha`, `Hora` | `CHAR(10)`, `CHAR(5)` | `dd/mm/aaaa` y `hh:mm`; `NULL` sin captura |
+| `Coordenadas` | `VARCHAR(50)` | *20.5241, -100.8117*; `NULL` sin coordenadas |
+| `Latitud`, `Longitud` | `DECIMAL(9,6)` | Para el mapa (C.6) |
+| `Coincide` | `BIT` | 1 = etiqueta roja |
+| `Coincidencia` | `VARCHAR(30)` | *Coincide con domicilio* · *Sin coincidencia* · *Sin domicilio registrado* |
+
+- **Solo lectura:** no lleva bandera propia; el front usa `PuedeEvaluar` del expediente, que es 0 con el folio *Finalizado*.
+- **Sin domicilio del AP:** la columna sale vacía y la coincidencia dice *Sin domicilio registrado*. Poner *Sin coincidencia* afirmaría una comparación que no se hizo. Documento sin coordenadas: fila vacía y *Sin coincidencia* (P-11c).
+- **API:** si todas las columnas del RS2 son `NULL`, el `TranslateMapper` entrega el objeto nulo: lleva `??=`.
+- **Lógica real (C.4):** coordenadas de §4.8; domicilio y tolerancia, PENDIENTE (P-10).
+
+#### `Calibrador.Spi_MarcajeGeolocalizacion`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_MarcaRiesgo BIT`, `@p_IdObservacionMarcaje TINYINT = NULL`, `@p_IdDocumentoEvidencia TINYINT = NULL`.
+- **Validaciones, en orden:** las dos del expediente · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · sin respuesta → *Indica si quieres marcar al asesor como riesgo.* · *Sí* sin observación → *Selecciona la observación del marcaje.* · observación fuera de catálogo → *La observación del marcaje no es válida.* · *Sí* sin evidencia → *Selecciona el documento de evidencia.* · evidencia que no está en la tabla → *El documento no pertenece al expediente del folio.* Con *No* se ignoran observación y evidencia.
+- **Éxito:** *Marcaje guardado.* con *Sí*; *Geolocalización confirmada.* con *No*. Solo RS1.
+- **Lógica real (C.4):** en una transacción, la marca de geolocalización vigente pasa a `Vigente = 0`; con *Sí* inserta la nueva en `tbl_MarcajeFolio` con `IdDocumentoEvidencia`; actualiza `RespuestaRiesgoGeo`. Las marcas de la revisión documental no se tocan.
+
+#### `Calibrador.Spu_FinalizarAuditoria`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
+- **Validaciones, en orden:** las dos del expediente · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · documentos sin evaluar → *Documentos pendientes de evaluar: 3.* · sin respuesta → *Responde si quieres marcar al asesor como riesgo en Geolocalización de documentos.*
+- **Éxito:** *Auditoría finalizada.* Solo RS1.
+- **Lógica real (C.4):** en una transacción, vuelve a validar con el folio bloqueado (dos personas a la vez), pasa a *Finalizado* y escribe `FINALIZAR` en la bitácora.
+
+#### `Calibrador.Spu_ReabrirFolio`
+- **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
+- **Validaciones, en orden:** `PuedeReabrir = 0` → *Tu perfil no permite reabrir folios.* · *El folio no existe o no está asignado a ti.* · no está *Finalizado* → *Solo se pueden reabrir folios finalizados.*
+- **Éxito:** *Folio reabierto.* Solo RS1.
+- **Lógica real (C.4):** en una transacción, pasa a *Pendiente* y escribe `REABRIR` en la bitácora.
+
+#### Cambios a scripts del flujo B (mismas columnas; su contrato sigue congelado)
+
+| Script | Cambio |
+|---|---|
+| 17 `Sps_ExpedienteAuditoria` | `PuedeFinalizar` = 1 si el folio no está *Finalizado*, tiene todo evaluado y la respuesta de riesgo. `Marcado` suma la observación de geolocalización, sin repetir. RS5 agrega la marca como un renglón con el documento de evidencia y sin hallazgo: si no, un folio que solo tiene esa marca diría *No se han registrado hallazgos ni marcajes* |
+| 20 `Spi_EvaluacionDocumento` | Solo el ejemplo: los folios 60 a 65 ya no tienen documentos pendientes |
+
+**Ejemplo (los SPs no escriben, así que cada folio muestra un caso):**
+
+| Folios | Evaluación | Respuesta | Qué se ve |
+|---|---|---|---|
+| 31 a 50 *Pendiente* | Ninguna | Sin responder | *Finalizar* deshabilitado |
+| 51 a 59 *En revisión* | Falta el último documento | Sin responder | *Finalizar* deshabilitado |
+| 60 y 61 *En revisión* | Completa | Sin responder | Mockup *default*: *Finalizar* deshabilitado |
+| 62 y 63 *En revisión* | Completa | No | Mockup *no marcar*: *Finalizar* habilitado |
+| 64 y 65 *En revisión* | Completa | Sí, *Geolocalización-Residencia AP* | Mockup *marcar*: etiquetas y *Finalizar* habilitado |
+| 66 a 80 *Finalizado* | Completa | Nones No, pares Sí | Solo lectura; *Reabrir* en la bandeja para 1 y 29 |
+
+Coordenadas: las del mockup. El último documento del folio coincide con el domicilio y es la evidencia de las marcas. En los pares, Aviso Privacidad sale sin coordenadas. El folio 53 sale sin domicilio del AP. Los del Calibrador son los múltiplos de 4: el 60 y el 64 le dan dos de los tres casos.
+
+**En la pantalla (C.3):**
+- Al entrar queda seleccionada la evidencia guardada; si no hay, la primera fila.
+- Con *Sí* elegido y sin guardar, *Finalizar auditoría* se deshabilita aunque hubiera un *No* guardado (HU-07).
+- Pedir confirmación antes de *Finalizar* (el calibrador no puede deshacerlo) y de *Reabrir*, como en Generar Muestra. No está en la HU.
+- Las instrucciones dicen *todos los documentos* en lugar de *los 15 documentos*: el total cambia por folio.
+
+**Cambios respecto al DT en este flujo:**
+
+| DT | Contrato | Por qué |
+|---|---|---|
+| `DistanciaMetros` | No se entrega | Ninguna pantalla la muestra |
+| Domicilio del AP como texto | Solo coordenadas | La HU y el mockup solo pintan coordenadas |
+| Guardar marcaje devuelve `PuedeFinalizar` | Solo RS1 | El front vuelve a consultar el expediente, como en el flujo B |
+| Finalizar exige *En revisión* | También acepta *Pendiente* | Folio reabierto sin cambios |
+| `NumeroRevision`, `FechaFinalizacion`, `NominaFinaliza` | No existen | Están en la bitácora (§9.5) |
+
+**Endpoints (tarea C.2)**, en `api/calibrador/expediente`: `GET …/geolocalizacion` (`nomina`, `idMuestraFolio`) · `POST …/marcaje-geolocalizacion` · `POST …/finalizar` · `POST …/reabrir`. Responden `ResultadoEjecucion`.
+
+**Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/C1_Pruebas_SPs_Geolocalizacion.sql`.
+
 ---
 
 ## 11. Historial
@@ -841,3 +952,4 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | 0.23 | 2026-12-14 | P-38: en documental la INE es `08` con `Consecutivo` 1 y 2. Columna `Consecutivo` en el catálogo de documentos y en `Sps_ArchivoExpediente` |
 | 0.24 | 2026-12-14 | §4.3: `Path` es la carpeta y `Mascara` el archivo. §10.B: entrega de archivos en binario y por partes; endpoints de la B.2 |
 | 0.25 | 2026-12-14 | §4.3: confirmado que solo se listan los documentos analizados por la IA; los apoyos del visor se muestran aunque no se hayan analizado. DEC-A09: Google Maps o Leaflet según la cuenta de la empresa (P-39), en su propia tarea (C.6) |
+| 0.26 | 2026-12-14 | §10.C: contrato del flujo C **propuesto** (geolocalización, marcaje, finalizar y reabrir), con los mockups; pendiente VoBo |

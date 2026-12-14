@@ -131,11 +131,11 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 ---
 
 ## Fase 2C: Geolocalización y cierre
-**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** P-10 solo frena la C.4 y P-39 (proveedor del mapa) solo la C.6; el contrato de la C.1 trae las columnas del domicilio vacías. Si la respuesta pide un dato nuevo, cambia el contrato.
+**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** P-10 solo frena la C.4 y P-39 (proveedor del mapa) solo la C.6; el contrato de la C.1 trae las columnas del domicilio con datos de ejemplo. Si la respuesta pide un dato nuevo, cambia el contrato.
 
 | # | Subtarea | Qué logra | Cómo se prueba | Estado |
 |---|---|---|---|---|
-| C.1 | SPs con datos de ejemplo: `Sps_GeolocalizacionFolio` (domicilio del AP `NULL -- PENDIENTE (P-10)`), `Spi_MarcajeGeolocalizacion`, `Spu_FinalizarAuditoria`, `Spu_ReabrirFolio`. Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega la geolocalización y el cierre | `EXEC` de ejemplo; mensajes de validación (pendientes al finalizar, reabrir sin permiso) | ⬜ |
+| C.1 | SPs con datos de ejemplo: `Sps_GeolocalizacionFolio` (domicilio del AP de ejemplo; el real, P-10), `Spi_MarcajeGeolocalizacion`, `Spu_FinalizarAuditoria`, `Spu_ReabrirFolio`. Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega la geolocalización y el cierre | `EXEC` de ejemplo; mensajes de validación (pendientes al finalizar, reabrir sin permiso) | 🟦 contrato propuesto (SPEC §10.C), pendiente VoBo |
 | C.2 | Endpoints de geolocalización, marcaje, finalizar y reabrir en `CalibradorExpedienteController` | El API los expone | Swagger | ⬜ |
 | C.3 | Tabla de coordenadas, tarjetas de la evidencia y del domicilio, lugar reservado para el mapa (C.6), respuesta Sí/No, botón Finalizar (regresa a la bandeja), solo lectura y Reabrir para Administrador y Coordinador A | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-07, sin el mapa | ⬜ |
 | C.4 | Lógica real: cerrar P-10 (domicilio del AP y tolerancia) y agregar su parámetro; geolocalización y marcaje (fuentes de SPEC §4.8); finalizar y reabrir | Detectar documentos capturados lejos del domicilio y cerrar el ciclo del folio | Pruebas de salida de abajo | ⛔ P-10 |
