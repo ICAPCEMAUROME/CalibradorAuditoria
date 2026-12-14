@@ -37,6 +37,8 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea B.1).
+	0002	Mauro Mendez			2026-12-14		RS4: los documentos que usan el mismo archivo devuelven el mismo IdDocumentoArchivo, para que la
+												pantalla lo baje una sola vez (tarea B.3.3).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -214,11 +216,21 @@ BEGIN
 		d.IdDocumentoExpediente																	AS IdDocumentoExpediente,
 		CONVERT(INT, ROW_NUMBER() OVER (PARTITION BY d.IdDocumentoExpediente
 			ORDER BY CASE WHEN a.IdDocumentoExpediente = d.IdDocumentoExpediente THEN 1 ELSE 0 END, a.Orden))	AS Orden,
-		a.IdDocumentoExpediente																	AS IdDocumentoArchivo,
+		a.IdDocumentoArchivo																	AS IdDocumentoArchivo,
 		a.Documento																				AS Etiqueta,
 		CONVERT(BIT, CASE WHEN a.IdDocumentoExpediente = d.IdDocumentoExpediente THEN 1 ELSE 0 END)	AS EsPrincipal
 	FROM @Documentos d
-	INNER JOIN @Documentos a
+	INNER JOIN (
+		-- Mismo archivo = misma clave y consecutivo (CURP y CURP Datos, INE Anverso y sus datos, domicilio y sus datos)
+		SELECT
+			x.IdDocumentoExpediente,
+			x.Documento,
+			x.Orden,
+			MIN(x.IdDocumentoExpediente) OVER (PARTITION BY c.ClaveDocumento, c.Consecutivo) AS IdDocumentoArchivo
+		FROM @Documentos x
+		INNER JOIN [Calibrador].[tbl_CatDocumentoExpediente] c WITH (NOLOCK)
+			ON c.IdDocumentoExpediente = x.IdDocumentoExpediente
+	) a
 		ON a.IdDocumentoExpediente = d.IdDocumentoExpediente
 		OR ',' + d.DocumentosApoyo + ',' LIKE '%,' + CONVERT(VARCHAR(3), a.IdDocumentoExpediente) + ',%'
 	WHERE @Ejecucion = 1

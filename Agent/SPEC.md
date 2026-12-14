@@ -751,7 +751,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `PuedeFinalizar` | `BIT` | Siempre 0 en el flujo B; su regla llega en el C (falta la respuesta de geolocalización) |
 
 - **RS3 Documentos (en orden):** `IdDocumentoExpediente`, `NombreCorto`, `Documento`, `PlantillaVisor`, `IdEstatusDocumento TINYINT` y `EstatusDocumento` (1 Pendiente, 2 Registrado, 3 Evaluado), `ResultadoIA VARCHAR(10)` (`Aceptado` o `Rechazado`), `DiagnosticoIA VARCHAR(1000)` (*Sin observaciones* si fue aceptado) y la evaluación vigente para precargar el panel: `ResultadoRevision BIT` (`NULL` = sin evaluar), `IdTipoHallazgo`, `ComentarioHallazgo`, `MarcaRiesgo`, `IdObservacionMarcaje`.
-- **RS4 Archivos del visor:** `IdDocumentoExpediente` (documento de la lista), `Orden`, `IdDocumentoArchivo` (el que se pide al endpoint de archivo), `Etiqueta` (p. ej. *INE Anverso*), `EsPrincipal BIT`.
+- **RS4 Archivos del visor:** `IdDocumentoExpediente` (documento de la lista), `Orden`, `IdDocumentoArchivo` (el que se pide al endpoint de archivo; los documentos que usan el mismo archivo traen el mismo, para bajarlo una sola vez), `Etiqueta` (p. ej. *INE Anverso*), `EsPrincipal BIT`.
 - **RS5 Hallazgos de este folio:** `Documento`, `TipoHallazgo`, `ComentarioHallazgo`, `Riesgo VARCHAR(150)` (*Riesgo: Copia de Documentos* o `NULL`). Sin filas, el front muestra *No se han registrado hallazgos ni marcajes en este expediente.*
 - **RS6 y RS7 Catálogos activos:** `IdTipoHallazgo`, `TipoHallazgo` · `IdObservacionMarcaje`, `ObservacionMarcaje`.
 - **Lógica real (B.4):** §4.3, con el resultado y el diagnóstico de cada documento (P-36).

@@ -53,6 +53,7 @@ EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFol
 	--         CURP Datos, Fotografía, Video y DRN = Registrado; los demás Evaluado. RS5 con esos 4.
 	--         ResultadoIA Rechazado en CURP Datos e INE Anverso, con su diagnóstico
 	--         RS4: Fotografía = INE Anverso y Fotografía; Video = INE Anverso, Fotografía y Video; Solicitud = INE Anverso, INE Reverso y Solicitud
+	--         RS4 IdDocumentoArchivo: CURP y CURP Datos = 1; INE Anverso e INE Anverso Datos = 4; domicilio y sus datos = 7
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 52;
 	-- Espera: UEAP, 12 de 13 (sin Enrolamiento; falta Ex. Video)
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 67;
