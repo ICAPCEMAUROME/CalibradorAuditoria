@@ -38,8 +38,8 @@ Versión 0.9 (2026-12-11). Las reglas viven en `SPEC.md`; aquí están el orden,
 | 0 | Arranque | Documentos del pedido, ramas y lectura del código existente | — | Tarea "Revisión y análisis de documentación técnica" | — | ✅ |
 | 1 | Base de datos | Tablas, catálogos, parámetros y perfiles en desa; la regla del resultado IA comprobada con folios reales | Todas | Historia "Base de datos" | — | ✅ |
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | P-31 (solo A.4) | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ⬜ |
-| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto 🟦 · Lógica ⬜ |
-| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 (solo C.4) | Esqueleto ⬜ · Lógica ⬜ |
+| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ⬜ |
+| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 (solo C.4), P-39 (solo C.6) | Esqueleto ⬜ · Lógica ⬜ |
 | 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ⬜ · Lógica ⬜ |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
 
@@ -114,7 +114,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 |---|---|---|---|---|
 | B.1 | SPs con datos de ejemplo: `Sps_ExpedienteAuditoria`, `Spi_EvaluacionDocumento`, `Sps_DatosCapturadosDocumento` y `Sps_ArchivoExpediente`. Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega el expediente | `EXEC` de ejemplo; mensajes de validación | ✅ ejecutado y probado en desa (2026-12-14) |
 | B.2 | `CalibradorExpedienteController`: encabezado y documentos, archivo (12), datos capturados (13), evaluación. El de archivo es real desde ya: el SP de ejemplo devuelve la ruta de un folio real de desa | El API expone el expediente y comprueba temprano el permiso sobre el share y el streaming del video | Swagger; imagen, PDF y video de un folio de desa se abren desde la URL del 12; el video se adelanta sin cargarse completo | ✅ compilado y probado (2026-12-14), AFI-987 |
-| B.3 | Página Muestreo diario (bandeja, reusa `Sps_MuestreoDiario` de A) y Auditar expediente: encabezado, lista de documentos, panel de evaluación y hallazgos, visor con las 5 plantillas, zoom, sin descarga | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-05, HU-06 y el Figma (P-26); checklist de contrato completo | 🟦 B.3.1 (bandeja) y B.3.2 (expediente) probadas (2026-12-14); B.3.3 (visor) escrita, pendiente ejecutar el script 17, compilar y probar |
+| B.3 | Página Muestreo diario (bandeja, reusa `Sps_MuestreoDiario` de A) y Auditar expediente: encabezado, lista de documentos, panel de evaluación y hallazgos, visor con las 5 plantillas, zoom, sin descarga | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-05, HU-06 y el Figma (P-26); checklist de contrato completo | ✅ probada en desa (2026-12-14) |
 | B.4 | Lógica real: documentos del folio según `tbl_ValidacionIA`; evaluación (el folio pasa a *En revisión* con la primera; volver a guardar reemplaza la vigente y deja historial); datos capturados (SPEC §4.3) | Registrar el juicio del calibrador por documento | Pruebas de salida de abajo | ⬜ |
 | B.5 | Pruebas del flujo en desa | Revisión documental funcionando con datos reales | Pruebas de salida y recorrido | ⬜ |
 | B.6 ∥ | Corregir `PantallaIAEnum.FORMATO_ENROLAMIENTO` de 26 a 28 en `fcw-tramites`, después de buscar todos sus usos en front, API y SPs. Cambia el comportamiento: UEAP empieza a registrar el Enrolamiento en la IA | Que los folios UEAP nuevos traigan su Enrolamiento (P-33) | Un trámite UEAP nuevo, capturado en desa, guarda el Enrolamiento en la pantalla 28 y la captura termina igual que antes | ⬜ |
@@ -131,15 +131,16 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 ---
 
 ## Fase 2C: Geolocalización y cierre
-**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** P-10 solo frena la C.4; el contrato de la C.1 trae las columnas del domicilio vacías. Si la respuesta pide un dato nuevo, cambia el contrato.
+**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** P-10 solo frena la C.4 y P-39 (proveedor del mapa) solo la C.6; el contrato de la C.1 trae las columnas del domicilio vacías. Si la respuesta pide un dato nuevo, cambia el contrato.
 
 | # | Subtarea | Qué logra | Cómo se prueba | Estado |
 |---|---|---|---|---|
 | C.1 | SPs con datos de ejemplo: `Sps_GeolocalizacionFolio` (domicilio del AP `NULL -- PENDIENTE (P-10)`), `Spi_MarcajeGeolocalizacion`, `Spu_FinalizarAuditoria`, `Spu_ReabrirFolio`. Contrato en el SPEC primero (VoBo) | Fija qué pide y qué entrega la geolocalización y el cierre | `EXEC` de ejemplo; mensajes de validación (pendientes al finalizar, reabrir sin permiso) | ⬜ |
 | C.2 | Endpoints de geolocalización, marcaje, finalizar y reabrir en `CalibradorExpedienteController` | El API los expone | Swagger | ⬜ |
-| C.3 | Tabla de coordenadas, mapa Leaflet + OpenStreetMap, respuesta Sí/No, botón Finalizar (regresa a la bandeja), solo lectura y Reabrir para Administrador y Coordinador A | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-07; el mapa carga desde un equipo de Operaciones | ⬜ |
+| C.3 | Tabla de coordenadas, tarjetas de la evidencia y del domicilio, lugar reservado para el mapa (C.6), respuesta Sí/No, botón Finalizar (regresa a la bandeja), solo lectura y Reabrir para Administrador y Coordinador A | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-07, sin el mapa | ⬜ |
 | C.4 | Lógica real: cerrar P-10 (domicilio del AP y tolerancia) y agregar su parámetro; geolocalización y marcaje (fuentes de SPEC §4.8); finalizar y reabrir | Detectar documentos capturados lejos del domicilio y cerrar el ciclo del folio | Pruebas de salida de abajo | ⛔ P-10 |
 | C.5 | Pruebas del flujo en desa | Ciclo del folio completo con datos reales | Pruebas de salida y recorrido | ⬜ |
+| C.6 | Mapa de la evidencia contra el domicilio del AP, en un componente aparte (`mapa-evidencia`) que recibe los dos puntos: cambiar de proveedor solo toca ese componente. Google Maps si la cuenta de la empresa lo cubre; si no, Leaflet + OpenStreetMap. Se hace en cuanto se responda P-39, sin orden fijo respecto a C.4 y C.5 | Ver en el mapa qué tan lejos se capturó cada documento (HU-07 CA-03) | Al elegir otra fila se mueven los puntos sin volver a cargar el mapa; carga desde un equipo de Operaciones; si el mapa falla, la tabla y las tarjetas siguen funcionando | ⛔ P-39 |
 
 **Pruebas de salida (lógica real):**
 - [ ] Las coordenadas coinciden con la BD (fuentes de SPEC §4.8); la evidencia es la fila seleccionada.

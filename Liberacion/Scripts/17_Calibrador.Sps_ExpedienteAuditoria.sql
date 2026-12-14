@@ -26,7 +26,8 @@ AS
 	Esqueleto (B.1)	: permiso y catálogos reales; el folio y sus evaluaciones son de ejemplo y cuadran con la bandeja de
 					  Sps_MuestreoDiario (folios 1 a 80):
 					  1-50 Pendiente, nada evaluado; 51-65 En revisión, falta el último documento; 66-80 Finalizado.
-					  Pares: la IA rechazó CURP Datos e INE Anverso. Múltiplos de 4: UEAP, sin Enrolamiento.
+					  Pares: la IA rechazó CURP Datos e INE Anverso y no analizó el Enrolamiento, que por eso no se
+					  lista (P-28). Múltiplos de 4: UEAP.
 					  Hallazgos: en todos los En revisión y en los Finalizado pares.
 					  En la B.4: Calibrador.tbl_MuestraFolio, tbl_EvaluacionDocumento, tbl_MarcajeFolio y el resultado
 					  IA de cada documento (SPEC §4.3).
@@ -39,6 +40,7 @@ AS
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea B.1).
 	0002	Mauro Mendez			2026-12-14		RS4: los documentos que usan el mismo archivo devuelven el mismo IdDocumentoArchivo, para que la
 												pantalla lo baje una sola vez (tarea B.3.3).
+	0003	Mauro Mendez			2026-12-14		Ejemplo: los folios pares salen sin Enrolamiento (documento que la IA no analizó).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -121,7 +123,7 @@ BEGIN
 			) AS r (IdDocumentoExpediente, Diagnostico)
 				ON r.IdDocumentoExpediente = c.IdDocumentoExpediente
 				AND @p_IdMuestraFolio % 2 = 0
-			WHERE NOT (@IdOrigenTramite = 2 AND c.IdDocumentoExpediente = 14);
+			WHERE NOT (@p_IdMuestraFolio % 2 = 0 AND c.IdDocumentoExpediente = 14);
 
 			--------------------------------------------------------------------------------------------------------------
 			-- 3. EVALUACIONES VIGENTES (B.4: Calibrador.tbl_EvaluacionDocumento y tbl_MarcajeFolio)

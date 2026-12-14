@@ -57,7 +57,7 @@ Versión 0.24 (2026-12-14). Borrador para VoBo del dev.
 | DEC-A06 | Origen: `IdOrigenTramite` 1 o NULL = **APK**; 2 = **UEAP** (UEAP y PCO son lo mismo) | 2026-12-10 |
 | DEC-A07 | Universo: `EstatusId >= 23 AND EstatusId < 90` (concluidos, no cancelados) | 2026-12-10 |
 | DEC-A08 | Mismos Ids de catálogo en todos los ambientes (P-15). Aplica a los catálogos nuevos del pedido; las filas de menú se buscan por URL como en HU-01. Los perfiles nuevos llevan Ids fijos 29 a 31 porque sus nombres no son únicos (§5; VoBo 2026-12-11) | 2026-12-10 |
-| DEC-A09 | Mapa con librería libre (Leaflet + mosaicos OpenStreetMap). Operaciones tiene salida a internet | 2026-12-10 |
+| DEC-A09 | Mapa con Google Maps (Maps JavaScript API) si la cuenta de la empresa lo cubre; si no, Leaflet + mosaicos OpenStreetMap. Proveedor por confirmar (P-39); el mapa va en su propia tarea (C.6) y no frena la pantalla. Operaciones tiene salida a internet | 2026-12-10, cambia 2026-12-14 |
 | DEC-A10 | Un usuario = un perfil. Perfiles nuevos: Coordinador A, Coordinador B, Calibrador (§5) | 2026-12-10 |
 | DEC-A11 | Datos de prueba: folios existentes en desa; después, folios pedidos a QA | 2026-12-09 |
 | DEC-A12 | Lo cerrado en la sesión de soluciones (ver `PRESENTACION-vs-DT.md`): P-07, P-09, P-17, P-22, P-27; regreso a la bandeja al finalizar; botón de Generación de muestreo **deshabilitado** para Calibrador; botón "Ir a Generación de muestreo" en el reporte | 2026-12-09 |
@@ -125,6 +125,8 @@ Notas:
 
 ### 4.3 Documentos del folio (expediente)
 - Lista = documentos de las pantallas con registro en `tbl_ValidacionIA` para el folio (P-28) que estén en el mapeo de abajo; la 26 y la 29 no cuentan (P-33). Una pantalla puede traer varios documentos (§10.B): la 4 son dos y la 7 son tres. Contador "n de m": m = número de documentos.
+- **Confirmado por el dev (2026-12-14):** lo que no se envió a la IA no sale en la lista ni en el contador. Los documentos de datos (CURP Datos, INE Anv - Datos) salen cuando se analizó su pantalla.
+- **Apoyos del visor:** la INE y la fotografía se muestran junto al documento aunque la IA no las haya analizado, si existen en el expediente; sin ellas no hay contra qué comparar. No suman al contador. Se programa en la B.4: el RS4 de `Sps_ExpedienteAuditoria` y el permiso de `Sps_ArchivoExpediente` deben aceptarlas.
 - **Resultado y diagnóstico de cada documento (P-36, 2026-12-14).** Se toma el último registro de la pantalla (§4.2):
   - Pantalla aceptada (2): todos sus documentos salen *Aceptado*, *Sin observaciones*.
   - Pantalla rechazada (4 o 5) con un solo documento (16, 17, 18, 19): *Rechazado* con el diagnóstico de la pantalla.
@@ -755,7 +757,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 - **RS5 Hallazgos de este folio:** `Documento`, `TipoHallazgo`, `ComentarioHallazgo`, `Riesgo VARCHAR(150)` (*Riesgo: Copia de Documentos* o `NULL`). Sin filas, el front muestra *No se han registrado hallazgos ni marcajes en este expediente.*
 - **RS6 y RS7 Catálogos activos:** `IdTipoHallazgo`, `TipoHallazgo` · `IdObservacionMarcaje`, `ObservacionMarcaje`.
 - **Lógica real (B.4):** §4.3, con el resultado y el diagnóstico de cada documento (P-36).
-- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con los cuatro casos de la sesión: solo hallazgo, solo marca, hallazgo con marca repetida y con marca distinta); 66 a 80 *Finalizado* (todos, solo lectura; los nones sin hallazgos). Los múltiplos de 4 son UEAP y salen sin Enrolamiento: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
+- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con los cuatro casos de la sesión: solo hallazgo, solo marca, hallazgo con marca repetida y con marca distinta); 66 a 80 *Finalizado* (todos, solo lectura; los nones sin hallazgos). Los múltiplos de 4 son UEAP. Los pares salen sin Enrolamiento, como si la IA no lo hubiera analizado: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
 
 #### `Calibrador.Sps_ArchivoExpediente` (nuevo respecto al plan)
 - **Para qué:** comprobar el permiso y decir al API qué archivo abrir, sin armar el expediente completo por cada imagen. Uso interno: nada de esto llega al front.
@@ -838,3 +840,4 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | 0.22 | 2026-12-14 | §10.B con VoBo. §9.2 y §9.3: documentos del expediente con llave propia (14), evaluación y marcaje apuntan al documento |
 | 0.23 | 2026-12-14 | P-38: en documental la INE es `08` con `Consecutivo` 1 y 2. Columna `Consecutivo` en el catálogo de documentos y en `Sps_ArchivoExpediente` |
 | 0.24 | 2026-12-14 | §4.3: `Path` es la carpeta y `Mascara` el archivo. §10.B: entrega de archivos en binario y por partes; endpoints de la B.2 |
+| 0.25 | 2026-12-14 | §4.3: confirmado que solo se listan los documentos analizados por la IA; los apoyos del visor se muestran aunque no se hayan analizado. DEC-A09: Google Maps o Leaflet según la cuenta de la empresa (P-39), en su propia tarea (C.6) |

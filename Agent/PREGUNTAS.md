@@ -8,6 +8,7 @@ Las da seguimiento el dev junto con el arquitecto.
 | ID | Pregunta | Quién responde | Bloquea | Mientras tanto |
 |---|---|---|---|---|
 | P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | Tarea C.4 (el contrato de la C.1 trae el domicilio vacío) | — |
+| P-39 | ¿La cuenta de Google de la empresa cubre Maps JavaScript API y se autoriza para PCO? Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales. Si no, Leaflet + OpenStreetMap | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
 | P-31 | Folios sin zona Norte/Sur: ≈23 sucursales activas tienen zona NULL, REMOTA (000-0000) o inactiva (p. ej. 112-3105 MONTERREY 5, 112-3149 TORREON 1, 112-5132 ECATEPEC). Además, los folios UEAP no tienen sucursal. ¿Operaciones corrige el catálogo o se define una regla? ¿Cómo se muestran (vacío / "Sin zona") y entran al balance? | Operaciones | Tarea 1.5 (2026-12-11, producción): confirmado que los folios UEAP no tienen sucursal y quedan sin zona. Frena solo la A.4 (balance). La columna Zona del reporte va en el contrato de la D.1 | Se muestran "Sin zona" y solo completan la cuota cuando faltan folios |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-18 | Observaciones en el reporte para un folio sin evaluaciones | Analista funcional | No | Vacío |
@@ -63,9 +64,9 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-21 | Sí hay acceso a `ICAP_Documental` (por SP entre bases). Queda P-21b | 2026-12-09 | §4.3 |
 | P-22 | *En revisión* al guardar la primera evaluación | 2026-11-23 (sesión) | AJ-10 |
 | P-23 | La app `calibrador` existe (HU-01/02 en producción) | 2026-12-08 | — |
-| P-24 | Librería libre (Leaflet + OpenStreetMap); Operaciones tiene internet | 2026-12-10 | DEC-A09 |
+| P-24 | Librería libre (Leaflet + OpenStreetMap); Operaciones tiene internet. **Se reabre el 2026-12-14 en P-39:** la empresa tiene cuenta de Google | 2026-12-10 | DEC-A09 |
 | P-27 | Reabrir regresa a *Pendiente*, sin estatus nuevo | 2026-11-23 (sesión) | §4.6 |
-| P-28 | Documentos = pantallas con registro en `tbl_ValidacionIA` del folio | 2026-12-09 | AJ-14 |
+| P-28 | Documentos = pantallas con registro en `tbl_ValidacionIA` del folio. Confirmado el 2026-12-14: lo que no se envió a la IA no se lista | 2026-12-09 | AJ-14 |
 | P-29 | Cancelado = `EstatusId >= 90` | 2026-12-09 | DEC-A07 |
 | P-04 | Orden de reglas cuando no alcanzan los folios: la propuesta de arriba. La HU pide "balance" Norte/Sur: si una zona no alcanza, se completa con la otra | 2026-12-10 | DEC-A14, §6 |
 | P-11 | Coordenadas por documento: se complementan Geo (procesos 2, 3, 5, 6) y la bitácora de firmas; último registro por fecha. Queda P-11b | 2026-12-10 | DEC-A16, §4.8 |

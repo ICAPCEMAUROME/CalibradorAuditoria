@@ -33,6 +33,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea B.1).
+	0002	Mauro Mendez			2026-12-14		Ejemplo: los folios pares salen sin Enrolamiento (documento que la IA no analizó).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -44,7 +45,6 @@ BEGIN
 		@VerTodosLosFolios		BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
 		@IdEstatusAuditoria		TINYINT,
-		@IdOrigenTramite		TINYINT,
 		@NominaAsignado			INT;
 
 	DECLARE @Campos TABLE (
@@ -67,7 +67,6 @@ BEGIN
 		IF @Ejecucion = 1 AND @p_IdMuestraFolio BETWEEN 1 AND 80
 			SELECT
 				@IdEstatusAuditoria	= CASE WHEN @p_IdMuestraFolio <= 50 THEN 1 WHEN @p_IdMuestraFolio <= 65 THEN 2 ELSE 3 END,
-				@IdOrigenTramite	= CASE WHEN @p_IdMuestraFolio % 4 = 0 THEN 2 ELSE 1 END,
 				@NominaAsignado		= CASE WHEN @p_IdMuestraFolio <= 30 THEN NULL
 										WHEN @p_IdMuestraFolio % 4 = 0 THEN @p_Nomina
 										ELSE 999990 + @p_IdMuestraFolio % 4 END;
@@ -80,7 +79,7 @@ BEGIN
 			SELECT 1
 			FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
 			WHERE IdDocumentoExpediente = @p_IdDocumentoExpediente
-				AND NOT (@IdOrigenTramite = 2 AND IdDocumentoExpediente = 14)
+				AND NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14)
 		)
 			SELECT @Ejecucion = 0, @Mensaje = 'El documento no pertenece al expediente del folio.';
 

@@ -49,13 +49,15 @@ ORDER BY c.Orden, a.Clave, a.Consecutivo;
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 33;
 	-- Espera: Pendiente, 0 de 14, PuedeEvaluar 1, Marcado NULL; 14 documentos Pendiente y Aceptado; RS5 vacío; 20 y 6 en catálogos
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 54;
-	-- Espera: En revisión, 13 de 14 (falta Enrolamiento). 'Marcado: Suplantación - Documentos alterados' (Suplantación una vez).
+	-- Espera: En revisión, 12 de 13 (la IA no analizó Enrolamiento: no se lista; falta Ex. Video). 'Marcado: Suplantación - Documentos alterados' (Suplantación una vez).
 	--         CURP Datos, Fotografía, Video y DRN = Registrado; los demás Evaluado. RS5 con esos 4.
 	--         ResultadoIA Rechazado en CURP Datos e INE Anverso, con su diagnóstico
 	--         RS4: Fotografía = INE Anverso y Fotografía; Video = INE Anverso, Fotografía y Video; Solicitud = INE Anverso, INE Reverso y Solicitud
 	--         RS4 IdDocumentoArchivo: CURP y CURP Datos = 1; INE Anverso e INE Anverso Datos = 4; domicilio y sus datos = 7
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 52;
 	-- Espera: UEAP, 12 de 13 (sin Enrolamiento; falta Ex. Video)
+EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 53;
+	-- Espera: APK, 13 de 14 (la IA sí analizó Enrolamiento y es el que falta)
 EXEC [Calibrador].[Sps_ExpedienteAuditoria] @p_Nomina = @Nomina, @p_IdMuestraFolio = 67;
 	-- Espera: Finalizado, 14 de 14, PuedeEvaluar 0, todos Evaluado, RS5 vacío
 
@@ -72,7 +74,7 @@ EXEC [Calibrador].[Sps_ArchivoExpediente] @p_Nomina = @Nomina, @p_IdMuestraFolio
 EXEC [Calibrador].[Sps_ArchivoExpediente] @p_Nomina = @Nomina, @p_IdMuestraFolio = 54, @p_IdDocumentoExpediente = 5;	-- Espera: 10000479, 08 y 2 (reverso)
 EXEC [Calibrador].[Sps_ArchivoExpediente] @p_Nomina = @Nomina, @p_IdMuestraFolio = 54, @p_IdDocumentoExpediente = 10;	-- Espera: 10000479, INTVD y NULL
 EXEC [Calibrador].[Sps_ArchivoExpediente] @p_Nomina = @Nomina, @p_IdMuestraFolio = 52, @p_IdDocumentoExpediente = 14;
-	-- Espera: El documento no pertenece al expediente del folio. (UEAP sin Enrolamiento)
+	-- Espera: El documento no pertenece al expediente del folio. (la IA no analizó Enrolamiento)
 
 ------------------------------------------------------------------------------------------------------------------
 -- 5. Sps_DatosCapturadosDocumento
@@ -89,7 +91,7 @@ EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = @Nomina, @p_IdMuestraFol
 	-- Espera: Evaluación guardada. [EJEMPLO] · siguiente 2
 EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = @Nomina, @p_IdMuestraFolio = 33, @p_IdDocumentoExpediente = 14, @p_ResultadoRevision = 1;
 	-- Espera: guardada · siguiente 1 (ya no hay pendientes adelante)
-EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = @Nomina, @p_IdMuestraFolio = 54, @p_IdDocumentoExpediente = 14, @p_ResultadoRevision = 1;
+EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = @Nomina, @p_IdMuestraFolio = 54, @p_IdDocumentoExpediente = 13, @p_ResultadoRevision = 1;
 	-- Espera: guardada · siguiente NULL (era el último pendiente)
 EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = @Nomina, @p_IdMuestraFolio = 33, @p_IdDocumentoExpediente = 2, @p_ResultadoRevision = 0, @p_IdTipoHallazgo = 13;
 	-- Espera: guardada (solo hallazgo)
