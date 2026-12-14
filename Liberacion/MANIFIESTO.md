@@ -46,6 +46,9 @@ Liberacion/
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
 |---|---|---|---|
+| `apps/calibrador`: `core/layout/calibrador-layout` (filtra pestañas con los permisos) y `calibrador.routes.ts` (ruta `auditoria`) | MODIFICADO | A.3.1 | 🟨 escrito, pendiente compilar y probar en desa |
+| `shared/data-access/permisos-auditoria.service.ts`; `features/auditoria/pages/auditoria-contenedor` y `generacion-muestreo-page` (esta última provisional, se completa en A.3.2) | NUEVO | A.3.1 | 🟨 escrito, pendiente compilar y probar en desa |
+| `shared/styles/_tokens.scss` (mixin `botones-seccion`) y `reporte-detallado-contenedor.component.scss` (lo usa; mismo aspecto) | MODIFICADO | A.3.1 | 🟨 escrito, pendiente compilar y probar en desa |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -61,3 +64,4 @@ Liberacion/
 | 2026-12-11 | 07 a 16 ejecutados en desa por el dev; pruebas de `Pruebas/A1_Pruebas_SPs_Muestreo.sql` corridas | A.1 |
 | 2026-12-11 | API: 3 controladores (permisos, generación de muestreo, muestreo diario), repositorios y clases del flujo A; registro en `ServiciosExtension.cs`. Escrito, pendiente compilar y probar en Swagger | A.2 |
 | 2026-12-14 | API del flujo A compilado y probado en Swagger por el dev; commit `9a474f3` | A.2 |
+| 2026-12-14 | Front: pestaña Auditoría, sus 4 botones y visibilidad por permisos. Escrito, pendiente compilar y probar | A.3.1 |
