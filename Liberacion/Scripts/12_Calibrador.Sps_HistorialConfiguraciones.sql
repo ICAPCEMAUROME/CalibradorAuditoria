@@ -110,11 +110,12 @@ BEGIN
 		CONVERT(VARCHAR(16), CONVERT(VARCHAR(10), h.FechaRegistro, 103) + ' ' + CONVERT(VARCHAR(5), h.FechaRegistro, 108))	AS FechaConfiguracion,
 		CONVERT(VARCHAR(23), CONVERT(VARCHAR(10), h.PeriodoDesde, 103) + ' - ' + CONVERT(VARCHAR(10), h.PeriodoHasta, 103))	AS PeriodoAuditado,
 		CONVERT(VARCHAR(20), CASE
-			WHEN h.IncluyeAPK = 1 AND h.IncluyeUEAP = 1 THEN 'APK y UEAP'
+			WHEN h.IncluyeAPK = 1 AND h.IncluyeUEAP = 1 THEN 'APK, UEAP'
 			WHEN h.IncluyeAPK = 1 THEN 'APK'
 			ELSE 'UEAP'
 		END)																								AS Origen,
-		CONVERT(VARCHAR(20), CONVERT(VARCHAR(10), h.FoliosAceptados) + ' / ' + CONVERT(VARCHAR(10), h.FoliosRechazados))	AS Muestra,
+		CONVERT(VARCHAR(50), CONVERT(VARCHAR(10), h.FoliosAceptados + h.FoliosRechazados) + ' folios ('
+			+ CONVERT(VARCHAR(10), h.FoliosAceptados) + '/' + CONVERT(VARCHAR(10), h.FoliosRechazados) + ')')	AS Muestra,
 		h.Usuario																							AS Usuario,
 		CONVERT(VARCHAR(20), CASE WHEN h.IdConfiguracionMuestra = @IdVigente THEN 'En curso' ELSE 'Histórico' END)		AS Estatus,
 		CONVERT(BIT, CASE WHEN ISNULL(@IdVigente, 0) <> h.IdConfiguracionMuestra AND @PuedeGenerarMuestreo = 1 THEN 1 ELSE 0 END)	AS PuedeReutilizar

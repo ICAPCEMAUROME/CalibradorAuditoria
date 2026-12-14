@@ -83,7 +83,7 @@ EXEC [Calibrador].[Sps_ConfiguracionVigente] @p_Nomina = @Nomina;
 	-- Espera: Id 12, APK y UEAP, 40 / 40, 80; 'Última ejecución: <hoy> 09:15 hrs por Sara Ejemplo Tres';
 	--         'Muestra configurada 80 folios (40 . 40)'; TotalConfiguraciones 11; PuedeEditar 1
 EXEC [Calibrador].[Sps_HistorialConfiguraciones] @p_Nomina = @Nomina, @p_Pagina = 1, @p_TamanioPagina = 10;
-	-- Espera: TotalRegistros 12; 10 filas de la 12 a la 3; la 12 'En curso' con PuedeReutilizar 0; la 10 'APK' '45 / 35'
+	-- Espera: TotalRegistros 12; 10 filas de la 12 a la 3; la 12 'En curso' con PuedeReutilizar 0; la 12 'APK, UEAP' '80 folios (40/40)'; la 10 'APK' '80 folios (45/35)'
 EXEC [Calibrador].[Sps_HistorialConfiguraciones] @p_Nomina = @Nomina, @p_Pagina = 2, @p_TamanioPagina = 10;
 	-- Espera: 2 filas (la 2 y la 1)
 

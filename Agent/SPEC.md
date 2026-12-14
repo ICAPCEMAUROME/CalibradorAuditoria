@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.18 (2026-12-11). Borrador para VoBo del dev.
+Versión 0.19 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -522,7 +522,7 @@ Se fija en la subtarea .1 de cada flujo y se congela al cerrar su esqueleto (.3)
 | Modal Editar: abrir y cambiar orígenes (máximos) | `Sps_IndicadoresMuestra` con los orígenes del modal |
 | Modal Editar: Actualizar muestra | `Spi_ConfiguracionMuestra` → `Sps_ConfiguracionVigente` |
 | Modal Historial; Reutilizar parámetros | `Sps_HistorialConfiguraciones`; `Spi_ConfiguracionMuestra` con `@p_IdConfiguracionReutilizar` → los dos de nuevo |
-| Generar Muestra | `Spp_GenerarMuestra` → `Sps_MuestreoDiario` vista 1 y `Sps_IndicadoresMuestra` |
+| Generar Muestra (el front pide confirmación antes; no está en la HU, lo aprobó el dev 2026-12-14) | `Spp_GenerarMuestra` → `Sps_MuestreoDiario` vista 1 y `Sps_IndicadoresMuestra` |
 | Modal Auto-asignar: abrir; Repartir automáticamente | `Sps_CalibradoresDisponibles`; `Spp_AsignarFolios` → `Sps_MuestreoDiario` vista 1 |
 | Ver Reporte de Auditorías | Navega con el `IdMuestra` de la vista 1 (contrato del reporte en la D.1) |
 | Muestreo diario: entrar, Consultar histórico, Limpiar | `Sps_MuestreoDiario` vista 2 |
@@ -576,7 +576,7 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 | `IncluyeAPK`, `IncluyeUEAP` | `BIT` | Para precargar el modal Editar |
 | `FoliosAceptados`, `FoliosRechazados`, `TotalFolios` | `INT` | |
 | `UltimaEjecucion` | `VARCHAR(200)` | *Última ejecución: 08/11/2026 10:30 hrs por Martha Ruiz* o *Última ejecución: Configuración predeterminada* |
-| `MuestraConfigurada` | `VARCHAR(100)` | *Muestra configurada 80 folios (40 . 40)* |
+| `MuestraConfigurada` | `VARCHAR(100)` | *Muestra configurada 80 folios (40 . 40)*. La pantalla usa las cantidades, como pide el mockup |
 | `TotalConfiguraciones` | `INT` | Número del botón Historial: sin reutilizadas ni predeterminada (HU-04) |
 | `PuedeEditar` | `BIT` | `PuedeGenerarMuestreo` |
 
@@ -600,8 +600,8 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 | `IdConfiguracionMuestra` | `INT` | |
 | `FechaConfiguracion` | `VARCHAR(16)` | `dd/mm/yyyy hh:mm` |
 | `PeriodoAuditado` | `VARCHAR(23)` | `dd/mm/yyyy - dd/mm/yyyy` |
-| `Origen` | `VARCHAR(20)` | `APK`, `UEAP` o `APK y UEAP` |
-| `Muestra` | `VARCHAR(20)` | `40 / 40` |
+| `Origen` | `VARCHAR(20)` | `APK`, `UEAP` o `APK, UEAP` |
+| `Muestra` | `VARCHAR(50)` | `80 folios (40/40)` |
 | `Usuario` | `VARCHAR(150)` | Nombre completo de quien configuró |
 | `Estatus` | `VARCHAR(20)` | `En curso` (la vigente) o `Histórico` |
 | `PuedeReutilizar` | `BIT` | `Histórico` y `PuedeGenerarMuestreo` |
@@ -716,3 +716,4 @@ Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (l
 | 0.16 | 2026-12-11 | §10 Contratos: reglas comunes y flujo A (tarea A.1, pendiente VoBo). Permisos en `Fn_PermisosAuditoria` (AJ-09, §5). Historial pasa a §11 |
 | 0.17 | 2026-12-11 | VoBo del contrato del flujo A. §10.0: las validaciones que dependen de datos usan los datos de ejemplo; §10.A: ejemplos alineados con los scripts 07 a 16 |
 | 0.18 | 2026-12-11 | §10.A: endpoints del flujo A (tarea A.2), regla de mensajes del API y cambios respecto al DT |
+| 0.19 | 2026-12-14 | §10.A: textos de `Origen` y `Muestra` del historial según el mockup (script 12, tarea A.3.2) |
