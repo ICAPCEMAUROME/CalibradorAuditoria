@@ -750,14 +750,14 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `Marcado` | `VARCHAR(500)` | *Marcado: Copia de Documentos - Suplantación*: una sola etiqueta, sin repetir; `NULL` sin marcas |
 | `DocumentosEvaluados`, `DocumentosTotal` | `INT` | Contador |
 | `PuedeEvaluar` | `BIT` | 0 con el folio *Finalizado*: abre en solo lectura (HU-05 CA-04) |
-| `PuedeFinalizar` | `BIT` | Siempre 0 en el flujo B; su regla llega en el C (falta la respuesta de geolocalización) |
+| `PuedeFinalizar` | `BIT` | Regla en §10.C (script 17, tarea C.1) |
 
 - **RS3 Documentos (en orden):** `IdDocumentoExpediente`, `NombreCorto`, `Documento`, `PlantillaVisor`, `IdEstatusDocumento TINYINT` y `EstatusDocumento` (1 Pendiente, 2 Registrado, 3 Evaluado), `ResultadoIA VARCHAR(10)` (`Aceptado` o `Rechazado`), `DiagnosticoIA VARCHAR(1000)` (*Sin observaciones* si fue aceptado) y la evaluación vigente para precargar el panel: `ResultadoRevision BIT` (`NULL` = sin evaluar), `IdTipoHallazgo`, `ComentarioHallazgo`, `MarcaRiesgo`, `IdObservacionMarcaje`.
 - **RS4 Archivos del visor:** `IdDocumentoExpediente` (documento de la lista), `Orden`, `IdDocumentoArchivo` (el que se pide al endpoint de archivo; los documentos que usan el mismo archivo traen el mismo, para bajarlo una sola vez), `Etiqueta` (p. ej. *INE Anverso*), `EsPrincipal BIT`.
 - **RS5 Hallazgos de este folio:** `Documento`, `TipoHallazgo`, `ComentarioHallazgo`, `Riesgo VARCHAR(150)` (*Riesgo: Copia de Documentos* o `NULL`). Sin filas, el front muestra *No se han registrado hallazgos ni marcajes en este expediente.*
 - **RS6 y RS7 Catálogos activos:** `IdTipoHallazgo`, `TipoHallazgo` · `IdObservacionMarcaje`, `ObservacionMarcaje`.
 - **Lógica real (B.4):** §4.3, con el resultado y el diagnóstico de cada documento (P-36).
-- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con los cuatro casos de la sesión: solo hallazgo, solo marca, hallazgo con marca repetida y con marca distinta); 66 a 80 *Finalizado* (todos, solo lectura; los nones sin hallazgos). Los múltiplos de 4 son UEAP. Los pares salen sin Enrolamiento, como si la IA no lo hubiera analizado: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
+- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (del 51 al 59 todos menos el último, del 60 al 65 todos; con los cuatro casos de la sesión: solo hallazgo, solo marca, hallazgo con marca repetida y con marca distinta); 66 a 80 *Finalizado* (todos, solo lectura; los nones sin hallazgos). Los múltiplos de 4 son UEAP. Los pares salen sin Enrolamiento, como si la IA no lo hubiera analizado: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
 
 #### `Calibrador.Sps_ArchivoExpediente` (nuevo respecto al plan)
 - **Para qué:** comprobar el permiso y decir al API qué archivo abrir, sin armar el expediente completo por cada imagen. Uso interno: nada de esto llega al front.
@@ -812,7 +812,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 ### 10.C Flujo C: Geolocalización y cierre (HU-07 y Reabrir de HU-04)
 
-**Propuesto (2026-12-14), pendiente VoBo del dev.** Se congela al cerrar la C.3. Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
+**Con VoBo del dev (2026-12-14).** Se congela al cerrar la C.3. Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
 
 **Qué SP usa cada momento de la pantalla:**
 
@@ -841,7 +841,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 | Columna | Tipo | Nota |
 |---|---|---|
-| `CoordenadasDomicilio` | `VARCHAR(50)` | *20.5543, -100.8019*: la misma en la tabla y en la tarjeta. `NULL` = sin domicilio |
+| `CoordenadasDomicilio` | `VARCHAR(50)` | *20.5543, -100.8019*, con 4 decimales como el mockup: la misma en la tabla y en la tarjeta. `NULL` = sin domicilio |
 | `LatitudDomicilio`, `LongitudDomicilio` | `DECIMAL(9,6)` | Para el mapa (C.6) |
 | `RespuestaRiesgoGeo` | `BIT` | `NULL` = sin responder: *Sí* y *No* sin selección. 0 = No, 1 = Sí |
 | `IdObservacionMarcaje`, `IdDocumentoEvidencia` | `TINYINT` | Para precargar una marca guardada; `NULL` sin marca |
@@ -953,3 +953,4 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 | 0.24 | 2026-12-14 | §4.3: `Path` es la carpeta y `Mascara` el archivo. §10.B: entrega de archivos en binario y por partes; endpoints de la B.2 |
 | 0.25 | 2026-12-14 | §4.3: confirmado que solo se listan los documentos analizados por la IA; los apoyos del visor se muestran aunque no se hayan analizado. DEC-A09: Google Maps o Leaflet según la cuenta de la empresa (P-39), en su propia tarea (C.6) |
 | 0.26 | 2026-12-14 | §10.C: contrato del flujo C **propuesto** (geolocalización, marcaje, finalizar y reabrir), con los mockups; pendiente VoBo |
+| 0.27 | 2026-12-14 | §10.C con VoBo: la tabla trae solo lo analizado por la IA, el folio reabierto conserva la respuesta, *Sin domicilio registrado*, confirmación antes de Finalizar y Reabrir, y domicilio de ejemplo |

@@ -25,7 +25,9 @@ AS
 					  RS7 observaciones de marcaje.
 	Esqueleto (B.1)	: permiso y catálogos reales; el folio y sus evaluaciones son de ejemplo y cuadran con la bandeja de
 					  Sps_MuestreoDiario (folios 1 a 80):
-					  1-50 Pendiente, nada evaluado; 51-65 En revisión, falta el último documento; 66-80 Finalizado.
+					  1-50 Pendiente, nada evaluado; 51-59 En revisión, falta el último documento; 60-65 En
+					  revisión con todo evaluado; 66-80 Finalizado.
+					  Respuesta de riesgo en geolocalización: la de Sps_GeolocalizacionFolio.
 					  Pares: la IA rechazó CURP Datos e INE Anverso y no analizó el Enrolamiento, que por eso no se
 					  lista (P-28). Múltiplos de 4: UEAP.
 					  Hallazgos: en todos los En revisión y en los Finalizado pares.
@@ -41,6 +43,8 @@ AS
 	0002	Mauro Mendez			2026-12-14		RS4: los documentos que usan el mismo archivo devuelven el mismo IdDocumentoArchivo, para que la
 												pantalla lo baje una sola vez (tarea B.3.3).
 	0003	Mauro Mendez			2026-12-14		Ejemplo: los folios pares salen sin Enrolamiento (documento que la IA no analizó).
+	0004	Mauro Mendez			2026-12-14		PuedeFinalizar con su regla; la marca de geolocalización se suma a Marcado y a RS5. Ejemplo: del 60
+												al 65, todo evaluado. Mismas columnas (tarea C.1).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -56,7 +60,10 @@ BEGIN
 		@NominaAsignado			INT,
 		@DatosFolio				VARCHAR(300),
 		@Marcado				VARCHAR(500),
-		@UltimoDocumento		TINYINT;
+		@UltimoDocumento		TINYINT,
+		@RespuestaRiesgoGeo		BIT,				-- NULL = sin responder
+		@IdObservacionGeo		TINYINT,
+		@IdEvidenciaGeo			TINYINT;
 
 	DECLARE @Documentos TABLE (
 		IdDocumentoExpediente	TINYINT PRIMARY KEY,
@@ -133,7 +140,7 @@ BEGIN
 			IF @IdEstatusAuditoria IN (2, 3)
 				UPDATE @Documentos
 				SET ResultadoRevision = 1
-				WHERE @IdEstatusAuditoria = 3 OR IdDocumentoExpediente < @UltimoDocumento;
+				WHERE @p_IdMuestraFolio >= 60 OR IdDocumentoExpediente < @UltimoDocumento;
 
 			-- Los casos de la sesión: solo hallazgo, solo marca, todo, y una marca distinta
 			IF @IdEstatusAuditoria = 2 OR (@IdEstatusAuditoria = 3 AND @p_IdMuestraFolio % 2 = 0)
@@ -152,13 +159,24 @@ BEGIN
 				) AS h (IdDocumentoExpediente, IdTipoHallazgo, Comentario, IdObservacionMarcaje)
 					ON h.IdDocumentoExpediente = d.IdDocumentoExpediente;
 
-			-- Una sola etiqueta con las observaciones sin repetir, en el orden en que aparecen
+			-- Respuesta y marca de geolocalización: las mismas de Sps_GeolocalizacionFolio
+			SET @RespuestaRiesgoGeo = CASE
+				WHEN @p_IdMuestraFolio IN (64, 65) OR (@p_IdMuestraFolio >= 66 AND @p_IdMuestraFolio % 2 = 0) THEN 1
+				WHEN @p_IdMuestraFolio >= 62 THEN 0 END;
+
+			IF @RespuestaRiesgoGeo = 1
+				SELECT @IdObservacionGeo = 4, @IdEvidenciaGeo = @UltimoDocumento;
+
+			-- Una sola etiqueta con las observaciones sin repetir, en el orden en que aparecen; la de geolocalización al final
 			SET @Marcado = 'Marcado: ' + STUFF((
 				SELECT ' - ' + o.ObservacionMarcaje
 				FROM (
 					SELECT IdObservacionMarcaje, MIN(Orden) AS Primero
-					FROM @Documentos
-					WHERE MarcaRiesgo = 1
+					FROM (
+						SELECT IdObservacionMarcaje, Orden FROM @Documentos WHERE MarcaRiesgo = 1
+						UNION ALL
+						SELECT @IdObservacionGeo, 255 WHERE @IdObservacionGeo IS NOT NULL
+					) x
 					GROUP BY IdObservacionMarcaje
 				) m
 				INNER JOIN [Calibrador].[tbl_CatObservacionMarcaje] o WITH (NOLOCK)
@@ -189,7 +207,11 @@ BEGIN
 		(SELECT COUNT(*) FROM @Documentos WHERE ResultadoRevision IS NOT NULL)					AS DocumentosEvaluados,
 		(SELECT COUNT(*) FROM @Documentos)														AS DocumentosTotal,
 		CONVERT(BIT, CASE WHEN e.IdEstatusAuditoria = 3 THEN 0 ELSE 1 END)						AS PuedeEvaluar,
-		CONVERT(BIT, 0)																			AS PuedeFinalizar	-- su regla llega en el flujo C
+		CONVERT(BIT, CASE
+			WHEN e.IdEstatusAuditoria <> 3
+				AND @RespuestaRiesgoGeo IS NOT NULL
+				AND NOT EXISTS (SELECT 1 FROM @Documentos WHERE ResultadoRevision IS NULL)
+			THEN 1 ELSE 0 END)																	AS PuedeFinalizar
 	FROM [Calibrador].[tbl_CatEstatusAuditoria] e WITH (NOLOCK)
 	WHERE @Ejecucion = 1
 		AND e.IdEstatusAuditoria = @IdEstatusAuditoria;
@@ -238,19 +260,26 @@ BEGIN
 	WHERE @Ejecucion = 1
 	ORDER BY d.Orden, 2;
 
-	-- RS5 Hallazgos de este folio (en el flujo C se suma la marca de geolocalización)
+	-- RS5 Hallazgos de este folio y, al final, la marca de geolocalización con su documento de evidencia
 	SELECT
 		d.Documento								AS Documento,
 		h.TipoHallazgo							AS TipoHallazgo,
 		d.ComentarioHallazgo					AS ComentarioHallazgo,
 		'Riesgo: ' + o.ObservacionMarcaje		AS Riesgo
-	FROM @Documentos d
+	FROM (
+		SELECT Orden, Documento, IdTipoHallazgo, ComentarioHallazgo, IdObservacionMarcaje
+		FROM @Documentos
+		WHERE ResultadoRevision = 0
+		UNION ALL
+		SELECT 255, Documento, NULL, NULL, @IdObservacionGeo
+		FROM @Documentos
+		WHERE IdDocumentoExpediente = @IdEvidenciaGeo
+	) d
 	LEFT JOIN [Calibrador].[tbl_CatTipoHallazgo] h WITH (NOLOCK)
 		ON h.IdTipoHallazgo = d.IdTipoHallazgo
 	LEFT JOIN [Calibrador].[tbl_CatObservacionMarcaje] o WITH (NOLOCK)
 		ON o.IdObservacionMarcaje = d.IdObservacionMarcaje
 	WHERE @Ejecucion = 1
-		AND d.ResultadoRevision = 0
 	ORDER BY d.Orden;
 
 	-- RS6 Tipos de hallazgo

@@ -45,6 +45,7 @@ AS
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea B.1).
 	0002	Mauro Mendez			2026-12-14		Ejemplo: los folios pares salen sin Enrolamiento (documento que la IA no analizó).
+	0003	Mauro Mendez			2026-12-14		Ejemplo: del 60 al 65 ya no hay documentos pendientes (tarea C.1).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -100,8 +101,8 @@ BEGIN
 			FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
 			WHERE NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14);
 
-			-- Ejemplo: a los folios En revisión solo les falta el último documento
-			IF @IdEstatusAuditoria = 2
+			-- Ejemplo: del 51 al 59 solo falta el último documento; del 60 al 65, ninguno
+			IF @p_IdMuestraFolio BETWEEN 51 AND 59
 				UPDATE @Documentos
 				SET Pendiente = 1
 				WHERE IdDocumentoExpediente = (SELECT MAX(IdDocumentoExpediente) FROM @Documentos);
