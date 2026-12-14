@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.23 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.24 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -138,7 +138,7 @@ Notas:
   - pantalla 7 (INE): datos particulares + CURP vs. `tbl_DetalleValidacionIdentificacion`, documento `081`;
   - pantalla 17 (domicilio): `ValidacionIA.tbl_Domicilio` (respaldo `tbl_Solicitud_RegistroTraspaso_Domicilio`) vs. `tbl_DetalleValidacionDomicilio`.
 - Script del video: se llama `dbo.Sps_Video_ObtieneScript` tal cual (solo lectura; RS1 `EjecucionCorrecta`/`Mensaje`, RS2 `Script`).
-- Archivos: se usa `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle(@p_RegistroTraspasoId)` tal cual (copia en `ReporteDetallado/StoredProcedures/`). Devuelve 3 result sets: RS1 `EjecucionCorrecta`/`Mensaje`; RS2 `TipoExpedienteId`, `TransferenciaPath` (ruta del share + folio, desde `tbl_Documental_ExpedienteRuta`); RS3 un renglón por archivo con `ClaveDocumento`, `DocumentoDesc`, `Consecutivo`, `Mascara`, `Path`. `Path` ya es la ruta completa: no se arma nada. La cuenta del API tiene permiso de lectura sobre el share (P-21b).
+- Archivos: se usa `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle(@p_RegistroTraspasoId)` tal cual (copia en `ReporteDetallado/StoredProcedures/`). Devuelve 3 result sets: RS1 `EjecucionCorrecta`/`Mensaje`; RS2 `TipoExpedienteId`, `TransferenciaPath` (ruta del share + folio, desde `tbl_Documental_ExpedienteRuta`); RS3 un renglón por archivo con `ClaveDocumento`, `DocumentoDesc`, `Consecutivo`, `Mascara`, `Path`. `Path` es la **carpeta** y `Mascara` el nombre del archivo: se unen los dos y se quitan las diagonales repetidas, como en ValidacionIA y FuerzaComercial. `Mascara` lleva la CURP: no sale del API ni se escribe en el log. Formatos en desa (2026-12-14, 300 folios): imágenes `.jpg`, documentos `.pdf`, video `.mp4` y algunos `.webm`; sin TIFF. La cuenta del API tiene permiso de lectura sobre el share (P-21b).
 
 **Mapeo pantalla IA ↔ documento** (constantes del front `fcw-tramites/.../validacion-ia.constants.ts`). Es la base del catálogo `tbl_CatDocumentoExpediente` (AJ-14):
 
@@ -762,7 +762,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_IdDocumentoExpediente TINYINT`.
 - **Validaciones:** las dos del expediente · *El documento no pertenece al expediente del folio.*
 - **RS2 (una fila):** `RegistroTraspasoId INT`, `ClaveDocumento VARCHAR(30)`, `Consecutivo TINYINT` (`NULL` = el único de la clave).
-- **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma el `Path` de la primera clave de la lista que exista, con su `Consecutivo`, y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
+- **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma `Path` + `Mascara` de la primera clave de la lista que exista, con su `Consecutivo`, y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
 - **Ejemplo:** el `RegistroTraspasoId` de un folio real de desa, el mismo para todos, para probar desde la B.2 el permiso sobre el share y el video. Folio `10000479` (`@RegistroTraspasoEjemplo` del script 18); el bloque 1 de `Pruebas/B1_Pruebas_SPs_Expediente.sql` muestra qué documentos trae.
 - **Comprobado por el dev (2026-12-14):** en 20 folios, la INE siempre viene como `08` con dos archivos; CURP, domicilio, foto y video traen uno por clave (P-38).
 
@@ -797,7 +797,12 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | Guardar: contador y estatus | Solo `SiguienteIdDocumento` | El front vuelve a consultar el expediente |
 | `Spu_IniciarRevision` | No se crea | P-22: cambia al guardar la primera evaluación |
 
-**Endpoints (tarea B.2)**, en `api/calibrador/expediente`: `GET` (`nomina`, `idMuestraFolio`) · `GET …/archivo` y `GET …/datos-capturados` (más `idDocumentoExpediente`) · `GET …/script-video` · `POST …/evaluacion`. El de archivo responde el binario y 404 si no existe; los demás, `ResultadoEjecucion`.
+**Endpoints (tarea B.2)**, en `api/calibrador/expediente`: `GET` (`nomina`, `idMuestraFolio`) · `GET …/datos-capturados`, `GET …/script-video` y `GET …/archivo` (los tres con `idDocumentoExpediente`) · `POST …/evaluacion`. Responden `ResultadoEjecucion`, salvo el de archivo.
+
+**Entrega de archivos (con VoBo, 2026-12-14):**
+- **API:** `/archivo` responde el binario (no base64), por partes cuando el navegador lo pide, para que el video empiece pronto y se pueda adelantar. 404 si no existe o la persona no puede verlo; 500 si falla el SP o el share, con el detalle en el log. `Cache-Control: no-store`: no queda copia en el disco.
+- **Front (B.3):** imágenes y PDF se bajan como `blob` y se guardan en memoria mientras el folio está abierto; el video usa la URL directa. Al abrir un documento se adelanta la descarga del siguiente pendiente, salvo el video. Reproductor del navegador sin descarga; PDF con `ngx-extended-pdf-viewer`, cargado al abrir el primero.
+- **Por comprobar:** que un `.webm` se pueda adelantar (suelen no traer la duración).
 
 **Scripts:** 17 `Sps_ExpedienteAuditoria`, 18 `Sps_ArchivoExpediente`, 19 `Sps_DatosCapturadosDocumento`, 20 `Spi_EvaluacionDocumento`, cada uno con su rollback.
 
@@ -832,3 +837,4 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | 0.21 | 2026-12-14 | Contrato del flujo B (§10.B) **propuesto**, con los mockups: 14 documentos con llave propia en lugar de la pantalla IA (cambia AJ-14). §8 con VoBo. P-36 y P-37 respondidas: resultado IA por documento (§4.3) y sin "INE Anv - Rev" |
 | 0.22 | 2026-12-14 | §10.B con VoBo. §9.2 y §9.3: documentos del expediente con llave propia (14), evaluación y marcaje apuntan al documento |
 | 0.23 | 2026-12-14 | P-38: en documental la INE es `08` con `Consecutivo` 1 y 2. Columna `Consecutivo` en el catálogo de documentos y en `Sps_ArchivoExpediente` |
+| 0.24 | 2026-12-14 | §4.3: `Path` es la carpeta y `Mascara` el archivo. §10.B: entrega de archivos en binario y por partes; endpoints de la B.2 |

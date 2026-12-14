@@ -69,7 +69,7 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-29 | Cancelado = `EstatusId >= 90` | 2026-12-09 | DEC-A07 |
 | P-04 | Orden de reglas cuando no alcanzan los folios: la propuesta de arriba. La HU pide "balance" Norte/Sur: si una zona no alcanza, se completa con la otra | 2026-12-10 | DEC-A14, §6 |
 | P-11 | Coordenadas por documento: se complementan Geo (procesos 2, 3, 5, 6) y la bitácora de firmas; último registro por fecha. Queda P-11b | 2026-12-10 | DEC-A16, §4.8 |
-| P-21b | `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle` devuelve la ruta completa (`Path`); la cuenta del API tiene permiso sobre el share | 2026-12-10 | §4.3 |
+| P-21b | `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle` devuelve la carpeta (`Path`) y el nombre del archivo (`Mascara`), corregido el 2026-12-14; la cuenta del API tiene permiso sobre el share | 2026-12-10 | §4.3 |
 | P-30 | Folio con algún documento en estado 3 queda **fuera**, aunque el calibrador lo haya aceptado (corrige la respuesta anterior del mismo día) | 2026-12-10 | DEC-A13, §4.2 |
 | P-32 | Administrador ve todo; perfiles 2, 3 y 25 solo Consulta general; Coordinador A y B ven Consulta general y Auditoría; Calibrador solo Auditoría. Queda P-32b | 2026-12-10 | DEC-A15, §5 |
 | P-11b | Manda la bitácora de firmas: foto (`31`, respaldo Geo 6), video (`INTVD`), aviso (`INTAP`) y firmas por `ClaveDocumento` ligada a la pantalla IA | 2026-12-10 | §4.8 |
