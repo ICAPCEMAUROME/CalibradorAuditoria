@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.17 (2026-12-11). Borrador para VoBo del dev.
+Versión 0.18 (2026-12-11). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -676,6 +676,22 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 
 La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro `Spp_GenerarMuestra` (A.4, P-31). La columna Zona del reporte va en el contrato de la D.1.
 
+**Endpoints (tarea A.2).** Todas las respuestas son `ResultadoEjecucion` con HTTP 200. Con `EjecucionCorrecta = false`, `FriendlyMessage` trae el `Mensaje` del SP tal cual; si es un error técnico (empieza con `[Calibrador]`), el API lo registra en el log y manda un mensaje genérico (`CalibradorAuditoriaRespuesta`). El API valida solo la forma: página ≥ 1, tamaño 10, 25, 50 o 100, folio de máximo 11 posiciones y lista de nóminas de máximo 2000 caracteres. Fechas en `yyyy-MM-dd` (query o body), al SP como `yyyymmdd`.
+
+| Endpoint | SP | `Data` |
+|---|---|---|
+| `GET api/calibrador/permisos?nomina=` | `Sps_PermisosAuditoria` | RS2 |
+| `GET api/calibrador/generacion-muestreo/indicadores` (`nomina`, `fechaDesde`, `fechaHasta`, `incluyeAPK`, `incluyeUEAP`) | `Sps_IndicadoresMuestra` | `{ indicadores, diasMuestreados: ['yyyymmdd'] }` |
+| `GET …/configuracion-vigente?nomina=` | `Sps_ConfiguracionVigente` | RS2 |
+| `POST …/configuracion` (con `idConfiguracionReutilizar` = reutilizar) | `Spi_ConfiguracionMuestra` | `{ idConfiguracionMuestra }` |
+| `GET …/historial` (`nomina`, `pagina`, `tamanioPagina`) | `Sps_HistorialConfiguraciones` | `{ totalRegistros, registros }` |
+| `POST …/generar` | `Spp_GenerarMuestra` | `{ idMuestra }` |
+| `GET …/calibradores` (`nomina`, `idMuestra`) | `Sps_CalibradoresDisponibles` | `{ foliosPorAsignar, calibradores }` |
+| `POST …/asignar` (`nominas: number[]`) | `Spp_AsignarFolios` | `null` |
+| `POST api/calibrador/muestreo-diario/consulta` (`vista` 1 o 2 y filtros) | `Sps_MuestreoDiario` | `{ totalRegistros, idMuestra, puedeAutoAsignar, puedeVerReporte, registros }` |
+
+Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (lo usa el layout para las dos pestañas); guardar y reutilizar configuración en un solo endpoint; tabla Folios y bandeja en un solo endpoint con `vista`; asignar sin filas de respuesta.
+
 ---
 
 ## 11. Historial
@@ -699,3 +715,4 @@ La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro 
 | 0.15 | 2026-12-11 | §4.2 verificada en producción (tarea 1.5); DEC-A17: folio sin validación IA queda fuera |
 | 0.16 | 2026-12-11 | §10 Contratos: reglas comunes y flujo A (tarea A.1, pendiente VoBo). Permisos en `Fn_PermisosAuditoria` (AJ-09, §5). Historial pasa a §11 |
 | 0.17 | 2026-12-11 | VoBo del contrato del flujo A. §10.0: las validaciones que dependen de datos usan los datos de ejemplo; §10.A: ejemplos alineados con los scripts 07 a 16 |
+| 0.18 | 2026-12-11 | §10.A: endpoints del flujo A (tarea A.2), regla de mensajes del API y cambios respecto al DT |

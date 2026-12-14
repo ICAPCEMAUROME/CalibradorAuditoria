@@ -38,6 +38,10 @@ Liberacion/
 ## API – `Api_PlataformaComercialOperativa`
 | Archivo / componente | Acción | Tarea | Estado |
 |---|---|---|---|
+| `Controllers/CalibradorPermisosController.cs` (`api/calibrador/permisos`), `CalibradorGeneracionMuestreoController.cs` (`api/calibrador/generacion-muestreo`, 7 endpoints), `CalibradorMuestreoDiarioController.cs` (`api/calibrador/muestreo-diario`) y `CalibradorAuditoriaRespuesta.cs` (respuesta común) | NUEVO | A.2 | ✅ compilado y probado en desa (2026-12-14), AFI-982 |
+| `.Datos/Repositorios/Calibrador/`: `PermisosAuditoriaRepositorio`, `GeneracionMuestreoRepositorio`, `MuestreoDiarioRepositorio`, `ParametrosAuditoria` | NUEVO | A.2 | ✅ compilado y probado en desa (2026-12-14), AFI-982 |
+| `.Dominio`: interfaces en `Repositorios/Calibrador/`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/Permisos`, `Calibrador/GeneracionMuestreo` y `Calibrador/MuestreoDiario` | NUEVO | A.2 | ✅ compilado y probado en desa (2026-12-14), AFI-982 |
+| `Servicios/ServiciosExtension.cs` | MODIFICADO: 3 líneas `AddScoped` de los repositorios nuevos | A.2 | ✅ compilado y probado en desa (2026-12-14), AFI-982 |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -55,3 +59,5 @@ Liberacion/
 | 2026-12-11 | 04, 05 y 06 ejecutados en desa por el dev; probado el acceso al menú Calibrador con el perfil nuevo. El 06 se adelantó a la A.3: en desa la pestaña Auditoría aparece sin pantalla hasta entonces | 1.4 |
 | 2026-12-11 | Scripts 07 (`Fn_PermisosAuditoria`) a 16 (SPs del flujo A con datos de ejemplo) con sus rollbacks; contrato de SPEC §10.A con VoBo. Pruebas en `Pruebas/A1_Pruebas_SPs_Muestreo.sql` (no se libera). Escritos, pendientes de ejecutar en desa | A.1 |
 | 2026-12-11 | 07 a 16 ejecutados en desa por el dev; pruebas de `Pruebas/A1_Pruebas_SPs_Muestreo.sql` corridas | A.1 |
+| 2026-12-11 | API: 3 controladores (permisos, generación de muestreo, muestreo diario), repositorios y clases del flujo A; registro en `ServiciosExtension.cs`. Escrito, pendiente compilar y probar en Swagger | A.2 |
+| 2026-12-14 | API del flujo A compilado y probado en Swagger por el dev; commit `9a474f3` | A.2 |
