@@ -63,8 +63,10 @@ Liberacion/
 | `features/auditoria`: `muestreo-diario` (modelos y servicio), `ui/tabla-folios`, `modales/modal-asignar-folios` | NUEVO | A.3.3 | ✅ probado en desa (2026-12-14) |
 | `features/auditoria`: `generacion-muestreo-page`, `tarjeta-muestra` (botón Generar) y `generacion-muestreo.service` (generar, calibradores, asignar); `_tokens.scss` (colores de estatus y mixin `etiqueta-estatus`) | MODIFICADO | A.3.3 | ✅ probado en desa (2026-12-14) |
 | `shared/styles/_tokens.scss` (`$peso-fuerte` 500, el máximo de Roboto que carga el shell), `paginador`, `tabla-reporte-detallado` y estilos de Auditoría: letra más limpia. Cambia también el aspecto de Consulta general | MODIFICADO | A.3.3 | ✅ probado en desa (2026-12-14) |
-| `features/auditoria`: `pages/muestreo-diario-page` y `ui/filtros-muestreo-diario` (bandeja, HU-05) | NUEVO | B.3.1 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
-| `calibrador.routes.ts` (ruta `muestreo-diario`), `auditoria-contenedor` (botón Muestreo diario; Generación de muestreo se oculta sin permiso), `generacion-muestreo-page` (sin permiso manda a la bandeja), `tabla-folios` (columna Acción en la bandeja) y `muestreo-diario.models.ts` (filtros) | MODIFICADO | B.3.1 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
+| `features/auditoria`: `pages/muestreo-diario-page` y `ui/filtros-muestreo-diario` (bandeja, HU-05) | NUEVO | B.3.1 | 🟨 escrito (2026-12-14), commit del dev `3b5799a`; falta confirmar la prueba |
+| `calibrador.routes.ts` (ruta `muestreo-diario`), `auditoria-contenedor` (botón Muestreo diario; Generación de muestreo se oculta sin permiso), `generacion-muestreo-page` (sin permiso manda a la bandeja), `tabla-folios` (columna Acción en la bandeja) y `muestreo-diario.models.ts` (filtros) | MODIFICADO | B.3.1 | 🟨 escrito (2026-12-14), commit del dev `3b5799a`; falta confirmar la prueba |
+| `features/auditoria`: `pages/expediente-page`, `ui/lista-documentos`, `ui/visor-documento` (provisional, se completa en la B.3.3), `ui/panel-evaluacion`, `ui/hallazgos-folio` y `data-access/expediente` (modelos y servicio) | NUEVO | B.3.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
+| `calibrador.routes.ts` (ruta `muestreo-diario/:idMuestraFolio`), `tabla-folios` (enlace *Auditar expediente*) y `_tokens.scss` (rojo y amarillo claros; mixins `estatus-auditoria` y `etiqueta-riesgo`) | MODIFICADO | B.3.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -90,3 +92,4 @@ Liberacion/
 | 2026-12-14 | API: expediente, datos capturados, evaluación, script del video y archivo en binario. Escrito, pendiente compilar y probar | B.2 |
 | 2026-12-14 | API de la B.2 compilado y probado por el dev (commit `7269b95`, AFI-987) | B.2 |
 | 2026-12-14 | Front: bandeja Muestreo diario con filtros, orden y paginado. *Auditar expediente* se habilita en la B.3.2. Escrito, pendiente compilar y probar | B.3.1 |
+| 2026-12-14 | Front: pantalla del expediente (encabezado, contador, lista, diagnóstico IA, evaluación y hallazgos) y *Auditar expediente* habilitado. Escrito, pendiente compilar y probar | B.3.2 |
