@@ -35,6 +35,7 @@ GO
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación
+	0002	Mauro Mendez			2026-12-14		Evaluación y marcaje apuntan al documento (IdDocumentoExpediente), no a la pantalla IA (B.1)
 	----------------------------------------------------------------------------------------------------------------	*/
 
 SET NOCOUNT ON;
@@ -139,7 +140,7 @@ BEGIN TRY
 		CREATE TABLE Calibrador.tbl_EvaluacionDocumento (
 			IdEvaluacionDocumento	INT				IDENTITY(1,1) NOT NULL,
 			IdMuestraFolio			INT				NOT NULL,
-			IdPantalla				INT				NOT NULL,
+			IdDocumentoExpediente	TINYINT			NOT NULL,
 			ResultadoRevision		BIT				NOT NULL,		-- 1 Correcto, 0 Incorrecto
 			IdTipoHallazgo			SMALLINT		NULL,
 			ComentarioHallazgo		VARCHAR(500)	NULL,
@@ -150,8 +151,8 @@ BEGIN TRY
 			CONSTRAINT PK_tbl_EvaluacionDocumento PRIMARY KEY (IdEvaluacionDocumento),
 			CONSTRAINT FK_tbl_EvaluacionDocumento_MuestraFolio FOREIGN KEY (IdMuestraFolio)
 				REFERENCES Calibrador.tbl_MuestraFolio (IdMuestraFolio),
-			CONSTRAINT FK_tbl_EvaluacionDocumento_DocumentoExpediente FOREIGN KEY (IdPantalla)
-				REFERENCES Calibrador.tbl_CatDocumentoExpediente (IdPantalla),
+			CONSTRAINT FK_tbl_EvaluacionDocumento_DocumentoExpediente FOREIGN KEY (IdDocumentoExpediente)
+				REFERENCES Calibrador.tbl_CatDocumentoExpediente (IdDocumentoExpediente),
 			CONSTRAINT FK_tbl_EvaluacionDocumento_TipoHallazgo FOREIGN KEY (IdTipoHallazgo)
 				REFERENCES Calibrador.tbl_CatTipoHallazgo (IdTipoHallazgo),
 			CONSTRAINT CK_tbl_EvaluacionDocumento_Resultado CHECK (
@@ -161,7 +162,7 @@ BEGIN TRY
 		);
 
 		CREATE UNIQUE INDEX UX_tbl_EvaluacionDocumento_Vigente
-			ON Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla)
+			ON Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente)
 			WHERE Vigente = 1;
 	END
 
@@ -172,7 +173,7 @@ BEGIN TRY
 			IdMarcajeFolio			INT				IDENTITY(1,1) NOT NULL,
 			IdMuestraFolio			INT				NOT NULL,
 			IdEvaluacionDocumento	INT				NULL,			-- marca de revisión documental
-			IdPantallaEvidencia		INT				NULL,			-- marca de geolocalización
+			IdDocumentoEvidencia	TINYINT			NULL,			-- marca de geolocalización
 			IdObservacionMarcaje	TINYINT			NOT NULL,
 			Vigente					BIT				NOT NULL CONSTRAINT DF_tbl_MarcajeFolio_Vigente DEFAULT (1),
 			NominaRegistra			INT				NOT NULL,
@@ -182,13 +183,13 @@ BEGIN TRY
 				REFERENCES Calibrador.tbl_MuestraFolio (IdMuestraFolio),
 			CONSTRAINT FK_tbl_MarcajeFolio_EvaluacionDocumento FOREIGN KEY (IdEvaluacionDocumento)
 				REFERENCES Calibrador.tbl_EvaluacionDocumento (IdEvaluacionDocumento),
-			CONSTRAINT FK_tbl_MarcajeFolio_PantallaEvidencia FOREIGN KEY (IdPantallaEvidencia)
-				REFERENCES Calibrador.tbl_CatDocumentoExpediente (IdPantalla),
+			CONSTRAINT FK_tbl_MarcajeFolio_DocumentoEvidencia FOREIGN KEY (IdDocumentoEvidencia)
+				REFERENCES Calibrador.tbl_CatDocumentoExpediente (IdDocumentoExpediente),
 			CONSTRAINT FK_tbl_MarcajeFolio_ObservacionMarcaje FOREIGN KEY (IdObservacionMarcaje)
 				REFERENCES Calibrador.tbl_CatObservacionMarcaje (IdObservacionMarcaje),
 			CONSTRAINT CK_tbl_MarcajeFolio_Origen CHECK (
-				(IdEvaluacionDocumento IS NOT NULL AND IdPantallaEvidencia IS NULL)
-				OR (IdEvaluacionDocumento IS NULL AND IdPantallaEvidencia IS NOT NULL)
+				(IdEvaluacionDocumento IS NOT NULL AND IdDocumentoEvidencia IS NULL)
+				OR (IdEvaluacionDocumento IS NULL AND IdDocumentoEvidencia IS NOT NULL)
 			)
 		);
 

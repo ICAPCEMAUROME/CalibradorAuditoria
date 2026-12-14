@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.21 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.23 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -39,7 +39,7 @@ Versión 0.21 (2026-12-14). Borrador para VoBo del dev.
 | AJ-11 | `tbl_DisponibilidadCalibrador`, `Spi_DisponibilidadCalibrador` | **Se quitan.** Todos los calibradores salen disponibles | P-08 |
 | AJ-12 | `Tbl_Dia_Inhabil` y reparto automático por festivos | **Se quita.** El coordinador elige el rango; se reparte entre los días del rango | P-07 (sesión) |
 | AJ-13 | Parámetro `AUD_ZONAS_NORTE` | **Se quita.** La zona sale del catálogo (§4.4) | P-06 |
-| AJ-14 | `tbl_CatDocumentoExpediente` por tipo de trámite | Los documentos del folio = pantallas con registro en `tbl_ValidacionIA`. El catálogo solo mapea pantalla → nombre → plantilla del visor. **Cambio propuesto en §10.B (2026-12-14):** la llave es el documento, no la pantalla | P-13, P-28, P-36 |
+| AJ-14 | `tbl_CatDocumentoExpediente` por tipo de trámite | Los documentos del folio = pantallas con registro en `tbl_ValidacionIA`. El catálogo solo mapea pantalla → nombre → plantilla del visor. **Desde la B.1 (§10.B, 2026-12-14):** la llave es el documento, no la pantalla | P-13, P-28, P-36 |
 | AJ-15 | Prefijo `AUD_*` en parámetros | Se conserva el prefijo dentro de `dbo.tbl_Catalogo_Parametros` (se revisa en Fase 1) | — |
 | AJ-16 | `Sps_ReporteDetallado` sin cambios | Se modifica para incluir las marcas de auditoría (§4.7) | DEC-A03 |
 
@@ -146,7 +146,7 @@ Notas:
 |---|---|---|
 | 4 | Constancia CURP | `58` |
 | 6 | Aviso de privacidad | `INTAP` |
-| 7 | Identificación oficial (INE) | `08`, anverso `081`, reverso `082` |
+| 7 | Identificación oficial (INE) | `08`; `Consecutivo` 1 = anverso, 2 = reverso. En ValidacionIA la clave lleva el consecutivo pegado: `081` y `082` (P-38) |
 | 16 | Comprobante de domicilio | `15` |
 | 17 | Datos de domicilio | — (son datos, sin archivo) |
 | 18 | Fotografía | `31` |
@@ -329,25 +329,9 @@ Todas en `Calibrador`. `NN` = NOT NULL. Nóminas `INT`. Fechas de registro `DATE
 | `tbl_CatEstatusAuditoria` | `IdEstatusAuditoria TINYINT` PK, `EstatusAuditoria VARCHAR(30) NN` | 1 Pendiente, 2 En revisión, 3 Finalizado |
 | `tbl_CatTipoHallazgo` | `IdTipoHallazgo SMALLINT` PK, `TipoHallazgo VARCHAR(100) NN` único, `Orden SMALLINT NN`, `Activo BIT NN DEFAULT 1` | 20 (DT Datos 5.1) |
 | `tbl_CatObservacionMarcaje` | `IdObservacionMarcaje TINYINT` PK, `ObservacionMarcaje VARCHAR(100) NN` único, `Orden TINYINT NN`, `Activo BIT NN DEFAULT 1` | 6 (DT Datos 5.2) |
-| `tbl_CatDocumentoExpediente` | `IdPantalla INT` PK, `Documento VARCHAR(60) NN`, `ClaveDocumento VARCHAR(30) NULL`, `PlantillaVisor VARCHAR(20) NN`, `Orden TINYINT NN` | 11, abajo |
+| `tbl_CatDocumentoExpediente` | `IdDocumentoExpediente TINYINT` PK, `NombreCorto VARCHAR(30) NN`, `Documento VARCHAR(60) NN`, `IdPantalla INT NN`, `ClaveDocumento VARCHAR(30) NN`, `Consecutivo TINYINT NULL`, `PlantillaVisor VARCHAR(20) NN`, `DocumentosApoyo VARCHAR(10) NULL`, `Orden TINYINT NN` | 14, en §10.B |
 
-`ClaveDocumento` es una lista separada por comas: el expediente de un folio solo trae las claves que le tocan, así que no hace falta distinguir registro de traspaso.
-
-| Orden | `IdPantalla` | `Documento` | `ClaveDocumento` | `PlantillaVisor` |
-|---|---|---|---|---|
-| 1 | 4 | Constancia CURP | `58` | DATOS |
-| 2 | 6 | Aviso de privacidad | `INTAP` | PDF |
-| 3 | 7 | Identificación oficial (INE) | `08,081,082` | DATOS |
-| 4 | 16 | Comprobante de domicilio | `15` | IMAGEN |
-| 5 | 17 | Datos de domicilio | NULL | DATOS |
-| 6 | 18 | Fotografía | `31` | FOTOGRAFIA |
-| 7 | 19 | Video de voluntad | `INTVD` | VIDEO |
-| 8 | 23 | Solicitud | `01,68` | PDF |
-| 9 | 24 | DRN | `34` | PDF |
-| 10 | 25 | Formato excepción de video | `14` | PDF |
-| 11 | 28 | Enrolamiento | `96` | PDF |
-
-La plantilla de cada documento se confirma contra el Figma en la tarea B.3 (P-26); cambiarla es un `UPDATE`. `PlantillaVisor` tiene un `CHECK` con los 5 valores del visor (DATOS, FOTOGRAFIA, VIDEO, PDF, IMAGEN), porque el front elige la plantilla por ese texto. Script: `01_Calibrador_Catalogos_Auditoria.sql` (tarea 1.2).
+Las filas, las claves y la plantilla de cada documento están en §10.B. `PlantillaVisor` tiene un `CHECK` con los 5 valores del visor (DATOS, FOTOGRAFIA, VIDEO, PDF, IMAGEN), porque el front elige la plantilla por ese texto. Script: `01_Calibrador_Catalogos_Auditoria.sql` (tareas 1.2 y B.1).
 
 ### 9.3 Tablas de negocio
 
@@ -401,7 +385,7 @@ Calculado: **En curso** = el último registro, solo si es de hoy; los demás, *H
 |---|---|---|
 | `IdEvaluacionDocumento` | `INT IDENTITY` PK | |
 | `IdMuestraFolio` | `INT NN` FK | |
-| `IdPantalla` | `INT NN` FK `tbl_CatDocumentoExpediente` | |
+| `IdDocumentoExpediente` | `TINYINT NN` FK `tbl_CatDocumentoExpediente` | |
 | `ResultadoRevision` | `BIT NN` | 1 Correcto, 0 Incorrecto |
 | `IdTipoHallazgo` | `SMALLINT NULL` FK | |
 | `ComentarioHallazgo` | `VARCHAR(500) NULL` | |
@@ -409,7 +393,7 @@ Calculado: **En curso** = el último registro, solo si es de hoy; los demás, *H
 | `Vigente` | `BIT NN DEFAULT 1` | Al reevaluar, la anterior queda en 0 (historial) |
 | `NominaEvalua`, `FechaEvaluacion` | `INT NN`, `DATETIME NN` | |
 
-`CHECK` (DEC-A04): Correcto sin hallazgo ni marca; Incorrecto con hallazgo o marca. Índice único filtrado (`IdMuestraFolio`, `IdPantalla`) `WHERE Vigente = 1`.
+`CHECK` (DEC-A04): Correcto sin hallazgo ni marca; Incorrecto con hallazgo o marca. Índice único filtrado (`IdMuestraFolio`, `IdDocumentoExpediente`) `WHERE Vigente = 1`.
 Calculado: estatus del documento = sin fila vigente *Pendiente*, Correcto *Evaluado*, Incorrecto *Registrado*.
 
 **`tbl_MarcajeFolio`**
@@ -419,12 +403,12 @@ Calculado: estatus del documento = sin fila vigente *Pendiente*, Correcto *Evalu
 | `IdMarcajeFolio` | `INT IDENTITY` PK | |
 | `IdMuestraFolio` | `INT NN` FK | |
 | `IdEvaluacionDocumento` | `INT NULL` FK | Marca de revisión documental |
-| `IdPantallaEvidencia` | `INT NULL` FK `tbl_CatDocumentoExpediente` | Marca de geolocalización |
+| `IdDocumentoEvidencia` | `TINYINT NULL` FK `tbl_CatDocumentoExpediente` | Marca de geolocalización |
 | `IdObservacionMarcaje` | `TINYINT NN` FK | |
 | `Vigente` | `BIT NN DEFAULT 1` | |
 | `NominaRegistra`, `FechaRegistro` | `INT NN`, `DATETIME NN` | |
 
-`CHECK`: exactamente una de `IdEvaluacionDocumento` / `IdPantallaEvidencia`. Índices: (`IdMuestraFolio`, `Vigente`); único filtrado (`IdMuestraFolio`) `WHERE Vigente = 1 AND IdEvaluacionDocumento IS NULL` (una marca geo vigente por folio).
+`CHECK`: exactamente una de `IdEvaluacionDocumento` / `IdDocumentoEvidencia`. Índices: (`IdMuestraFolio`, `Vigente`); único filtrado (`IdMuestraFolio`) `WHERE Vigente = 1 AND IdEvaluacionDocumento IS NULL` (una marca geo vigente por folio).
 
 **`tbl_BitacoraEstatusFolio`** (solo inserción)
 
@@ -455,7 +439,7 @@ Agregados en la tarea 1.3 (script `03_Calibrador_Tablas_Auditoria.sql`): `tbl_Mu
 | `IdOrigenMarcaje`, `NominaAP` del marcaje | Se deducen; la consulta por AP era para los 60 días (DEC-A05) |
 | FK de `RegistroTraspasoId` a `dbo` | No crear dependencias sobre la tabla central en producción |
 | Índice por fecha firma | Volumen chico (≈80 folios por muestra) |
-| `IdDocumentoExpediente`, `TipoTramiteId` | La llave del documento es la pantalla IA (AJ-14) |
+| `IdDocumentoExpediente`, `TipoTramiteId` | `TipoTramiteId` no hace falta: los documentos salen de las pantallas IA del folio (AJ-14). `IdDocumentoExpediente` regresó en la B.1 |
 | Parámetros `AUD_ORIGEN_*`, `AUD_ZONAS_NORTE`, `AUD_PERFIL_*`, `AUD_SIN_HALLAZGOS_LEYENDA` | Valores fijos (DEC-A06, DEC-A08) o ya sin uso |
 
 ### 9.6 Antes del SQL (el dev lo corre en desa y producción; solo lectura; no hay ambiente de QA)
@@ -703,7 +687,7 @@ Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (l
 
 ### 10.B Flujo B: Revisión documental (HU-06)
 
-**Propuesta del 2026-12-14, pendiente de VoBo.** Basada en la HU-06 y en los mockups de `Docs/Mockups/flujo-B/`.
+**Con VoBo del dev (2026-12-14).** Se congela al cerrar la B.3. Basada en la HU-06 y en los mockups de `Docs/Mockups/flujo-B/`.
 
 **Qué SP usa cada momento de la pantalla:**
 
@@ -722,30 +706,31 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 | Tabla | Hoy | Propuesta |
 |---|---|---|
-| `tbl_CatDocumentoExpediente` | PK `IdPantalla`, 11 filas | PK `IdDocumentoExpediente TINYINT` (Id fijo), `IdPantalla INT NN` sin ser única, `Documento` (título del visor), `NombreCorto VARCHAR(30) NN` (lista), `DocumentosApoyo VARCHAR(10) NULL`; 14 filas |
+| `tbl_CatDocumentoExpediente` | PK `IdPantalla`, 11 filas | PK `IdDocumentoExpediente TINYINT` (Id fijo), `IdPantalla INT NN` sin ser única, `Documento` (título del visor), `NombreCorto VARCHAR(30) NN` (lista), `Consecutivo TINYINT NULL`, `DocumentosApoyo VARCHAR(10) NULL`; 14 filas |
 | `tbl_EvaluacionDocumento` | `IdPantalla`, y en el índice único filtrado | `IdDocumentoExpediente` |
 | `tbl_MarcajeFolio` | `IdPantallaEvidencia` | `IdDocumentoEvidencia` |
 
 `tbl_MuestraFolio.IdPantallaRechazo` no cambia (la muestra sí trabaja por pantalla). Los scripts 01 y 03 no se han liberado y sus tablas de negocio están vacías: se corrigen en su lugar y se vuelven a ejecutar en desa (rollback 03 y 01, luego 01 y 03), con `Pruebas/03_Pruebas_Tablas_Auditoria.sql`.
 
-| Id y orden | `NombreCorto` | `Documento` | `IdPantalla` | `ClaveDocumento` | `PlantillaVisor` | `DocumentosApoyo` |
-|---|---|---|---|---|---|---|
-| 1 | Constancia CURP | Constancia CURP | 4 | `58` | IMAGEN | |
-| 2 | CURP Datos | CURP Datos | 4 | `58` | DATOS | |
-| 3 | Aviso Privacidad | Aviso Privacidad | 6 | `INTAP` | PDF | 4,5 |
-| 4 | INE Anverso | INE Anverso | 7 | `081,08` | IMAGEN | |
-| 5 | INE Reverso | INE Reverso | 7 | `082` | IMAGEN | |
-| 6 | INE Anv - Datos | INE Anverso Datos | 7 | `081,08` | DATOS | |
-| 7 | Com Dom | Comprobante Domicilio | 16 | `15` | IMAGEN | |
-| 8 | Com Dom - Datos | Comprobante Domicilio Datos | 17 | `15` | DATOS | |
-| 9 | Fotografía | Fotografía | 18 | `31` | FOTOGRAFIA | 4 |
-| 10 | Video | Video | 19 | `INTVD` | VIDEO | 4,9 |
-| 11 | Solicitud | Solicitud de Registro / Traspaso | 23 | `01,68` | PDF | 4,5 |
-| 12 | DRN | DRN | 24 | `34` | PDF | 4,5 |
-| 13 | Ex. Video | Excepción de Video | 25 | `14` | PDF | 4,5 |
-| 14 | Enrolamiento | Enrolamiento | 28 | `96` | PDF | 4,5 |
+| Id y orden | `NombreCorto` | `Documento` | `IdPantalla` | `ClaveDocumento` | `Consecutivo` | `PlantillaVisor` | `DocumentosApoyo` |
+|---|---|---|---|---|---|---|---|
+| 1 | Constancia CURP | Constancia CURP | 4 | `58` |  | IMAGEN | |
+| 2 | CURP Datos | CURP Datos | 4 | `58` |  | DATOS | |
+| 3 | Aviso Privacidad | Aviso Privacidad | 6 | `INTAP` |  | PDF | 4,5 |
+| 4 | INE Anverso | INE Anverso | 7 | `08` | 1 | IMAGEN | |
+| 5 | INE Reverso | INE Reverso | 7 | `08` | 2 | IMAGEN | |
+| 6 | INE Anv - Datos | INE Anverso Datos | 7 | `08` | 1 | DATOS | |
+| 7 | Com Dom | Comprobante Domicilio | 16 | `15` |  | IMAGEN | |
+| 8 | Com Dom - Datos | Comprobante Domicilio Datos | 17 | `15` |  | DATOS | |
+| 9 | Fotografía | Fotografía | 18 | `31` |  | FOTOGRAFIA | 4 |
+| 10 | Video | Video | 19 | `INTVD` |  | VIDEO | 4,9 |
+| 11 | Solicitud | Solicitud de Registro / Traspaso | 23 | `01,68` |  | PDF | 4,5 |
+| 12 | DRN | DRN | 24 | `34` |  | PDF | 4,5 |
+| 13 | Ex. Video | Excepción de Video | 25 | `14` |  | PDF | 4,5 |
+| 14 | Enrolamiento | Enrolamiento | 28 | `96` |  | PDF | 4,5 |
 
 - `ClaveDocumento`: lista en orden de preferencia; se usa la primera que exista en el expediente.
+- `Consecutivo`: qué archivo de esa clave se abre. La INE es una sola clave (`08`) con dos archivos: 1 anverso, 2 reverso. `NULL` = la clave trae un solo archivo. Las claves `081` y `082` solo existen en ValidacionIA (`DocumentoAnalizado`) y se usan para el resultado IA (P-38).
 - `DocumentosApoyo`: documentos que se pintan junto al principal. IMAGEN = uno; FOTOGRAFIA = apoyo y principal lado a lado; VIDEO = apoyos, video y script; PDF = dos apoyos arriba y el documento abajo; DATOS = documento y formulario.
 - "INE Anv - Rev" está en la HU-06, pero no en los mockups ni en el recorrido de la sesión: **no se incluye** (P-37). El contador sale de la lista real, no del "15" del mockup.
 - Apoyos según la sesión (27:58): fotografía = INE contra foto; video = INE contra foto más el script; PDF = INE anverso y reverso más el documento. En Video el mockup solo pinta la INE y el video; la foto es el apoyo 9 y quitarla es un `UPDATE`.
@@ -770,16 +755,16 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 - **RS5 Hallazgos de este folio:** `Documento`, `TipoHallazgo`, `ComentarioHallazgo`, `Riesgo VARCHAR(150)` (*Riesgo: Copia de Documentos* o `NULL`). Sin filas, el front muestra *No se han registrado hallazgos ni marcajes en este expediente.*
 - **RS6 y RS7 Catálogos activos:** `IdTipoHallazgo`, `TipoHallazgo` · `IdObservacionMarcaje`, `ObservacionMarcaje`.
 - **Lógica real (B.4):** §4.3, con el resultado y el diagnóstico de cada documento (P-36).
-- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con dos hallazgos, una marca repetida y otra distinta, para ver la etiqueta sin repetir); 66 a 80 *Finalizado* (todos, solo lectura). Los múltiplos de 4 son UEAP y salen sin Enrolamiento: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
+- **Ejemplo:** cuadra con la bandeja: folios 31 a 50 *Pendiente* (0 evaluados, sin hallazgos); 51 a 65 *En revisión* (todos menos el último; con los cuatro casos de la sesión: solo hallazgo, solo marca, hallazgo con marca repetida y con marca distinta); 66 a 80 *Finalizado* (todos, solo lectura; los nones sin hallazgos). Los múltiplos de 4 son UEAP y salen sin Enrolamiento: total 13 en lugar de 14. Los pares traen documentos rechazados por la IA con su diagnóstico.
 
 #### `Calibrador.Sps_ArchivoExpediente` (nuevo respecto al plan)
 - **Para qué:** comprobar el permiso y decir al API qué archivo abrir, sin armar el expediente completo por cada imagen. Uso interno: nada de esto llega al front.
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_IdDocumentoExpediente TINYINT`.
 - **Validaciones:** las dos del expediente · *El documento no pertenece al expediente del folio.*
-- **RS2 (una fila):** `RegistroTraspasoId INT`, `ClaveDocumento VARCHAR(30)`.
-- **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma el `Path` de la clave y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
-- **Ejemplo:** devuelve el `RegistroTraspasoId` de un folio real de desa con expediente completo, para probar desde la B.2 el permiso sobre el share y el video.
-- **Por comprobar en la B.2, antes de congelar:** si una clave trae varios `Consecutivo`, cuál se usa; y si la INE viene como `08` o como `081`/`082`.
+- **RS2 (una fila):** `RegistroTraspasoId INT`, `ClaveDocumento VARCHAR(30)`, `Consecutivo TINYINT` (`NULL` = el único de la clave).
+- **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma el `Path` de la primera clave de la lista que exista, con su `Consecutivo`, y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
+- **Ejemplo:** el `RegistroTraspasoId` de un folio real de desa, el mismo para todos, para probar desde la B.2 el permiso sobre el share y el video. Folio `10000479` (`@RegistroTraspasoEjemplo` del script 18); el bloque 1 de `Pruebas/B1_Pruebas_SPs_Expediente.sql` muestra qué documentos trae.
+- **Comprobado por el dev (2026-12-14):** en 20 folios, la INE siempre viene como `08` con dos archivos; CURP, domicilio, foto y video traen uno por clave (P-38).
 
 #### `Calibrador.Sps_DatosCapturadosDocumento`
 - **Parámetros y validaciones:** los mismos del archivo.
@@ -845,3 +830,5 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | 0.19 | 2026-12-14 | §10.A: textos de `Origen` y `Muestra` del historial según el mockup (script 12, tarea A.3.2) |
 | 0.20 | 2026-12-14 | Contrato del flujo A (§10.A) **congelado**: pantalla probada y comparada con la HU-04 y el Figma; confirmación antes de Generar Muestra |
 | 0.21 | 2026-12-14 | Contrato del flujo B (§10.B) **propuesto**, con los mockups: 14 documentos con llave propia en lugar de la pantalla IA (cambia AJ-14). §8 con VoBo. P-36 y P-37 respondidas: resultado IA por documento (§4.3) y sin "INE Anv - Rev" |
+| 0.22 | 2026-12-14 | §10.B con VoBo. §9.2 y §9.3: documentos del expediente con llave propia (14), evaluación y marcaje apuntan al documento |
+| 0.23 | 2026-12-14 | P-38: en documental la INE es `08` con `Consecutivo` 1 y 2. Columna `Consecutivo` en el catálogo de documentos y en `Sps_ArchivoExpediente` |

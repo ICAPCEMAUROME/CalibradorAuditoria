@@ -5,7 +5,7 @@ GO
 	Pedido					: 26021 Calibrador - Auditoría (HU-04 a HU-08)
 	Objetivo				: Catálogos de Auditoría con Ids fijos (iguales en desa y producción) y sus filas:
 							  estatus de auditoría (3), tipos de hallazgo (20), observaciones de marcaje (6)
-							  y documentos del expediente (11, llave = pantalla IA)
+							  y documentos del expediente (14)
 	Tablas involucradas		: Calibrador.tbl_CatEstatusAuditoria, Calibrador.tbl_CatTipoHallazgo,
 							  Calibrador.tbl_CatObservacionMarcaje, Calibrador.tbl_CatDocumentoExpediente
 	Rollback				: Liberacion/Rollback/01_Calibrador_Catalogos_Auditoria_Rollback.sql
@@ -13,14 +13,17 @@ GO
 	Re-ejecutable			: Sí. Crea solo lo que falta y no modifica filas existentes
 
 	Pruebas que deben fallar (se ejecutan aparte, después del script):
-		INSERT INTO Calibrador.tbl_CatDocumentoExpediente (IdPantalla, Documento, PlantillaVisor, Orden)
-		VALUES (999, 'Prueba', 'XLS', 99);											-- CK_tbl_CatDocumentoExpediente_PlantillaVisor
+		INSERT INTO Calibrador.tbl_CatDocumentoExpediente (IdDocumentoExpediente, NombreCorto, Documento, IdPantalla, ClaveDocumento, PlantillaVisor, Orden)
+		VALUES (99, 'Prueba', 'Prueba', 4, '58', 'XLS', 99);	-- CK_tbl_CatDocumentoExpediente_PlantillaVisor
 		INSERT INTO Calibrador.tbl_CatTipoHallazgo (IdTipoHallazgo, TipoHallazgo, Orden)
 		VALUES (999, 'ID no vigente', 99);											-- UQ_tbl_CatTipoHallazgo_TipoHallazgo
 
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación
+	0002	Mauro Mendez			2026-12-14		Documentos del expediente: llave propia en lugar de la pantalla IA; de 11 a 14 filas,
+											con NombreCorto, Consecutivo y DocumentosApoyo (B.1). Si la tabla ya existe con la forma anterior,
+											ejecutar antes los rollbacks 03 y 01
 	----------------------------------------------------------------------------------------------------------------	*/
 
 SET NOCOUNT ON;
@@ -118,39 +121,51 @@ BEGIN TRY
 	) AS v(Id, Nombre)
 	WHERE NOT EXISTS (SELECT 1 FROM Calibrador.tbl_CatObservacionMarcaje t WHERE t.IdObservacionMarcaje = v.Id);
 
-	/* ---------- Documentos del expediente (llave = pantalla IA) ----------
-	   ClaveDocumento: claves del expediente separadas por coma (el folio solo trae las que le tocan).
-	   PlantillaVisor: plantilla con la que el front pinta el documento. */
+	/* ---------- Documentos del expediente (lo que evalúa el calibrador) ----------
+	   IdPantalla: pantalla IA que lo valida. Varios documentos comparten pantalla: la 4 valida la constancia y los
+	   datos de CURP; la 7, los dos lados y los datos de la INE.
+	   ClaveDocumento: claves del expediente en orden de preferencia; se usa la primera que exista en el folio.
+	   Consecutivo: archivo de esa clave (la INE es 08: 1 anverso, 2 reverso); NULL = la clave trae un solo archivo.
+	   PlantillaVisor: plantilla con la que el front pinta el documento.
+	   DocumentosApoyo: Ids de los documentos que se pintan junto a él. */
 	IF OBJECT_ID('Calibrador.tbl_CatDocumentoExpediente', 'U') IS NULL
 	BEGIN
 		CREATE TABLE Calibrador.tbl_CatDocumentoExpediente (
+			IdDocumentoExpediente	TINYINT			NOT NULL,
+			NombreCorto				VARCHAR(30)		NOT NULL,		-- lista lateral
+			Documento				VARCHAR(60)		NOT NULL,		-- título del visor
 			IdPantalla				INT				NOT NULL,
-			Documento				VARCHAR(60)		NOT NULL,
-			ClaveDocumento			VARCHAR(30)		NULL,
+			ClaveDocumento			VARCHAR(30)		NOT NULL,
+			Consecutivo				TINYINT			NULL,
 			PlantillaVisor			VARCHAR(20)		NOT NULL,
+			DocumentosApoyo			VARCHAR(10)		NULL,
 			Orden					TINYINT			NOT NULL,
-			CONSTRAINT PK_tbl_CatDocumentoExpediente PRIMARY KEY (IdPantalla),
+			CONSTRAINT PK_tbl_CatDocumentoExpediente PRIMARY KEY (IdDocumentoExpediente),
 			CONSTRAINT CK_tbl_CatDocumentoExpediente_PlantillaVisor
 				CHECK (PlantillaVisor IN ('DATOS', 'FOTOGRAFIA', 'VIDEO', 'PDF', 'IMAGEN'))
 		);
 	END
 
-	INSERT INTO Calibrador.tbl_CatDocumentoExpediente (IdPantalla, Documento, ClaveDocumento, PlantillaVisor, Orden)
-	SELECT v.IdPantalla, v.Documento, v.ClaveDocumento, v.PlantillaVisor, v.Orden
+	INSERT INTO Calibrador.tbl_CatDocumentoExpediente
+		(IdDocumentoExpediente, NombreCorto, Documento, IdPantalla, ClaveDocumento, Consecutivo, PlantillaVisor, DocumentosApoyo, Orden)
+	SELECT v.Id, v.NombreCorto, v.Documento, v.IdPantalla, v.ClaveDocumento, v.Consecutivo, v.PlantillaVisor, v.DocumentosApoyo, v.Id
 	FROM (VALUES
-		(4,  'Constancia CURP',				'58',			'DATOS',		1),
-		(6,  'Aviso de privacidad',			'INTAP',		'PDF',			2),
-		(7,  'Identificación oficial (INE)',	'08,081,082',	'DATOS',		3),
-		(16, 'Comprobante de domicilio',		'15',			'IMAGEN',		4),
-		(17, 'Datos de domicilio',			NULL,			'DATOS',		5),
-		(18, 'Fotografía',					'31',			'FOTOGRAFIA',	6),
-		(19, 'Video de voluntad',				'INTVD',		'VIDEO',		7),
-		(23, 'Solicitud',						'01,68',		'PDF',			8),
-		(24, 'DRN',							'34',			'PDF',			9),
-		(25, 'Formato excepción de video',	'14',			'PDF',			10),
-		(28, 'Enrolamiento',					'96',			'PDF',			11)
-	) AS v(IdPantalla, Documento, ClaveDocumento, PlantillaVisor, Orden)
-	WHERE NOT EXISTS (SELECT 1 FROM Calibrador.tbl_CatDocumentoExpediente t WHERE t.IdPantalla = v.IdPantalla);
+		(1,  'Constancia CURP',		'Constancia CURP',					4,  '58',		NULL,	'IMAGEN',		NULL),
+		(2,  'CURP Datos',			'CURP Datos',						4,  '58',		NULL,	'DATOS',		NULL),
+		(3,  'Aviso Privacidad',	'Aviso Privacidad',					6,  'INTAP',	NULL,	'PDF',			'4,5'),
+		(4,  'INE Anverso',			'INE Anverso',						7,  '08',		1,		'IMAGEN',		NULL),
+		(5,  'INE Reverso',			'INE Reverso',						7,  '08',		2,		'IMAGEN',		NULL),
+		(6,  'INE Anv - Datos',		'INE Anverso Datos',				7,  '08',		1,		'DATOS',		NULL),
+		(7,  'Com Dom',				'Comprobante Domicilio',			16, '15',		NULL,	'IMAGEN',		NULL),
+		(8,  'Com Dom - Datos',		'Comprobante Domicilio Datos',		17, '15',		NULL,	'DATOS',		NULL),
+		(9,  'Fotografía',			'Fotografía',						18, '31',		NULL,	'FOTOGRAFIA',	'4'),
+		(10, 'Video',				'Video',							19, 'INTVD',	NULL,	'VIDEO',		'4,9'),
+		(11, 'Solicitud',			'Solicitud de Registro / Traspaso',	23, '01,68',	NULL,	'PDF',			'4,5'),
+		(12, 'DRN',					'DRN',								24, '34',		NULL,	'PDF',			'4,5'),
+		(13, 'Ex. Video',			'Excepción de Video',				25, '14',		NULL,	'PDF',			'4,5'),
+		(14, 'Enrolamiento',		'Enrolamiento',						28, '96',		NULL,	'PDF',			'4,5')
+	) AS v(Id, NombreCorto, Documento, IdPantalla, ClaveDocumento, Consecutivo, PlantillaVisor, DocumentosApoyo)
+	WHERE NOT EXISTS (SELECT 1 FROM Calibrador.tbl_CatDocumentoExpediente t WHERE t.IdDocumentoExpediente = v.Id);
 
 	COMMIT TRANSACTION;
 
@@ -160,7 +175,7 @@ BEGIN TRY
 	UNION ALL
 	SELECT 'tbl_CatObservacionMarcaje', COUNT(*), 6 FROM Calibrador.tbl_CatObservacionMarcaje
 	UNION ALL
-	SELECT 'tbl_CatDocumentoExpediente', COUNT(*), 11 FROM Calibrador.tbl_CatDocumentoExpediente;
+	SELECT 'tbl_CatDocumentoExpediente', COUNT(*), 14 FROM Calibrador.tbl_CatDocumentoExpediente;
 
 END TRY
 BEGIN CATCH

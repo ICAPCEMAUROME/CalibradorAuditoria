@@ -22,6 +22,7 @@ GO
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación
+	0002	Mauro Mendez			2026-12-14		Documentos con llave propia (B.1); caso 12b: dos documentos de la misma pantalla IA
 	----------------------------------------------------------------------------------------------------------------	*/
 
 SET NOCOUNT ON;
@@ -168,11 +169,21 @@ END CATCH
 
 /* ================================ Evaluación por documento (DEC-A04) ================================ */
 
-SELECT @Caso = '12 Evaluación Correcta sin hallazgo ni marca (CURP)', @Esperado = 'ACEPTA';
+SELECT @Caso = '12 Evaluación Correcta sin hallazgo ni marca (Constancia CURP)', @Esperado = 'ACEPTA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, NominaEvalua)
-	VALUES (@IdMuestraFolio, 4, 1, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	VALUES (@IdMuestraFolio, 1, 1, @Nomina);
 	SET @IdEvaluacion = SCOPE_IDENTITY();
+	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
+END TRY
+BEGIN CATCH
+	INSERT INTO @Resultados (Caso, Esperado, Obtenido, Detalle) VALUES (@Caso, @Esperado, 'RECHAZA', ERROR_MESSAGE());
+END CATCH
+
+SELECT @Caso = '12b Otro documento de la misma pantalla IA (CURP Datos)', @Esperado = 'ACEPTA';
+BEGIN TRY
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	VALUES (@IdMuestraFolio, 2, 1, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -181,8 +192,8 @@ END CATCH
 
 SELECT @Caso = '13 Evaluación Correcta con hallazgo', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, IdTipoHallazgo, NominaEvalua)
-	VALUES (@IdMuestraFolio, 7, 1, 1, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, IdTipoHallazgo, NominaEvalua)
+	VALUES (@IdMuestraFolio, 4, 1, 1, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -191,8 +202,8 @@ END CATCH
 
 SELECT @Caso = '14 Evaluación Incorrecta sin hallazgo ni marca', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, NominaEvalua)
-	VALUES (@IdMuestraFolio, 7, 0, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	VALUES (@IdMuestraFolio, 4, 0, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -201,8 +212,8 @@ END CATCH
 
 SELECT @Caso = '15 Segunda evaluación vigente del mismo documento', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, NominaEvalua)
-	VALUES (@IdMuestraFolio, 4, 1, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	VALUES (@IdMuestraFolio, 1, 1, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -212,8 +223,8 @@ END CATCH
 SELECT @Caso = '16 Reevaluación: la anterior deja de ser vigente y entra Incorrecta con hallazgo', @Esperado = 'ACEPTA';
 BEGIN TRY
 	UPDATE Calibrador.tbl_EvaluacionDocumento SET Vigente = 0 WHERE IdEvaluacionDocumento = @IdEvaluacion;
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, IdTipoHallazgo, ComentarioHallazgo, MarcaRiesgo, NominaEvalua)
-	VALUES (@IdMuestraFolio, 4, 0, 1, 'Prueba', 1, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, IdTipoHallazgo, ComentarioHallazgo, MarcaRiesgo, NominaEvalua)
+	VALUES (@IdMuestraFolio, 1, 0, 1, 'Prueba', 1, @Nomina);
 	SET @IdEvaluacion2 = SCOPE_IDENTITY();
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
@@ -223,8 +234,8 @@ END CATCH
 
 SELECT @Caso = '17 Evaluación de un documento que no está en el catálogo', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdPantalla, ResultadoRevision, NominaEvalua)
-	VALUES (@IdMuestraFolio, 999, 1, @Nomina);
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	VALUES (@IdMuestraFolio, 99, 1, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -255,8 +266,8 @@ END CATCH
 
 SELECT @Caso = '20 Marca de documento y de geolocalización a la vez', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdEvaluacionDocumento, IdPantallaEvidencia, IdObservacionMarcaje, NominaRegistra)
-	VALUES (@IdMuestraFolio, @IdEvaluacion2, 18, 2, @Nomina);
+	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdEvaluacionDocumento, IdDocumentoEvidencia, IdObservacionMarcaje, NominaRegistra)
+	VALUES (@IdMuestraFolio, @IdEvaluacion2, 9, 2, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -265,8 +276,8 @@ END CATCH
 
 SELECT @Caso = '21 Marca de geolocalización (evidencia: Fotografía)', @Esperado = 'ACEPTA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdPantallaEvidencia, IdObservacionMarcaje, NominaRegistra)
-	VALUES (@IdMuestraFolio, 18, 4, @Nomina);
+	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdDocumentoEvidencia, IdObservacionMarcaje, NominaRegistra)
+	VALUES (@IdMuestraFolio, 9, 4, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH
@@ -275,8 +286,8 @@ END CATCH
 
 SELECT @Caso = '22 Segunda marca de geolocalización vigente del mismo folio', @Esperado = 'RECHAZA';
 BEGIN TRY
-	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdPantallaEvidencia, IdObservacionMarcaje, NominaRegistra)
-	VALUES (@IdMuestraFolio, 19, 5, @Nomina);
+	INSERT INTO Calibrador.tbl_MarcajeFolio (IdMuestraFolio, IdDocumentoEvidencia, IdObservacionMarcaje, NominaRegistra)
+	VALUES (@IdMuestraFolio, 10, 5, @Nomina);
 	INSERT INTO @Resultados (Caso, Esperado, Obtenido) VALUES (@Caso, @Esperado, 'ACEPTA');
 END TRY
 BEGIN CATCH

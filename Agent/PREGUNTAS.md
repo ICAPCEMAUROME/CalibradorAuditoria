@@ -79,3 +79,4 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-34 | No existe ningún registro con la pantalla 26. APK registra el enrolamiento en la 28; UEAP no lo registraba por el error del enum. Folios UEAP previos a la corrección salen sin Enrolamiento, sin regla especial | 2026-12-10 | §4.3 |
 | P-36 | Cada documento lleva su propio resultado IA. Pantalla 4 = constancia y datos de CURP; pantalla 7 = INE `081`, `082` y sus datos; los datos se comparan con la lógica de `ISpu_EvaluarResultado`. Solo domicilio tiene pantalla de datos (17) | 2026-12-14 | §4.3, §10.B |
 | P-37 | "INE Anv - Rev" no se incluye: no está en el mockup. Quedan 14 documentos | 2026-12-14 | §10.B |
+| P-38 | En documental la INE es una sola clave, `08`: `Consecutivo` 1 = anverso, 2 = reverso. `081` y `082` solo existen en ValidacionIA (clave + consecutivo) | 2026-12-14 | §4.3, §10.B |
