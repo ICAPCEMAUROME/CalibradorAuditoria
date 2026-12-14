@@ -917,7 +917,7 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 | Finalizar exige *En revisión* | También acepta *Pendiente* | Folio reabierto sin cambios |
 | `NumeroRevision`, `FechaFinalizacion`, `NominaFinaliza` | No existen | Están en la bitácora (§9.5) |
 
-**Endpoints (tarea C.2)**, en `api/calibrador/expediente`: `GET …/geolocalizacion` (`nomina`, `idMuestraFolio`) · `POST …/marcaje-geolocalizacion` · `POST …/finalizar` · `POST …/reabrir`. Responden `ResultadoEjecucion`.
+**Endpoints (tarea C.2)**, en `api/calibrador/expediente`: `GET …/geolocalizacion` (`nomina`, `idMuestraFolio`) · `POST …/marcaje-geolocalizacion` · `POST …/finalizar` · `POST …/reabrir`. Responden `ResultadoEjecucion`; el `GET` entrega `comparacion` (RS2) y `documentos` (RS3), y los `POST` van sin `data`.
 
 **Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/C1_Pruebas_SPs_Geolocalizacion.sql`.
 
