@@ -52,9 +52,9 @@ Liberacion/
 | `features/auditoria`: `data-access` (modelos y servicio), `ui/consulta-periodo`, `ui/tarjeta-muestra`, `modales/modal-configurar-muestra`, `modales/modal-historial-configuraciones` y `generacion-muestreo-page` | NUEVO | A.3.2 | ✅ probado en desa (2026-12-14) |
 | `shared/utils/ejecutar-peticion.ts` y `shared/utils/fechas.ts` | NUEVO | A.3.2 | ✅ probado en desa (2026-12-14) |
 | `shared/styles/_tokens.scss` (colores ámbar; mixins `campo`, `input-fecha`, `modal`) y `filtros-reporte-detallado` (usa las piezas compartidas; mismo comportamiento) | MODIFICADO | A.3.2 | ✅ probado en desa (2026-12-14) |
-| `features/auditoria`: `muestreo-diario` (modelos y servicio), `ui/tabla-folios`, `modales/modal-asignar-folios` | NUEVO | A.3.3 | 🟨 escrito, pendiente compilar y probar en desa |
-| `features/auditoria`: `generacion-muestreo-page`, `tarjeta-muestra` (botón Generar) y `generacion-muestreo.service` (generar, calibradores, asignar); `_tokens.scss` (colores de estatus y mixin `etiqueta-estatus`) | MODIFICADO | A.3.3 | 🟨 escrito, pendiente compilar y probar en desa |
-| `shared/styles/_tokens.scss` (`$peso-fuerte` 500, el máximo de Roboto que carga el shell), `paginador`, `tabla-reporte-detallado` y estilos de Auditoría: letra más limpia. Cambia también el aspecto de Consulta general | MODIFICADO | A.3.3 | 🟨 escrito, pendiente compilar y probar en desa |
+| `features/auditoria`: `muestreo-diario` (modelos y servicio), `ui/tabla-folios`, `modales/modal-asignar-folios` | NUEVO | A.3.3 | ✅ probado en desa (2026-12-14) |
+| `features/auditoria`: `generacion-muestreo-page`, `tarjeta-muestra` (botón Generar) y `generacion-muestreo.service` (generar, calibradores, asignar); `_tokens.scss` (colores de estatus y mixin `etiqueta-estatus`) | MODIFICADO | A.3.3 | ✅ probado en desa (2026-12-14) |
+| `shared/styles/_tokens.scss` (`$peso-fuerte` 500, el máximo de Roboto que carga el shell), `paginador`, `tabla-reporte-detallado` y estilos de Auditoría: letra más limpia. Cambia también el aspecto de Consulta general | MODIFICADO | A.3.3 | ✅ probado en desa (2026-12-14) |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -73,3 +73,4 @@ Liberacion/
 | 2026-12-14 | Front: pestaña Auditoría, sus 4 botones y visibilidad por permisos. Escrito, pendiente compilar y probar | A.3.1 |
 | 2026-12-14 | A.3.1 probada en desa. Front: consulta, indicadores, tarjetas y modales Configurar e Historial; script 12 con los textos del mockup. Escrito, pendiente ejecutar, compilar y probar | A.3.2 |
 | 2026-12-14 | A.3.2 probada en desa. Front: Generar Muestra, tabla Folios con orden y paginado, y modal Asignar. Escrito, pendiente compilar y probar | A.3.3 |
+| 2026-12-14 | A.3.3 probada en desa; pantalla comparada con la HU-04 y el Figma. Esqueleto del flujo A cerrado | A.3 |

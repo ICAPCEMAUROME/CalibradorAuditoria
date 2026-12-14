@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.19 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.20 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -512,6 +512,8 @@ Se fija en la subtarea .1 de cada flujo y se congela al cerrar su esqueleto (.3)
 
 ### 10.A Flujo A: Muestreo (HU-04 y bandeja de HU-05)
 
+**Congelado el 2026-12-14.** Desde aquí solo cambia el interior de los SPs (A.4).
+
 **Qué SP usa cada momento de la pantalla** (el front vuelve a consultar después de guardar, regla 3 del contrato completo):
 
 | Momento | SP |
@@ -717,3 +719,4 @@ Cambios respecto al DT: endpoint de permisos nuevo y en su propio controlador (l
 | 0.17 | 2026-12-11 | VoBo del contrato del flujo A. §10.0: las validaciones que dependen de datos usan los datos de ejemplo; §10.A: ejemplos alineados con los scripts 07 a 16 |
 | 0.18 | 2026-12-11 | §10.A: endpoints del flujo A (tarea A.2), regla de mensajes del API y cambios respecto al DT |
 | 0.19 | 2026-12-14 | §10.A: textos de `Origen` y `Muestra` del historial según el mockup (script 12, tarea A.3.2) |
+| 0.20 | 2026-12-14 | Contrato del flujo A (§10.A) **congelado**: pantalla probada y comparada con la HU-04 y el Figma; confirmación antes de Generar Muestra |
