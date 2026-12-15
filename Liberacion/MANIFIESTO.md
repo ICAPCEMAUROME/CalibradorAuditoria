@@ -54,8 +54,8 @@ Liberacion/
 | `.Datos/Repositorios/Calibrador/ExpedienteAuditoriaRepositorio.cs`. Llama también a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle` y `dbo.Sps_Video_ObtieneScript` (existentes, sin cambios) y lee el share: la cuenta del API necesita los tres permisos | NUEVO | B.2 | ✅ compilado y probado en desa (2026-12-14), AFI-987 |
 | `.Dominio`: `IExpedienteAuditoriaRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/Expediente` | NUEVO | B.2 | ✅ compilado y probado en desa (2026-12-14), AFI-987 |
 | `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) y `Controllers/CalibradorAuditoriaRespuesta.cs` (`EsErrorTecnico`, sin cambio de comportamiento) | MODIFICADO | B.2 | ✅ compilado y probado en desa (2026-12-14), AFI-987 |
-| `CalibradorExpedienteController.cs` (4 endpoints más: `geolocalizacion`, `marcaje-geolocalizacion`, `finalizar`, `reabrir`), `ExpedienteAuditoriaRepositorio.cs` e `IExpedienteAuditoriaRepositorio.cs` | MODIFICADO | C.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
-| `.Dominio`, en `Calibrador/Expediente`: `GeolocalizacionComparacion`, `GeolocalizacionDocumento`, `MarcajeGeolocalizacionRequest`, `GeolocalizacionFolioResponse`, `SpsGeolocalizacionFolio`, `SpCierreExpediente` | NUEVO | C.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
+| `CalibradorExpedienteController.cs` (4 endpoints más: `geolocalizacion`, `marcaje-geolocalizacion`, `finalizar`, `reabrir`), `ExpedienteAuditoriaRepositorio.cs` e `IExpedienteAuditoriaRepositorio.cs` | MODIFICADO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
+| `.Dominio`, en `Calibrador/Expediente`: `GeolocalizacionComparacion`, `GeolocalizacionDocumento`, `MarcajeGeolocalizacionRequest`, `GeolocalizacionFolioResponse`, `SpsGeolocalizacionFolio`, `SpCierreExpediente` | NUEVO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -75,6 +75,8 @@ Liberacion/
 | `calibrador.routes.ts` (ruta `muestreo-diario/:idMuestraFolio`), `tabla-folios` (enlace *Auditar expediente*) y `_tokens.scss` (rojo y amarillo claros; mixins `estatus-auditoria` y `etiqueta-riesgo`) | MODIFICADO | B.3.2 | ✅ probado en desa (2026-12-14) |
 | `features/auditoria/data-access/visor-expediente.service.ts`: archivos del folio en memoria, datos capturados y script | NUEVO | B.3.3 | ✅ probado en desa (2026-12-14) |
 | `features/auditoria`: `ui/visor-documento` (las 5 plantillas, zoom, video y PDF sin descarga), `pages/expediente-page` (adelanta el siguiente pendiente) y `expediente.models.ts`. Usa `@meddv/ngx-pinch-zoom` y `ngx-extended-pdf-viewer`, ya instalados | MODIFICADO | B.3.3 | ✅ probado en desa (2026-12-14) |
+| `features/auditoria`: `ui/tabla-geolocalizacion`, `ui/comparacion-evidencia` (pregunta de riesgo y Guardar Marcaje) y `ui/mapa-evidencia` (lugar del mapa, C.6) | NUEVO | C.3.1 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
+| `pages/expediente-page` (pestaña Geolocalización de documentos), `expediente.models.ts` y `expediente.service.ts` (geolocalización y marcaje) | MODIFICADO | C.3.1 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -106,3 +108,4 @@ Liberacion/
 | 2026-12-14 | Scripts 17 a 20 con el ejemplo ajustado, probados por el dev. Contrato del flujo C propuesto (SPEC §10.C); sin scripts nuevos todavía | B.3, C.1 |
 | 2026-12-14 | Contrato del flujo C con VoBo. Scripts 21 a 24 (geolocalización, marcaje, finalizar y reabrir) con datos de ejemplo. Script 17: `PuedeFinalizar` y la marca de geolocalización en la etiqueta y en hallazgos; script 20: folios 60 a 65 sin pendientes. Escrito, pendiente ejecutar y probar | C.1 |
 | 2026-12-14 | C.1 probada por el dev. API: geolocalización, marcaje, finalizar y reabrir. Escrito, pendiente compilar y probar | C.2 |
+| 2026-12-14 | C.2 compilada y probada por el dev. Front: pestaña Geolocalización de documentos (tabla, tarjetas, lugar del mapa, pregunta de riesgo y Guardar Marcaje). Escrito, pendiente compilar y probar | C.3.1 |
