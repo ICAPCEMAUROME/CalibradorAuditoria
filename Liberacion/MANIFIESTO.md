@@ -123,3 +123,4 @@ Liberacion/
 | 2026-12-15 | API del reporte de auditorías: consulta y exportar a Excel. Escrito, pendiente compilar y probar | D.2 |
 | 2026-12-15 | Front: pantalla *Reporte de auditorías* (filtros, tabla con orden y paginado, Exportar a Excel), botón en *Reporte Detallado* y *Ver Reporte de Auditorías* habilitado. Escrito, pendiente compilar y probar | D.3 |
 | 2026-12-15 | D.3 probada por el dev. Ajuste: la pestaña activa del layout sigue a la URL, para que los botones que cambian de submenú (*Ir a Generación de muestreo*, *Ver Reporte de Auditorías*) marquen la pestaña correcta. Escrito, pendiente compilar y probar | D.3 |
+| 2026-12-15 | Para QA de diseño en desaiis01: `Pruebas/QA_Cambiar_Perfil.sql` (cambia el perfil del usuario que lo ejecuta; no se libera) y `Docs/QA_Guia_Pruebas_Diseno.md`. Script probado por el dev en desaiis01 (2026-12-15); guía publicada en Confluence | — |
