@@ -57,6 +57,9 @@ Liberacion/
 | `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) y `Controllers/CalibradorAuditoriaRespuesta.cs` (`EsErrorTecnico`, sin cambio de comportamiento) | MODIFICADO | B.2 | ✅ compilado y probado en desa (2026-12-14), AFI-987 |
 | `CalibradorExpedienteController.cs` (4 endpoints más: `geolocalizacion`, `marcaje-geolocalizacion`, `finalizar`, `reabrir`), `ExpedienteAuditoriaRepositorio.cs` e `IExpedienteAuditoriaRepositorio.cs` | MODIFICADO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
 | `.Dominio`, en `Calibrador/Expediente`: `GeolocalizacionComparacion`, `GeolocalizacionDocumento`, `MarcajeGeolocalizacionRequest`, `GeolocalizacionFolioResponse`, `SpsGeolocalizacionFolio`, `SpCierreExpediente` | NUEVO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
+| `Controllers/CalibradorReporteAuditoriasController.cs` (`POST consulta` y `POST exportar`, `api/calibrador/reporte-auditorias`) y `.Datos/Repositorios/Calibrador/ReporteAuditoriasRepositorio.cs` (llama a `Calibrador.Sps_ReporteAuditorias`; arma el Excel con ClosedXML) | NUEVO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
+| `.Dominio`: `IReporteAuditoriasRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/ReporteAuditorias` | NUEVO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
+| `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) | MODIFICADO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -115,3 +118,4 @@ Liberacion/
 | 2026-12-14 | C.3.1 probada por el dev. Front: Finalizar auditoría con confirmación y regreso a la bandeja, y Reabrir con confirmación en Generación de muestreo y Muestreo diario. Escrito, pendiente compilar y probar | C.3.2 |
 | 2026-12-14 | C.3.2 probada por el dev: esqueleto del flujo C cerrado (falta el mapa, C.6) | C.3.2 |
 | 2026-12-14 | Contrato del flujo D con VoBo (SPEC §10.D). Script 25 `Sps_ReporteAuditorias` (esqueleto) con su rollback y pruebas D1. Escrito, pendiente ejecutar y probar | D.1 |
+| 2026-12-15 | API del reporte de auditorías: consulta y exportar a Excel. Escrito, pendiente compilar y probar | D.2 |
