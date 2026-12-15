@@ -42,6 +42,7 @@ Liberacion/
 | 22 | `22_Calibrador.Spi_MarcajeGeolocalizacion.sql` | `Calibrador.Spi_MarcajeGeolocalizacion` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 01 y 07. UTF-8 con BOM | `22_Calibrador.Spi_MarcajeGeolocalizacion_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
 | 23 | `23_Calibrador.Spu_FinalizarAuditoria.sql` | `Calibrador.Spu_FinalizarAuditoria` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 01 y 07. UTF-8 con BOM | `23_Calibrador.Spu_FinalizarAuditoria_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
 | 24 | `24_Calibrador.Spu_ReabrirFolio.sql` | `Calibrador.Spu_ReabrirFolio` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 07. UTF-8 con BOM | `24_Calibrador.Spu_ReabrirFolio_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
+| 25 | `25_Calibrador.Sps_ReporteAuditorias.sql` | `Calibrador.Sps_ReporteAuditorias` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: datos de ejemplo; lee el catálogo de estatus. Depende de 01 y 07. UTF-8 con BOM | `25_Calibrador.Sps_ReporteAuditorias_Rollback.sql` | D.1 | 🟨 escrito (2026-12-14), pendiente ejecutar y probar |
 
 ## API – `Api_PlataformaComercialOperativa`
 | Archivo / componente | Acción | Tarea | Estado |
@@ -77,8 +78,8 @@ Liberacion/
 | `features/auditoria`: `ui/visor-documento` (las 5 plantillas, zoom, video y PDF sin descarga), `pages/expediente-page` (adelanta el siguiente pendiente) y `expediente.models.ts`. Usa `@meddv/ngx-pinch-zoom` y `ngx-extended-pdf-viewer`, ya instalados | MODIFICADO | B.3.3 | ✅ probado en desa (2026-12-14) |
 | `features/auditoria`: `ui/tabla-geolocalizacion`, `ui/comparacion-evidencia` (pregunta de riesgo y Guardar Marcaje) y `ui/mapa-evidencia` (lugar del mapa, C.6) | NUEVO | C.3.1 | ✅ probado en desa (2026-12-14) |
 | `pages/expediente-page` (pestaña Geolocalización de documentos), `expediente.models.ts` y `expediente.service.ts` (geolocalización y marcaje) | MODIFICADO | C.3.1 | ✅ probado en desa (2026-12-14) |
-| `shared/utils/confirmar-peticion.ts` (pregunta y, si se acepta, ejecuta la petición) | NUEVO | C.3.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
-| `pages/expediente-page` (Finalizar auditoría con confirmación y regreso a la bandeja; se espera mientras haya un Sí sin guardar), `ui/comparacion-evidencia` (avisa el Sí sin guardar), `ui/tabla-folios`, `pages/generacion-muestreo-page` y `pages/muestreo-diario-page` (Reabrir con confirmación) y `expediente.service.ts` (finalizar y reabrir) | MODIFICADO | C.3.2 | 🟨 escrito (2026-12-14), pendiente compilar y probar |
+| `shared/utils/confirmar-peticion.ts` (pregunta y, si se acepta, ejecuta la petición) | NUEVO | C.3.2 | ✅ probado en desa (2026-12-14) |
+| `pages/expediente-page` (Finalizar auditoría con confirmación y regreso a la bandeja; se espera mientras haya un Sí sin guardar), `ui/comparacion-evidencia` (avisa el Sí sin guardar), `ui/tabla-folios`, `pages/generacion-muestreo-page` y `pages/muestreo-diario-page` (Reabrir con confirmación) y `expediente.service.ts` (finalizar y reabrir) | MODIFICADO | C.3.2 | ✅ probado en desa (2026-12-14) |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -112,3 +113,5 @@ Liberacion/
 | 2026-12-14 | C.1 probada por el dev. API: geolocalización, marcaje, finalizar y reabrir. Escrito, pendiente compilar y probar | C.2 |
 | 2026-12-14 | C.2 compilada y probada por el dev. Front: pestaña Geolocalización de documentos (tabla, tarjetas, lugar del mapa, pregunta de riesgo y Guardar Marcaje). Escrito, pendiente compilar y probar | C.3.1 |
 | 2026-12-14 | C.3.1 probada por el dev. Front: Finalizar auditoría con confirmación y regreso a la bandeja, y Reabrir con confirmación en Generación de muestreo y Muestreo diario. Escrito, pendiente compilar y probar | C.3.2 |
+| 2026-12-14 | C.3.2 probada por el dev: esqueleto del flujo C cerrado (falta el mapa, C.6) | C.3.2 |
+| 2026-12-14 | Contrato del flujo D con VoBo (SPEC §10.D). Script 25 `Sps_ReporteAuditorias` (esqueleto) con su rollback y pruebas D1. Escrito, pendiente ejecutar y probar | D.1 |

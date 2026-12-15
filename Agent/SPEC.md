@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.24 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.28 (2026-12-14). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -169,9 +169,9 @@ Consecuencia (P-34): APK ya registra la 28. Los folios UEAP anteriores a la corr
 - **PENDIENTE P-31:** folios sin Norte/Sur, es decir sucursal con zona NULL, REMOTA (000-0000) o inactiva (≈23 sucursales activas), y folios UEAP sin sucursal.
 
 ### 4.5 Observaciones del folio (HU-08)
-- **Aceptado:** todos los documentos evaluados Correcto y sin marca de riesgo.
-- **Rechazado:** algún documento Incorrecto o alguna marca de riesgo (documental o de geolocalización).
-- Vacío mientras no tenga evaluaciones.
+- **Rechazado:** en cuanto haya un documento Incorrecto o una marca de riesgo (documental o de geolocalización), aunque el folio no esté finalizado.
+- **Aceptado:** todos los documentos evaluados Correcto, sin marcas y con la geolocalización respondida *No*.
+- **Vacío** en cualquier otro caso: sin evaluaciones (P-18) o evaluado a medias sin nada incorrecto. VoBo del dev, 2026-12-14 (§10.D).
 
 ### 4.6 Estatus de auditoría del folio
 - *Pendiente* al generarse la muestra.
@@ -519,7 +519,7 @@ Se fija en la subtarea .1 de cada flujo y se congela al cerrar su esqueleto (.3)
 | Modal Historial; Reutilizar parámetros | `Sps_HistorialConfiguraciones`; `Spi_ConfiguracionMuestra` con `@p_IdConfiguracionReutilizar` → los dos de nuevo |
 | Generar Muestra (el front pide confirmación antes; no está en la HU, lo aprobó el dev 2026-12-14) | `Spp_GenerarMuestra` → `Sps_MuestreoDiario` vista 1 y `Sps_IndicadoresMuestra` |
 | Modal Auto-asignar: abrir; Repartir automáticamente | `Sps_CalibradoresDisponibles`; `Spp_AsignarFolios` → `Sps_MuestreoDiario` vista 1 |
-| Ver Reporte de Auditorías | Navega con el `IdMuestra` de la vista 1 (contrato del reporte en la D.1) |
+| Ver Reporte de Auditorías | Abre el reporte sin filtros (§10.D, decisión 1); `PuedeVerReporte` habilita el botón |
 | Muestreo diario: entrar, Consultar histórico, Limpiar | `Sps_MuestreoDiario` vista 2 |
 | Reabrir | `Spu_ReabrirFolio` (contrato en la C.1; aquí solo la bandera `PuedeReabrir`) |
 
@@ -812,7 +812,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 ### 10.C Flujo C: Geolocalización y cierre (HU-07 y Reabrir de HU-04)
 
-**Con VoBo del dev (2026-12-14).** Se congela al cerrar la C.3. Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
+**Congelado el 2026-12-14** (C.3 probada). Desde aquí solo cambia el interior de los SPs (C.4). Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
 
 **Qué SP usa cada momento de la pantalla:**
 
@@ -923,6 +923,78 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 
 ---
 
+### 10.D Flujo D: Reporte de auditorías (HU-08)
+
+**Con VoBo del dev (2026-12-14).** Se congela al cerrar la D.3. Basado en la HU-08, el DT (G1 a G3) y los mockups de `Docs/Mockups/flujo-D/`.
+
+**Qué SP usa cada momento de la pantalla:**
+
+| Momento | SP |
+|---|---|
+| Entrar a *Reporte Detallado* (botón *Reporte de auditorías*) | `Sps_PermisosAuditoria` (`VerReporteAuditorias`, ya existe) |
+| Entrar al reporte, *Consultar*, *Limpiar filtros*, ordenar y paginar | `Sps_ReporteAuditorias` modo 1 |
+| *Exportar a Excel* | `Sps_ReporteAuditorias` modo 2, con los filtros y el orden de la última consulta correcta |
+| *Ver Reporte de Auditorías* (Generación de muestreo) | Abre el reporte **sin filtros**: la muestra recién generada sale primero por el orden (CA-02). Sin `idMuestra` (decisión 1) |
+| *← Ir a Generación de muestreo* | Ninguno: navega |
+
+**Decisiones del flujo (VoBo 2026-12-14):**
+1. Sin filtro por muestra. El DT proponía `idMuestra` escondido, que el usuario no ve ni puede quitar.
+2. Observaciones con evaluaciones a medias: regla de §4.5. Cierra P-18.
+3. El Excel lleva las 8 columnas de la tabla, en el mismo orden y con Estatus. El mockup del Excel (7 columnas, otro orden, zonas que no existen) no manda.
+4. Exportar sin datos responde *No se encontraron resultados.*, como HU-02; el DT decía Excel vacío. El botón ya se deshabilita sin registros.
+
+#### `Calibrador.Sps_ReporteAuditorias`
+- **Parámetros:** `@p_Nomina`, `@p_Modo TINYINT` (1 = tabla, una página; 2 = Excel, todo lo filtrado; otro valor = 1), `@p_FechaDesde`, `@p_FechaHasta` (sobre la fecha firma; vacías = sin filtro), `@p_Observaciones VARCHAR(10)` (`Aceptado`, `Rechazado`; vacío o `NULL` = todos, incluidos los que no tienen), `@p_IdEstatusAuditoria TINYINT` (1 a 3; `NULL` o 0 = todos), `@p_OrdenarPor VARCHAR(30) = 'PeriodoMuestra'` (lista cerrada: `PeriodoMuestra`, `Folio`, `FechaSolicitud`, `Zona`, `Sucursal`, `NSS`, `Observaciones`, `Estatus`; otro valor = `PeriodoMuestra`), `@p_Descendente BIT = 1`, `@p_Pagina`, `@p_TamanioPagina` (en modo 2 no se usan).
+- **Qué folios:** los de todas las muestras (HU-08: por defecto, todos los que salieron en una muestra).
+- **Orden:** por defecto la muestra más reciente primero. *Periodo de muestra* ordena por la fecha inicial del periodo; *Estatus*, por el orden del flujo; los vacíos van juntos. Desempate: `IdMuestra DESC, IdMuestraFolio DESC`.
+- **Validaciones, en orden:** sin `VerReporteAuditorias` → *Tu perfil no tiene acceso al Reporte de auditorías.* · fechas (los mismos 4 mensajes de `Sps_MuestreoDiario`) · observación fuera de la lista → *La observación no es válida.*
+- **RS2 (una fila):** `TotalRegistros INT`.
+- **RS3:** una fila por folio (modo 1, la página; modo 2, todas):
+
+| Columna | Tipo | Nota |
+|---|---|---|
+| `IdMuestraFolio` | `INT` | Llave de la fila en la tabla; no va al Excel |
+| `PeriodoMuestra` | `VARCHAR(23)` | `dd/mm/yyyy - dd/mm/yyyy` |
+| `FolioSolicitud` | `VARCHAR(11)` | |
+| `FechaSolicitud` | `VARCHAR(10)` | `dd/mm/yyyy`, fecha firma |
+| `Zona` | `VARCHAR(10)` | `Norte` o `Sur`; `NULL` sin zona (P-31) |
+| `Sucursal` | `VARCHAR(100)` | Descripción del catálogo; `NULL` sin sucursal (UEAP) |
+| `NSS` | `VARCHAR(11)` | Dato personal: solo perfiles 1, 29 y 30; nunca al log |
+| `Observaciones` | `VARCHAR(10)` | `Aceptado`, `Rechazado` o `NULL` (§4.5) |
+| `IdEstatusAuditoria`, `Estatus` | `TINYINT`, `VARCHAR(30)` | Del catálogo; `IdEstatusAuditoria` no va al Excel |
+
+- **Lógica real (D.4):** lee `tbl_Muestra` y `tbl_MuestraFolio` (la foto), las evaluaciones y marcas vigentes para Observaciones (§4.5), zona y sucursal con §4.4 y el NSS de `dbo.tbl_Solicitud_RegistroTraspaso`.
+- **Ejemplo:** los 80 folios de la muestra 1, los mismos de `Sps_MuestreoDiario` y con los estados del expediente: 1 a 50 *Pendiente* sin observaciones; 51 a 65 *En revisión* y *Rechazado* (ya tienen documentos incorrectos); 66 a 80 *Finalizado*, nones *Aceptado* y pares *Rechazado*. Múltiplos de 4 (UEAP) sin zona ni sucursal; del resto, nones *Norte* / `MONTERREY 7` y pares *Sur* / `QUERETARO 3`. NSS ficticio `99` + número.
+
+**Endpoints (tarea D.2)**, `CalibradorReporteAuditoriasController`, `api/calibrador/reporte-auditorias`, mismo patrón que la Consulta general (HU-02):
+
+| Endpoint | SP | Respuesta |
+|---|---|---|
+| `POST …/consulta` (`nomina`, `fechaDesde`, `fechaHasta` en `yyyy-MM-dd`, `observaciones`, `idEstatusAuditoria`, `ordenarPor`, `descendente`, `pagina`, `tamanioPagina`) | modo 1 | `ResultadoEjecucion` con `{ totalRegistros, registros }` |
+| `POST …/exportar` (los mismos, sin página ni tamaño) | modo 2 | Archivo `.xlsx` (ClosedXML): las 8 columnas de la tabla en su orden, encabezados verdes, Folio y NSS como texto. Sin filas o con error: `ResultadoEjecucion` JSON (*No se encontraron resultados.* o el mensaje del SP) |
+
+El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones de máximo 10 posiciones) y manda los mensajes del SP con `CalibradorAuditoriaRespuesta`.
+
+**En la pantalla (D.3):**
+- Botón *Reporte de auditorías* junto a *Consulta general* en *Reporte Detallado*, solo con `verReporteAuditorias`; ruta `reporte-detallado/reporte-auditorias`. Escribir la URL a mano sin permiso muestra el mensaje del SP (P-19, riesgo aceptado).
+- Cintillo *Reporte de auditorías realizadas* y *← Ir a Generación de muestreo*, solo con `puedeGenerarMuestreo`.
+- Filtros: las dos fechas, *Observaciones* (*Todos (Aceptados y Rechazados)*, Aceptado, Rechazado) y *Estatus* (Todos, Pendiente, En revisión, Finalizado); *Limpiar filtros* y *Consultar*. Al entrar consulta sin filtros.
+- Tabla con las 8 columnas, todas con orden; paginado 10, 25, 50 o 100. Observaciones como etiqueta verde o roja; vacíos como `—`. *Exportar a Excel* deshabilitado sin registros.
+- *Ver Reporte de Auditorías* de Generación de muestreo se habilita con `puedeVerReporte`.
+
+**Cambios respecto al DT en este flujo:**
+
+| DT | Contrato | Por qué |
+|---|---|---|
+| `GET` con `offset`/`limit` | `POST` con `pagina`/`tamanioPagina` | Patrón de HU-02 (DEC-A02, AJ-03) |
+| Excel en base64 | Archivo directo | AJ-03 |
+| `idMuestra` desde *Ver Reporte de Auditorías* | No existe | Decisión 1 |
+| Excel vacío sin registros | Mensaje *No se encontraron resultados.* | Decisión 4 |
+
+**Scripts (tarea D.1):** 25 `Sps_ReporteAuditorias` con su rollback; pruebas en `Pruebas/D1_Pruebas_SPs_Reporte.sql`.
+
+---
+
 ## 11. Historial
 
 | Versión | Fecha | Cambio |
@@ -954,3 +1026,4 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 | 0.25 | 2026-12-14 | §4.3: confirmado que solo se listan los documentos analizados por la IA; los apoyos del visor se muestran aunque no se hayan analizado. DEC-A09: Google Maps o Leaflet según la cuenta de la empresa (P-39), en su propia tarea (C.6) |
 | 0.26 | 2026-12-14 | §10.C: contrato del flujo C **propuesto** (geolocalización, marcaje, finalizar y reabrir), con los mockups; pendiente VoBo |
 | 0.27 | 2026-12-14 | §10.C con VoBo: la tabla trae solo lo analizado por la IA, el folio reabierto conserva la respuesta, *Sin domicilio registrado*, confirmación antes de Finalizar y Reabrir, y domicilio de ejemplo |
+| 0.28 | 2026-12-14 | §10.C congelado (C.3 probada). §10.D: contrato del flujo D con VoBo (reporte sin filtro por muestra, Excel con las 8 columnas de la tabla, mensaje sin datos). §4.5: Observaciones con evaluaciones a medias; cierra P-18 |
