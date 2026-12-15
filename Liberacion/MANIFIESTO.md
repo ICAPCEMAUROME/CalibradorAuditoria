@@ -42,7 +42,7 @@ Liberacion/
 | 22 | `22_Calibrador.Spi_MarcajeGeolocalizacion.sql` | `Calibrador.Spi_MarcajeGeolocalizacion` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 01 y 07. UTF-8 con BOM | `22_Calibrador.Spi_MarcajeGeolocalizacion_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
 | 23 | `23_Calibrador.Spu_FinalizarAuditoria.sql` | `Calibrador.Spu_FinalizarAuditoria` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 01 y 07. UTF-8 con BOM | `23_Calibrador.Spu_FinalizarAuditoria_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
 | 24 | `24_Calibrador.Spu_ReabrirFolio.sql` | `Calibrador.Spu_ReabrirFolio` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: valida y no escribe. Depende de 07. UTF-8 con BOM | `24_Calibrador.Spu_ReabrirFolio_Rollback.sql` | C.1 | ✅ ejecutado y probado en desa (2026-12-14) |
-| 25 | `25_Calibrador.Sps_ReporteAuditorias.sql` | `Calibrador.Sps_ReporteAuditorias` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: datos de ejemplo; lee el catálogo de estatus. Depende de 01 y 07. UTF-8 con BOM | `25_Calibrador.Sps_ReporteAuditorias_Rollback.sql` | D.1 | 🟨 escrito (2026-12-14), pendiente ejecutar y probar |
+| 25 | `25_Calibrador.Sps_ReporteAuditorias.sql` | `Calibrador.Sps_ReporteAuditorias` | SP | NUEVO (re-ejecutable: CREATE si no existe y ALTER). Esqueleto: datos de ejemplo; lee el catálogo de estatus. Depende de 01 y 07. UTF-8 con BOM | `25_Calibrador.Sps_ReporteAuditorias_Rollback.sql` | D.1 | ✅ probado (2026-12-15) |
 
 ## API – `Api_PlataformaComercialOperativa`
 | Archivo / componente | Acción | Tarea | Estado |
@@ -57,9 +57,9 @@ Liberacion/
 | `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) y `Controllers/CalibradorAuditoriaRespuesta.cs` (`EsErrorTecnico`, sin cambio de comportamiento) | MODIFICADO | B.2 | ✅ compilado y probado en desa (2026-12-14), AFI-987 |
 | `CalibradorExpedienteController.cs` (4 endpoints más: `geolocalizacion`, `marcaje-geolocalizacion`, `finalizar`, `reabrir`), `ExpedienteAuditoriaRepositorio.cs` e `IExpedienteAuditoriaRepositorio.cs` | MODIFICADO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
 | `.Dominio`, en `Calibrador/Expediente`: `GeolocalizacionComparacion`, `GeolocalizacionDocumento`, `MarcajeGeolocalizacionRequest`, `GeolocalizacionFolioResponse`, `SpsGeolocalizacionFolio`, `SpCierreExpediente` | NUEVO | C.2 | ✅ compilado y probado en desa (2026-12-14) |
-| `Controllers/CalibradorReporteAuditoriasController.cs` (`POST consulta` y `POST exportar`, `api/calibrador/reporte-auditorias`) y `.Datos/Repositorios/Calibrador/ReporteAuditoriasRepositorio.cs` (llama a `Calibrador.Sps_ReporteAuditorias`; arma el Excel con ClosedXML) | NUEVO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
-| `.Dominio`: `IReporteAuditoriasRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/ReporteAuditorias` | NUEVO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
-| `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) | MODIFICADO | D.2 | 🟨 escrito (2026-12-15), pendiente compilar y probar |
+| `Controllers/CalibradorReporteAuditoriasController.cs` (`POST consulta` y `POST exportar`, `api/calibrador/reporte-auditorias`) y `.Datos/Repositorios/Calibrador/ReporteAuditoriasRepositorio.cs` (llama a `Calibrador.Sps_ReporteAuditorias`; arma el Excel con ClosedXML) | NUEVO | D.2 | ✅ probado (2026-12-15) |
+| `.Dominio`: `IReporteAuditoriasRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/ReporteAuditorias` | NUEVO | D.2 | ✅ probado (2026-12-15) |
+| `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) | MODIFICADO | D.2 | ✅ probado (2026-12-15) |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -83,6 +83,8 @@ Liberacion/
 | `pages/expediente-page` (pestaña Geolocalización de documentos), `expediente.models.ts` y `expediente.service.ts` (geolocalización y marcaje) | MODIFICADO | C.3.1 | ✅ probado en desa (2026-12-14) |
 | `shared/utils/confirmar-peticion.ts` (pregunta y, si se acepta, ejecuta la petición) | NUEVO | C.3.2 | ✅ probado en desa (2026-12-14) |
 | `pages/expediente-page` (Finalizar auditoría con confirmación y regreso a la bandeja; se espera mientras haya un Sí sin guardar), `ui/comparacion-evidencia` (avisa el Sí sin guardar), `ui/tabla-folios`, `pages/generacion-muestreo-page` y `pages/muestreo-diario-page` (Reabrir con confirmación) y `expediente.service.ts` (finalizar y reabrir) | MODIFICADO | C.3.2 | ✅ probado en desa (2026-12-14) |
+| `features/reporte-auditorias`: `data-access` (modelos y servicio), `ui/filtros-reporte-auditorias`, `ui/tabla-reporte-auditorias` y `pages/reporte-auditorias-page` (HU-08) | NUEVO | D.3 | ✅ probado (2026-12-15) |
+| `calibrador.routes.ts` (ruta `reporte-detallado/reporte-auditorias`), `reporte-detallado-contenedor` (botón *Reporte de auditorías* solo con `verReporteAuditorias`) y `generacion-muestreo-page` (*Ver Reporte de Auditorías* con `puedeVerReporte`) | MODIFICADO | D.3 | ✅ probado (2026-12-15) |
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -119,3 +121,5 @@ Liberacion/
 | 2026-12-14 | C.3.2 probada por el dev: esqueleto del flujo C cerrado (falta el mapa, C.6) | C.3.2 |
 | 2026-12-14 | Contrato del flujo D con VoBo (SPEC §10.D). Script 25 `Sps_ReporteAuditorias` (esqueleto) con su rollback y pruebas D1. Escrito, pendiente ejecutar y probar | D.1 |
 | 2026-12-15 | API del reporte de auditorías: consulta y exportar a Excel. Escrito, pendiente compilar y probar | D.2 |
+| 2026-12-15 | Front: pantalla *Reporte de auditorías* (filtros, tabla con orden y paginado, Exportar a Excel), botón en *Reporte Detallado* y *Ver Reporte de Auditorías* habilitado. Escrito, pendiente compilar y probar | D.3 |
+| 2026-12-15 | D.3 probada por el dev. Ajuste: la pestaña activa del layout sigue a la URL, para que los botones que cambian de submenú (*Ir a Generación de muestreo*, *Ver Reporte de Auditorías*) marquen la pestaña correcta. Escrito, pendiente compilar y probar | D.3 |

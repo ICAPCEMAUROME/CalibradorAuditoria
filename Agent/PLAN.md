@@ -156,9 +156,9 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 
 | # | Subtarea | Qué logra | Cómo se prueba | Estado |
 |---|---|---|---|---|
-| D.1 | SP con datos de ejemplo: `Sps_ReporteAuditorias` (consulta paginada y Excel). Contrato en el SPEC primero (VoBo). `Calibrador.Sps_ReporteDetallado` no cambia de contrato | Fija qué pide y qué entrega el reporte | `EXEC` de ejemplo | 🟨 contrato con VoBo (SPEC §10.D); script 25 y pruebas D1 escritos (2026-12-14), pendiente ejecutar y probar |
-| D.2 | `CalibradorReporteAuditoriasController` (endpoints 19 y 20, Excel como archivo) | El API expone el reporte | Swagger; el Excel se descarga | 🟨 escrita (2026-12-15), pendiente compilar y probar |
-| D.3 | Pestaña *Reporte de auditorías* (solo 1, 29 y 30; se decide P-19), botón desde Generación de muestreo y Excel | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-08 | ⬜ |
+| D.1 | SP con datos de ejemplo: `Sps_ReporteAuditorias` (consulta paginada y Excel). Contrato en el SPEC primero (VoBo). `Calibrador.Sps_ReporteDetallado` no cambia de contrato | Fija qué pide y qué entrega el reporte | `EXEC` de ejemplo | ✅ probada por el dev (2026-12-15) |
+| D.2 | `CalibradorReporteAuditoriasController` (endpoints 19 y 20, Excel como archivo) | El API expone el reporte | Swagger; el Excel se descarga | ✅ probada por el dev (2026-12-15) |
+| D.3 | Pestaña *Reporte de auditorías* (solo 1, 29 y 30; se decide P-19), botón desde Generación de muestreo y Excel | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-08 | ✅ probada por el dev (2026-12-15) |
 | D.4 | Lógica real: reporte (Observaciones según SPEC §4.5) y `ALTER` de `Calibrador.Sps_ReporteDetallado` (SPEC §4.7) con rollback a la versión liberada | Consultar las auditorías y que *Folio marcado* refleje las marcas | Pruebas de salida de abajo | ⬜ |
 | D.5 | Pruebas del flujo en desa | Reportes funcionando con datos reales | Pruebas de salida y recorrido | ⬜ |
 
