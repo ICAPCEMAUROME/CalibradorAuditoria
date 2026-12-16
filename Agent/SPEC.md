@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.28 (2026-12-14). Borrador para VoBo del dev.
+Versión 0.29 (2026-12-15). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -66,6 +66,7 @@ Versión 0.28 (2026-12-14). Borrador para VoBo del dev.
 | DEC-A15 | Visibilidad por perfil: tabla de §5 (P-32) | 2026-12-10 |
 | DEC-A16 | Coordenadas por documento: §4.8 (P-11). Siempre el último registro por fecha | 2026-12-10 |
 | DEC-A17 | Folio sin registros en `ValidacionIA.tbl_ValidacionIA` queda **fuera**: no fue validado por la IA (dev, cierre de la Fase 1) | 2026-12-11 |
+| DEC-A18 | Folios sin zona (P-31): en los aceptados tienen una parte proporcional a los disponibles en el periodo; el resto se reparte mitad Norte y mitad Sur. En pantalla se omite lo que falte, sin "Sin zona" ni "Sin sucursal" (§4.4) | 2026-12-15 |
 
 ---
 
@@ -166,7 +167,10 @@ Consecuencia (P-34): APK ya registra la 28. Los folios UEAP anteriores a la corr
 - Zona: `tbl_Solicitud_RegistroTraspaso.SucursalPromotor` → `dbo.tbl_Catalogo_Sucursales.CveSucursal` → `CveZona` → `dbo.tbl_Catalogo_Zonas.Descripcion`. Las únicas zonas activas son **NORTE (112-3500)** y **SUR (112-3400)**. Comparar llaves con `RTRIM`.
 - **No** se usa SAFRETCA (`com_nivel2`): ahí la región es comercial (NORESTE, OCCIDENTE, REGIONAL NORTE…), no Norte/Sur. Ejemplos: MONTERREY 7 (112-3156) es NORESTE en SAFRETCA y NORTE en el catálogo; QUERETARO 3 (112-3445) es OCCIDENTE y SUR.
 - Consecuencia aceptada: en Consulta general la columna Zona sigue mostrando la región de SAFRETCA. En Auditoría muestra Norte/Sur.
-- **PENDIENTE P-31:** folios sin Norte/Sur, es decir sucursal con zona NULL, REMOTA (000-0000) o inactiva (≈23 sucursales activas), y folios UEAP sin sucursal.
+- **Folios sin Norte/Sur (P-31, DEC-A18):** sucursal con zona NULL, REMOTA (000-0000) o inactiva (≈23 sucursales activas), y folios UEAP sin sucursal. `CveZona` queda NULL.
+  - **Encabezado del expediente:** se omite lo que falte: sin zona, `Origen: APK · AP: Mario Perez · Sucursal: Monterrey 5`; UEAP sin sucursal, `Origen: UEAP · AP: Mario Perez`.
+  - **Reporte y Excel:** celda vacía.
+  - **Balance de aceptados:** ver §6.
 
 ### 4.5 Observaciones del folio (HU-08)
 - **Rechazado:** en cuanto haya un documento Incorrecto o una marca de riesgo (documental o de geolocalización), aunque el folio no esté finalizado.
@@ -247,7 +251,7 @@ Se detalla en pseudocódigo con ejemplos en la tarea A.4 y se aprueba antes del 
 1. Universo del rango (§4.1) con resultado IA (§4.2) y zona (§4.4).
 2. Exclusiones.
 3. Rechazados: primero uno por cada tipo de documento rechazado; después se completa la cuota.
-4. Aceptados: cuota por día del rango y mitad Norte / mitad Sur.
+4. Aceptados: cuota por día del rango. Los folios sin zona tienen una parte proporcional (aceptados pedidos × sin zona disponibles ÷ aceptados disponibles, redondeado) y el resto va mitad Norte y mitad Sur (DEC-A18). Ejemplo: 40 pedidos y 10 % sin zona = 4 sin zona, 18 Norte y 18 Sur.
 5. Al azar dentro de cada grupo.
 6. Si faltan folios, orden de prioridad (DEC-A14):
    1. las exclusiones nunca se rompen;
@@ -374,7 +378,7 @@ Calculado: **En curso** = el último registro, solo si es de hoy; los demás, *H
 | `IdOrigenTramite` | `TINYINT NN` | Ya normalizado: 1 APK (incluye NULL), 2 UEAP. `CHECK IN (1,2)` |
 | `ResultadoIA` | `TINYINT NN` | 1 Aceptado, 2 Rechazado. `CHECK IN (1,2)` |
 | `IdPantallaRechazo` | `INT NULL` | Tipo de documento por el que se cubrió "uno por tipo" |
-| `CveSucursal`, `CveZona` | `VARCHAR(10) NULL` | Foto. `CveZona` NULL = "Sin zona" (P-31) |
+| `CveSucursal`, `CveZona` | `VARCHAR(10) NULL` | Foto. `CveZona` NULL = sin zona (DEC-A18) |
 | `IdEstatusAuditoria` | `TINYINT NN DEFAULT 1` FK | |
 | `NominaAsignado` | `INT NULL` | |
 | `RespuestaRiesgoGeo` | `BIT NULL` | NULL sin responder, 0 No, 1 Sí |
@@ -669,7 +673,7 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 | Asignar: RS2 por folio | Sin RS2 | El front vuelve a consultar la tabla |
 | Muestreo diario: `@p_SoloUltimaMuestra`, `IdMuestra` y `NominaAsignado` por fila | `@p_Vista`; `IdMuestra` y banderas en RS2; `PuedeAuditar` por fila | Una sola forma para las dos pantallas |
 
-La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro `Spp_GenerarMuestra` (A.4, P-31). La columna Zona del reporte va en el contrato de la D.1.
+La zona no se muestra en ninguna pantalla de este flujo: solo la usa por dentro `Spp_GenerarMuestra` (A.4, DEC-A18). La columna Zona del reporte va en el contrato de la D.1.
 
 **Endpoints (tarea A.2).** Todas las respuestas son `ResultadoEjecucion` con HTTP 200. Con `EjecucionCorrecta = false`, `FriendlyMessage` trae el `Mensaje` del SP tal cual; si es un error técnico (empieza con `[Calibrador]`), el API lo registra en el log y manda un mensaje genérico (`CalibradorAuditoriaRespuesta`). El API valida solo la forma: página ≥ 1, tamaño 10, 25, 50 o 100, folio de máximo 11 posiciones y lista de nóminas de máximo 2000 caracteres. Fechas en `yyyy-MM-dd` (query o body), al SP como `yyyymmdd`.
 
@@ -957,7 +961,7 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 | `PeriodoMuestra` | `VARCHAR(23)` | `dd/mm/yyyy - dd/mm/yyyy` |
 | `FolioSolicitud` | `VARCHAR(11)` | |
 | `FechaSolicitud` | `VARCHAR(10)` | `dd/mm/yyyy`, fecha firma |
-| `Zona` | `VARCHAR(10)` | `Norte` o `Sur`; `NULL` sin zona (P-31) |
+| `Zona` | `VARCHAR(10)` | `Norte` o `Sur`; `NULL` sin zona (DEC-A18) |
 | `Sucursal` | `VARCHAR(100)` | Descripción del catálogo; `NULL` sin sucursal (UEAP) |
 | `NSS` | `VARCHAR(11)` | Dato personal: solo perfiles 1, 29 y 30; nunca al log |
 | `Observaciones` | `VARCHAR(10)` | `Aceptado`, `Rechazado` o `NULL` (§4.5) |
@@ -1027,3 +1031,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.26 | 2026-12-14 | §10.C: contrato del flujo C **propuesto** (geolocalización, marcaje, finalizar y reabrir), con los mockups; pendiente VoBo |
 | 0.27 | 2026-12-14 | §10.C con VoBo: la tabla trae solo lo analizado por la IA, el folio reabierto conserva la respuesta, *Sin domicilio registrado*, confirmación antes de Finalizar y Reabrir, y domicilio de ejemplo |
 | 0.28 | 2026-12-14 | §10.C congelado (C.3 probada). §10.D: contrato del flujo D con VoBo (reporte sin filtro por muestra, Excel con las 8 columnas de la tabla, mensaje sin datos). §4.5: Observaciones con evaluaciones a medias; cierra P-18 |
+| 0.29 | 2026-12-15 | DEC-A18, cierra P-31: balance proporcional para folios sin zona; el encabezado omite zona y sucursal cuando faltan |

@@ -104,10 +104,10 @@ BEGIN
 
 		IF @Ejecucion = 1
 		BEGIN
-			-- Zona y sucursal de UEAP: PENDIENTE (P-31)
+			-- Sin zona o sin sucursal se omite el dato (DEC-A18); el ejemplo UEAP no tiene ninguno
 			SET @DatosFolio = CASE @IdOrigenTramite WHEN 2 THEN 'Origen: UEAP' ELSE 'Origen: APK' END
 				+ ' · AP: Asesor Ejemplo ' + CONVERT(VARCHAR(10), 990100 + @p_IdMuestraFolio % 7)
-				+ CASE @IdOrigenTramite WHEN 2 THEN ' · Zona: Sin zona · Sucursal: Sin sucursal' ELSE ' · Zona: Norte · Sucursal: Monterrey 7' END;
+				+ CASE @IdOrigenTramite WHEN 2 THEN '' ELSE ' · Zona: Norte · Sucursal: Monterrey 7' END;
 
 			--------------------------------------------------------------------------------------------------------------
 			-- 2. DOCUMENTOS DEL FOLIO Y RESULTADO IA (B.4: los de sus pantallas en ValidacionIA.tbl_ValidacionIA)

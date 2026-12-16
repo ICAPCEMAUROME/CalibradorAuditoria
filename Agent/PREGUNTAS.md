@@ -9,7 +9,6 @@ Las da seguimiento el dev junto con el arquitecto.
 |---|---|---|---|---|
 | P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | Tarea C.4 (el contrato de la C.1 trae un domicilio de ejemplo) | — |
 | P-39 | Se usará Google Maps (dev, 2026-12-15); su jefe comparte la información. Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
-| P-31 | Folios sin zona Norte/Sur: ≈23 sucursales activas tienen zona NULL, REMOTA (000-0000) o inactiva (p. ej. 112-3105 MONTERREY 5, 112-3149 TORREON 1, 112-5132 ECATEPEC). Además, los folios UEAP no tienen sucursal. ¿Operaciones corrige el catálogo o se define una regla? ¿Cómo se muestran (vacío / "Sin zona") y entran al balance? | Operaciones | Tarea 1.5 (2026-12-11, producción): confirmado que los folios UEAP no tienen sucursal y quedan sin zona. Frena solo la A.4 (balance). La columna Zona del reporte va en el contrato de la D.1 | Se muestran "Sin zona" y solo completan la cuota cuando faltan folios |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-25 | Visor sin descarga: ¿basta con quitar botones y menú contextual? | Analista funcional | No | Así |
 | P-26 | Revisar el Figma contra las pantallas al llegar al front | Dev | No | Se revisa en cada fase de front |
@@ -81,3 +80,4 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-37 | "INE Anv - Rev" no se incluye: no está en el mockup. Quedan 14 documentos | 2026-12-14 | §10.B |
 | P-18 | Vacío sin evaluaciones o evaluado a medias sin nada incorrecto; *Rechazado* en cuanto haya un Incorrecto o una marca; *Aceptado* con todo Correcto y geolocalización *No* (VoBo del dev) | 2026-12-14 | §4.5, §10.D |
 | P-38 | En documental la INE es una sola clave, `08`: `Consecutivo` 1 = anverso, 2 = reverso. `081` y `082` solo existen en ValidacionIA (clave + consecutivo) | 2026-12-14 | §4.3, §10.B |
+| P-31 | Sin corrección del catálogo: en la muestra, los folios sin zona tienen una parte proporcional de los aceptados. En pantalla se omite la zona (y la sucursal en UEAP); en el reporte la celda va vacía | 2026-12-15 | DEC-A18, §4.4, §6 |
