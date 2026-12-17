@@ -117,7 +117,7 @@ BEGIN
 			SELECT
 				@AceptadosDisponibles	= ISNULL(SUM(CASE WHEN ResultadoIA = 1 THEN 1 ELSE 0 END), 0),
 				@RechazadosDisponibles	= ISNULL(SUM(CASE WHEN ResultadoIA = 2 THEN 1 ELSE 0 END), 0)
-			FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @IncluyeAPK, @IncluyeUEAP)
+			FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @IncluyeAPK, @IncluyeUEAP, 1)
 			OPTION (RECOMPILE);
 
 			IF @FoliosAceptados > @AceptadosDisponibles

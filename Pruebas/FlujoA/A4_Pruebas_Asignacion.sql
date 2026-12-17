@@ -7,7 +7,7 @@ GO
 	  @Nomina      : coordinador (perfil 1, 29 o 30)
 	  @NominaCalib : calibrador (perfil 31)
 	  @Nom1..@Nom3 : tres nóminas activas con perfil 31 Calibrador (se asigna solo a calibradores, P-42)
-	  periodo      : un día o rango de desa con folios (A4_Buscar_Periodo.sql). Sin aceptados en desa, la muestra sale solo de rechazados.	*/
+	  periodo      : un día o rango de desa con folios (Pruebas/QA/QA_Buscar_Periodo.sql). Sin aceptados en desa, la muestra sale solo de rechazados.	*/
 
 SET NOCOUNT ON;
 

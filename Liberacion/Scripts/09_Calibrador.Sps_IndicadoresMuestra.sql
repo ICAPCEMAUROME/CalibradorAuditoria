@@ -104,7 +104,7 @@ BEGIN
 				SELECT
 					@FoliosAceptados	= ISNULL(SUM(CASE WHEN ResultadoIA = 1 THEN 1 ELSE 0 END), 0),
 					@FoliosRechazados	= ISNULL(SUM(CASE WHEN ResultadoIA = 2 THEN 1 ELSE 0 END), 0)
-				FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @p_IncluyeAPK, @p_IncluyeUEAP)
+				FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @p_IncluyeAPK, @p_IncluyeUEAP, 1)
 				OPTION (RECOMPILE);
 
 				SET @DiasEnPeriodo = STUFF((

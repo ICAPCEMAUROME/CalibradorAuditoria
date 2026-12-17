@@ -22,7 +22,7 @@ AS
 	Base de Datos	: [ICAP_Afiliacion]
 	Objetivo		: Botón Generar: genera la muestra del periodo con la configuración vigente. Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje (con lo solicitado y lo logrado). RS2 IdMuestra (solo con éxito).
-	Algoritmo		: SPEC §6 y Docs/Algoritmo_Muestreo.md. Los PASOS de abajo llevan el mismo número que SPEC §6.
+	Algoritmo		: SPEC §6 y Docs/Flujo_GeneracionMuestreo/Algoritmo_Muestreo.md. Los PASOS de abajo llevan el mismo número que SPEC §6.
 						PASO 0  Validaciones y bloqueo      PASO 1  Universo          PASO 2  Exclusiones
 						PASO 3  Cupos por día               PASO 4  Rechazados        PASO 5  Aceptados
 						PASO 6  Guardar (todo o nada)
@@ -162,19 +162,13 @@ BEGIN
 			IF OBJECT_ID('tempdb..#Dias') IS NOT NULL DROP TABLE #Dias;
 			IF OBJECT_ID('tempdb..#Elegidos') IS NOT NULL DROP TABLE #Elegidos;
 
-			DECLARE @Claves TABLE (Clave VARCHAR(10) PRIMARY KEY);
-
 			--------------------------------------------------------------------------------------------------------------
-			-- PASO 1. UNIVERSO (Fn_UniversoMuestra: SPEC §4.1 puntos 1 a 4) y PASO 2. EXCLUSIONES (§4.1 punto 5)
+			-- PASO 1. UNIVERSO y PASO 2. EXCLUSIONES: los resuelve Fn_UniversoMuestra con @p_ConExclusiones = 1 (SPEC §4.1),
+			-- la misma función que usan los indicadores y la configuración. Aquí solo se revisa que exista el parámetro.
 			-- Zona: 1 Norte, 2 Sur, 0 Sin zona (SPEC §4.4, DEC-A18)
 			--------------------------------------------------------------------------------------------------------------
-			INSERT INTO @Claves (Clave)
-			SELECT DISTINCT LTRIM(RTRIM(x.i.value('.', 'VARCHAR(10)')))
-			FROM (SELECT CAST('<i>' + REPLACE(Valor, ',', '</i><i>') + '</i>' AS XML) AS d
-				  FROM dbo.tbl_Catalogo_Parametros WHERE Clave = 'AUD_PROCESAR_RECHAZOS_EXCLUIDOS') p
-			CROSS APPLY p.d.nodes('/i') x(i);
-
-			IF NOT EXISTS (SELECT 1 FROM @Claves)
+			IF NOT EXISTS (SELECT 1 FROM dbo.tbl_Catalogo_Parametros WITH (NOLOCK)
+						   WHERE Clave = 'AUD_PROCESAR_RECHAZOS_EXCLUIDOS' AND LTRIM(RTRIM(Valor)) <> '')
 				SELECT @Ejecucion = 0, @Mensaje = 'Falta configurar las claves de rechazo de PROCESAR que excluyen folios.';
 		END
 
@@ -201,7 +195,7 @@ BEGIN
 					CASE WHEN z.CveZona IS NOT NULL THEN RTRIM(z.CveZona) END,
 					CASE RTRIM(z.Descripcion) WHEN 'NORTE' THEN 1 WHEN 'SUR' THEN 2 ELSE 0 END,
 					u.ResultadoIA
-			FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @IncluyeAPK, @IncluyeUEAP) u
+			FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @IncluyeAPK, @IncluyeUEAP, 1) u
 			OUTER APPLY (
 				SELECT TOP 1 RTRIM(cs.CveZona) AS CveZona
 				FROM dbo.tbl_Catalogo_Sucursales cs WITH (NOLOCK)
@@ -209,19 +203,6 @@ BEGIN
 			) suc
 			LEFT JOIN dbo.tbl_Catalogo_Zonas z WITH (NOLOCK)
 				ON RTRIM(z.CveZona) = suc.CveZona AND RTRIM(z.Descripcion) IN ('NORTE', 'SUR')
-			WHERE
-				-- a) AP con marca de riesgo vigente el día de la generación
-				NOT EXISTS (SELECT 1 FROM dbo.tbl_Investigacion_PromotorRiesgo r WITH (NOLOCK)
-							WHERE r.Nomina = u.NominaAP AND r.FechaVigencia >= @Hoy)
-				-- b) rechazo de PROCESAR con una de las claves del parámetro (Registro y Traspaso)
-				AND NOT EXISTS (SELECT 1 FROM dbo.tbl_PROCESAR_RespuestaOP10 p WITH (NOLOCK)
-								INNER JOIN @Claves k ON k.Clave = LTRIM(RTRIM(p.IdMotivos))
-								WHERE p.RegistroTraspasoId = u.RegistroTraspasoId AND p.ResultadoOperacion = '02')
-				AND NOT EXISTS (SELECT 1 FROM dbo.tbl_Procesar_RespuestaCertificadoTraspasos p WITH (NOLOCK)
-								INNER JOIN @Claves k ON k.Clave = LTRIM(RTRIM(p.Motivo))
-								WHERE p.RegistroTraspasoId = u.RegistroTraspasoId AND p.codigoRespuesta = '02')
-				-- c) ya usado en una muestra anterior
-				AND NOT EXISTS (SELECT 1 FROM [Calibrador].[tbl_MuestraFolio] mf WHERE mf.RegistroTraspasoId = u.RegistroTraspasoId)
 			OPTION (RECOMPILE);
 
 			SELECT	@AceptadosDisponibles	= ISNULL(SUM(CASE WHEN ResultadoIA = 1 THEN 1 ELSE 0 END), 0),

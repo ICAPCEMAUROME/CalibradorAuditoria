@@ -2,7 +2,7 @@ USE [ICAP_Afiliacion]
 GO
 
 /*	Pedido 26021, A.4.1. Indicadores contra un conteo manual. SOLO DESA. NO SE LIBERA.
-	Requiere los scripts 26 y 09. La parte 3 inserta una muestra dentro de una transacción y la revierte.
+	Requiere los scripts 26 y 09. Los indicadores ya no cuentan los folios excluidos (AP con riesgo, PROCESAR, ya muestreados). La parte 3 inserta una muestra dentro de una transacción y la revierte.
 	Cambiar @Nomina (un usuario con perfil 1, 29 o 30) y el periodo de una semana con datos.	*/
 
 SET NOCOUNT ON;
@@ -19,6 +19,11 @@ FROM dbo.tbl_Solicitud_RegistroTraspaso s WITH (NOLOCK)
 WHERE s.FechaCreacion >= DATEADD(DAY, -30, CONVERT(DATETIME, @Desde))
 	AND (s.EstatusId BETWEEN 23 AND 89 OR s.EstatusId = 91)
 	AND ISNULL(s.IdOrigenTramite, 1) IN (1, 2)
+	-- exclusiones: AP con riesgo vigente, rechazo PROCESAR 026/027/494, folio ya en una muestra
+	AND NOT EXISTS (SELECT 1 FROM dbo.tbl_Investigacion_PromotorRiesgo r WITH (NOLOCK) WHERE r.Nomina = s.UsuarioCreacion AND r.FechaVigencia >= CONVERT(DATE, GETDATE()))
+	AND NOT EXISTS (SELECT 1 FROM dbo.tbl_PROCESAR_RespuestaOP10 p WITH (NOLOCK) WHERE p.RegistroTraspasoId = s.RegistroTraspasoId AND p.ResultadoOperacion = '02' AND LTRIM(RTRIM(p.IdMotivos)) IN ('026', '027', '494'))
+	AND NOT EXISTS (SELECT 1 FROM dbo.tbl_Procesar_RespuestaCertificadoTraspasos p WITH (NOLOCK) WHERE p.RegistroTraspasoId = s.RegistroTraspasoId AND p.codigoRespuesta = '02' AND LTRIM(RTRIM(p.Motivo)) IN ('026', '027', '494'))
+	AND NOT EXISTS (SELECT 1 FROM [Calibrador].[tbl_MuestraFolio] mf WHERE mf.RegistroTraspasoId = s.RegistroTraspasoId)
 	AND CONVERT(DATE, ISNULL((SELECT MAX(g.Fecha) FROM dbo.tbl_Bitacora_GeolocalizacionFirmas g WITH (NOLOCK)
 								WHERE g.RegistroTraspasoId = s.RegistroTraspasoId AND g.ClaveDocumento = '01'),
 							s.FechaCreacion)) BETWEEN @Desde AND @Hasta;

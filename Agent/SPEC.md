@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.32 (2026-12-17). Borrador para VoBo del dev.
+Versión 0.33 (2026-12-17). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -68,6 +68,7 @@ Versión 0.32 (2026-12-17). Borrador para VoBo del dev.
 | DEC-A17 | Folio sin registros en `ValidacionIA.tbl_ValidacionIA` queda **fuera**: no fue validado por la IA (dev, cierre de la Fase 1) | 2026-12-11 |
 | DEC-A18 | Folios sin zona (P-31): en los aceptados tienen una parte proporcional a los disponibles en el periodo; el resto se reparte mitad Norte y mitad Sur. En pantalla se omite lo que falte, sin "Sin zona" ni "Sin sucursal" (§4.4) | 2026-12-15 |
 | DEC-A19 | Entran a la muestra, como **Rechazados**, los folios cancelados por la IA (`EstatusId = 91` con algún documento en estado 5), en el primer intento o al agotar las recapturas. Si el expediente quedó incompleto se muestran los documentos capturados hasta entonces, con el rechazado. Ajusta DEC-A07 (Soluciones). Los concluidos con un documento sin corregir (estado 4) siguen como Rechazados (dev). Sin firma se fechan por creación; la regla de estados 1 y 3 no cambia | 2026-12-16 |
+| DEC-A20 | Los indicadores y los máximos del modal Editar cuentan solo los folios que la generación puede elegir: `Fn_UniversoMuestra` aplica las exclusiones (AP con riesgo vigente, rechazos PROCESAR, ya muestreado). Antes los indicadores no las aplicaban (DT B1) y se pedían más folios de los que salían (dev, 2026-12-17) | Dev, tras una prueba en desa |
 
 ---
 
@@ -79,7 +80,7 @@ Un folio entra al universo de la muestra si:
 2. Fecha firma de la solicitud dentro del rango que eligió el coordinador (misma fuente que DEC-15; respaldo `FechaCreacion` como en el DT). Para no recorrer la tabla, solo se buscan folios creados desde 30 días antes del periodo (máximo visto en producción: 11 días).
 3. Origen APK o UEAP (DEC-A06), según la configuración vigente.
 4. Su resultado IA (§4.2) no es "Fuera".
-5. No está excluido: AP con marca de riesgo; rechazos PROCESAR 026, 027, 494; ya usado en una muestra anterior.
+5. No está excluido: AP con marca de riesgo; rechazos PROCESAR 026, 027, 494; ya usado en una muestra anterior. Lo aplica `Fn_UniversoMuestra` (DEC-A20), así que indicadores, configuración y generación ven los mismos folios.
 
 **Rechazos PROCESAR (P-05).** Las claves viven en el parámetro `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` (`026,027,494`). Se buscan por `RegistroTraspasoId` en dos tablas de `ICAP_Afiliacion.dbo`:
 
@@ -256,7 +257,7 @@ Entrada: `@Desde`, `@Hasta` (los elige el coordinador; el SP no deduce días fes
 1. UNIVERSO = Fn_UniversoMuestra(@Desde, @Hasta, orígenes)                         (§4.1 puntos 1 a 4, §4.2)
    Cada folio trae: día = fecha firma, ResultadoIA, zona (§4.4: Norte | Sur | Sin zona) y las pantallas rechazadas
 
-2. EXCLUSIONES (nunca se rompen): quitar de UNIVERSO los folios
+2. EXCLUSIONES (nunca se rompen; las aplica Fn_UniversoMuestra, igual que en los indicadores): quitar de UNIVERSO los folios
      a) cuyo AP (UsuarioCreacion) tiene marca vigente en tbl_Investigacion_PromotorRiesgo (FechaVigencia >= hoy)
      b) con rechazo PROCESAR de AUD_PROCESAR_RECHAZOS_EXCLUIDOS (§4.1)
      c) que ya están en tbl_MuestraFolio
@@ -609,7 +610,7 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 | `FechaMaxima` | `VARCHAR(10)` `yyyymmdd` | Último día seleccionable (hoy) |
 
 - **RS3 (calendario):** `Fecha VARCHAR(10)` `yyyymmdd`, un renglón por día ya muestreado.
-- **Lógica real (A.4):** §4.1 puntos 1 a 4 y §4.2 (con DEC-A17), sobre los orígenes recibidos; sin las exclusiones del punto 5 (DT B1). Días usados: todos los días entre `PeriodoDesde` y `PeriodoHasta` de `tbl_Muestra`.
+- **Lógica real (A.4):** §4.1 puntos 1 a 5 y §4.2 (con DEC-A17), sobre los orígenes recibidos, **con** las exclusiones del punto 5 (DEC-A20; el DT B1 las dejaba fuera): las cifras son lo que la generación puede elegir. Días usados: todos los días entre `PeriodoDesde` y `PeriodoHasta` de `tbl_Muestra`.
 - **Ejemplo:** varios días, 130 validados (85 aceptados, 45 rechazados); un solo día, 72 (35 y 37); solo hoy, 0. Con un solo origen, APK 3/4 de las cifras y UEAP el resto, para ver cambiar los máximos del modal. Tres días usados (hace 3, 4 y 5 días) para probar el calendario y el aviso.
 
 #### `Calibrador.Sps_ConfiguracionVigente`
@@ -1082,3 +1083,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.30 | 2026-12-16 | DEC-A19: los cancelados por la IA entran como Rechazados (§4.1). Rechazo definitivo, confirmado (§4.2) |
 | 0.31 | 2026-12-17 | §6 reescrita: pseudocódigo de la generación de la muestra con ejemplos (A.4.3), propuesto para VoBo |
 | 0.32 | 2026-12-17 | §10.A: los folios se asignan solo a calibradores, perfil 31 (P-42); cambia el mensaje de la nómina inválida |
+| 0.33 | 2026-12-17 | DEC-A20: los indicadores y la configuración ya no cuentan los folios excluidos (AP con riesgo, PROCESAR, ya muestreados); cambia lo que dice el DT (B1) |

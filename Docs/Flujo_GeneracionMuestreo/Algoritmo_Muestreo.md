@@ -72,6 +72,8 @@ Se quitan del universo, siempre y sin excepciones:
 
 Lo que queda son los **candidatos**. Los números "disponibles" del mensaje final se cuentan aquí.
 
+Los pasos 1 y 2 los resuelve una sola función, `Fn_UniversoMuestra`. Por eso los **indicadores** de la pantalla y los máximos del modal *Editar* ya descuentan los folios excluidos: lo que se ve es lo que la generación puede elegir.
+
 ### Paso 3. Cupos por día
 Sea **d** el número de días del rango, **A** los aceptados pedidos y **R** los rechazados pedidos.
 
@@ -180,9 +182,11 @@ Rango de 3 días con 30, 0 y 25 aceptados disponibles y cupos 14/13/13: el día 
 
 ## 7. Cómo saber por qué un folio entró o no
 
-`Pruebas/FlujoA/A4_Explicar_Folio.sql` es de solo lectura. Con el folio (y el periodo si todavía no está en una muestra) devuelve un renglón por paso: si entra al universo, si lo excluye el riesgo del AP o PROCESAR, si ya estaba en otra muestra y, si está en una, para qué tipo de documento se eligió.
+`Pruebas/QA/QA_Explicar_Folio.sql` es de solo lectura. Con el folio (y el periodo si todavía no está en una muestra) devuelve un renglón por paso: si entra al universo, si lo excluye el riesgo del AP o PROCESAR, si ya estaba en otra muestra y, si está en una, para qué tipo de documento se eligió.
 
-`Pruebas/FlujoA/A4_Buscar_Periodo.sql` lista por día cuántos aceptados y rechazados hay (y de qué zona), útil para escoger un periodo de prueba.
+`Pruebas/QA/QA_Buscar_Periodo.sql` lista por día cuántos aceptados y rechazados hay (y de qué zona), útil para escoger un periodo de prueba.
+
+`Pruebas/QA/QA_Resumen_Muestra.sql` resume una muestra ya generada (por día, zona, tipo de rechazo, responsable y bitácora). Para repetir pruebas en desa, `Pruebas/QA/QA_Reiniciar_Muestras.sql` borra las muestras de prueba y libera sus días y folios. La guía de pruebas está en `QA_Guia_Pruebas_GeneracionMuestreo.md`, en esta misma carpeta.
 
 ---
 
@@ -192,7 +196,7 @@ Rango de 3 días con 30, 0 y 25 aceptados disponibles y cupos 14/13/13: el día 
 |---|---|
 | Cantidad predeterminada (40/40) | Parámetros `AUD_MUESTRA_ACEPTADOS_DEFAULT` y `AUD_MUESTRA_RECHAZADOS_DEFAULT` |
 | Claves de PROCESAR que excluyen | Parámetro `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` (lista separada por comas) |
-| Quién entra al universo | `Fn_UniversoMuestra` (script 26), SPEC §4 |
+| Quién entra al universo y qué se excluye | `Fn_UniversoMuestra` (script 26), SPEC §4 |
 | Cuánto dura la configuración personalizada | `Fn_ConfiguracionVigente` (script 27) |
 | El reparto por día, tipo o zona | Pasos 3 a 5 de `Spp_GenerarMuestra` (script 13), SPEC §6 y este documento |
 | Los mensajes | `Spp_GenerarMuestra` y SPEC §10.A |

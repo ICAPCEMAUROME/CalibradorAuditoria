@@ -2,13 +2,13 @@ USE [ICAP_Afiliacion]
 GO
 
 /*	Pedido 26021, A.4.4. ¿Por qué entró o no un folio a la muestra? SOLO LECTURA. NO SE LIBERA. Sirve en desa.
-	Los pasos llevan el mismo número que SPEC §6 y Docs/Algoritmo_Muestreo.md.
+	Los pasos llevan el mismo número que SPEC §6 y Docs/Flujo_GeneracionMuestreo/Algoritmo_Muestreo.md.
 	Uso: poner el folio y el periodo (si el folio ya está en una muestra, se toma el periodo de esa muestra).
 	Devuelve un renglón por paso: Paso, Resultado y Detalle.	*/
 
 SET NOCOUNT ON;
 
-DECLARE @Folio VARCHAR(11) = '', @Desde DATE = NULL, @Hasta DATE = NULL;	-- fechas solo si el folio aún no está en una muestra
+DECLARE @Folio VARCHAR(11) = '2260002161', @Desde DATE = '20261111', @Hasta DATE = '20261111';	-- fechas solo si el folio aún no está en una muestra
 
 DECLARE @Id INT, @Hoy DATE = GETDATE();
 DECLARE @R TABLE (Orden INT IDENTITY(1,1), Paso VARCHAR(30), Resultado VARCHAR(30), Detalle VARCHAR(500));
@@ -33,10 +33,10 @@ BEGIN
 		INSERT INTO @R (Paso, Resultado, Detalle) VALUES ('Periodo', 'Falta', 'El folio no está en una muestra: captura @Desde y @Hasta.');
 	ELSE
 	BEGIN
-		-- PASO 1. Universo
+		-- PASO 1. Universo (sin exclusiones: las revisan los pasos 2a a 2c)
 		DECLARE @EnUniverso BIT = 0, @ResultadoIA TINYINT, @Dia DATE;
 		SELECT @EnUniverso = 1, @ResultadoIA = ResultadoIA, @Dia = CONVERT(DATE, FechaFirmaSolicitud)
-		FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, 1, 1) WHERE RegistroTraspasoId = @Id OPTION (RECOMPILE);
+		FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, 1, 1, 0) WHERE RegistroTraspasoId = @Id OPTION (RECOMPILE);
 
 		INSERT INTO @R (Paso, Resultado, Detalle)
 		VALUES ('1. Universo', CASE WHEN @EnUniverso = 1 THEN 'Entra' ELSE 'No entra' END,
@@ -69,6 +69,9 @@ BEGIN
 				CASE @ResultadoMuestra WHEN 1 THEN 'Aceptado' ELSE 'Rechazado' END
 				+ CASE WHEN @IdPantallaRechazo IS NOT NULL THEN '; elegido para cubrir el tipo de documento (pantalla) ' + CONVERT(VARCHAR(10), @IdPantallaRechazo) ELSE '' END
 				+ '; zona ' + ISNULL(@CveZona, 'Sin zona') + '. Elegido al azar dentro de su grupo y su día.');
+		ELSE IF @EnUniverso = 1 AND EXISTS (SELECT 1 FROM @R WHERE Resultado = 'Excluye')
+			INSERT INTO @R (Paso, Resultado, Detalle)
+			VALUES ('3 a 5. Selección', 'No participa', 'Lo excluyó el paso 2: no entra a la selección.');
 		ELSE IF @EnUniverso = 1
 			INSERT INTO @R (Paso, Resultado, Detalle)
 			VALUES ('3 a 5. Selección', 'No elegido', 'Estaba disponible; el día y el grupo ya completaron su cupo y la selección es al azar.');
