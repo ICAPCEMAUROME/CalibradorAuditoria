@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.29 (2026-12-15). Borrador para VoBo del dev.
+Versión 0.30 (2026-12-16). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -67,6 +67,7 @@ Versión 0.29 (2026-12-15). Borrador para VoBo del dev.
 | DEC-A16 | Coordenadas por documento: §4.8 (P-11). Siempre el último registro por fecha | 2026-12-10 |
 | DEC-A17 | Folio sin registros en `ValidacionIA.tbl_ValidacionIA` queda **fuera**: no fue validado por la IA (dev, cierre de la Fase 1) | 2026-12-11 |
 | DEC-A18 | Folios sin zona (P-31): en los aceptados tienen una parte proporcional a los disponibles en el periodo; el resto se reparte mitad Norte y mitad Sur. En pantalla se omite lo que falte, sin "Sin zona" ni "Sin sucursal" (§4.4) | 2026-12-15 |
+| DEC-A19 | Entran a la muestra, como **Rechazados**, los folios cancelados por la IA (`EstatusId = 91` con algún documento en estado 5), en el primer intento o al agotar las recapturas. Si el expediente quedó incompleto se muestran los documentos capturados hasta entonces, con el rechazado. Ajusta DEC-A07 (Soluciones). Los concluidos con un documento sin corregir (estado 4) siguen como Rechazados (dev). Sin firma se fechan por creación; la regla de estados 1 y 3 no cambia | 2026-12-16 |
 
 ---
 
@@ -74,8 +75,8 @@ Versión 0.29 (2026-12-15). Borrador para VoBo del dev.
 
 ### 4.1 Universo de folios
 Un folio entra al universo de la muestra si:
-1. `EstatusId >= 23 AND EstatusId < 90` (DEC-A07).
-2. Fecha firma de la solicitud dentro del rango que eligió el coordinador (misma fuente que DEC-15; respaldo `FechaCreacion` como en el DT).
+1. `EstatusId >= 23 AND EstatusId < 90` (DEC-A07), **o** cancelado por la IA: `EstatusId = 91` con algún documento en estado 5 (DEC-A19).
+2. Fecha firma de la solicitud dentro del rango que eligió el coordinador (misma fuente que DEC-15; respaldo `FechaCreacion` como en el DT). Para no recorrer la tabla, solo se buscan folios creados desde 30 días antes del periodo (máximo visto en producción: 11 días).
 3. Origen APK o UEAP (DEC-A06), según la configuración vigente.
 4. Su resultado IA (§4.2) no es "Fuera".
 5. No está excluido: AP con marca de riesgo; rechazos PROCESAR 026, 027, 494; ya usado en una muestra anterior.
@@ -119,6 +120,7 @@ para cada folio:
 ```
 
 Notas:
+- **Rechazado = rechazo definitivo** (P-40, confirmado por Soluciones el 2026-12-16): un rechazo que se recupera o recaptura y termina aceptado cuenta como aceptado.
 - Las pantallas 6, 23, 24, 25, 26 y 28 siempre quedan en 2 (AJ-07).
 - Se aplica sobre el último registro: un documento con un 3 viejo y un 2 posterior cuenta como aceptado. Regla verificada con folios de producción en la tarea 1.5 (2026-12-11): coincide con la revisión manual.
 - Un 5 normalmente cancela el folio (`EstatusId = 91`) y lo saca por DEC-A07. En la práctica, los rechazados son los folios con algún documento en 4.
@@ -1032,3 +1034,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.27 | 2026-12-14 | §10.C con VoBo: la tabla trae solo lo analizado por la IA, el folio reabierto conserva la respuesta, *Sin domicilio registrado*, confirmación antes de Finalizar y Reabrir, y domicilio de ejemplo |
 | 0.28 | 2026-12-14 | §10.C congelado (C.3 probada). §10.D: contrato del flujo D con VoBo (reporte sin filtro por muestra, Excel con las 8 columnas de la tabla, mensaje sin datos). §4.5: Observaciones con evaluaciones a medias; cierra P-18 |
 | 0.29 | 2026-12-15 | DEC-A18, cierra P-31: balance proporcional para folios sin zona; el encabezado omite zona y sucursal cuando faltan |
+| 0.30 | 2026-12-16 | DEC-A19: los cancelados por la IA entran como Rechazados (§4.1). Rechazo definitivo, confirmado (§4.2) |

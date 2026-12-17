@@ -81,3 +81,5 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-18 | Vacío sin evaluaciones o evaluado a medias sin nada incorrecto; *Rechazado* en cuanto haya un Incorrecto o una marca; *Aceptado* con todo Correcto y geolocalización *No* (VoBo del dev) | 2026-12-14 | §4.5, §10.D |
 | P-38 | En documental la INE es una sola clave, `08`: `Consecutivo` 1 = anverso, 2 = reverso. `081` y `082` solo existen en ValidacionIA (clave + consecutivo) | 2026-12-14 | §4.3, §10.B |
 | P-31 | Sin corrección del catálogo: en la muestra, los folios sin zona tienen una parte proporcional de los aceptados. En pantalla se omite la zona (y la sucursal en UEAP); en el reporte la celda va vacía | 2026-12-15 | DEC-A18, §4.4, §6 |
+| P-40 | Solo cuentan los rechazos definitivos: un folio recuperado o recapturado que termina aceptado es aceptado (Carolina Mtz, Soluciones). Confirma DEC-A01 | 2026-12-16 | §4.2 |
+| P-41 | Los folios cancelados por la IA (primer intento o recapturas agotadas) entran como Rechazados; con expediente incompleto se muestra lo capturado hasta entonces | 2026-12-16 | DEC-A19 |

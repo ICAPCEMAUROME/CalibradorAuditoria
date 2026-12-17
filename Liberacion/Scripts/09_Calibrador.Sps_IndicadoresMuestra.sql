@@ -26,11 +26,7 @@ AS
 					  IA), si el periodo se puede muestrear y los días ya muestreados para el calendario.
 					  Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 una fila con indicadores y banderas. RS3 días ya muestreados.
-	Esqueleto (A.1)	: validaciones y permisos reales; cifras y días usados de ejemplo:
-					  - días usados: hace 5, 4 y 3 días (el periodo de la muestra de ejemplo);
-					  - solo hoy = 0 folios; un solo día = 35 aceptados y 37 rechazados; varios días = 85 y 45;
-					  - con un solo origen: APK 3/4 de las cifras, UEAP el resto.
-					  En la A.4 salen del universo real (SPEC §4.1 y §4.2) y de Calibrador.tbl_Muestra.
+	Universo		: Calibrador.Fn_UniversoMuestra (SPEC §4.1 y §4.2). Días usados: Calibrador.tbl_Muestra.
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_IndicadoresMuestra] @p_Nomina = 123456;
@@ -39,6 +35,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
+	0002	Mauro Mendez			2026-12-16		Cifras y días usados reales (tarea A.4.1).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -85,26 +82,30 @@ BEGIN
 			SELECT @Ejecucion = 0, @Mensaje = 'Selecciona al menos un origen.';
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 2. INDICADORES (ejemplo; A.4: universo real y días de Calibrador.tbl_Muestra)
+		-- 2. INDICADORES
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
 		BEGIN
 			SELECT @PuedeGenerarMuestreo = PuedeGenerarMuestreo
 			FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
 
+			-- Todos los días de cada muestra generada
+			;WITH Dias AS (
+				SELECT PeriodoDesde AS Fecha, PeriodoHasta FROM [Calibrador].[tbl_Muestra]
+				UNION ALL
+				SELECT DATEADD(DAY, 1, Fecha), PeriodoHasta FROM Dias WHERE Fecha < PeriodoHasta
+			)
 			INSERT INTO @DiasUsados (Fecha)
-			VALUES (DATEADD(DAY, -5, @Hoy)), (DATEADD(DAY, -4, @Hoy)), (DATEADD(DAY, -3, @Hoy));
+			SELECT DISTINCT Fecha FROM Dias
+			OPTION (MAXRECURSION 0);
 
 			IF @Desde IS NOT NULL
 			BEGIN
 				SELECT
-					@FoliosAceptados	= CASE WHEN @Desde = @Hoy THEN 0 WHEN @Desde = @Hasta THEN 35 ELSE 85 END,
-					@FoliosRechazados	= CASE WHEN @Desde = @Hoy THEN 0 WHEN @Desde = @Hasta THEN 37 ELSE 45 END;
-
-				IF ISNULL(@p_IncluyeUEAP, 0) = 0
-					SELECT @FoliosAceptados = @FoliosAceptados * 3 / 4, @FoliosRechazados = @FoliosRechazados * 3 / 4;
-				ELSE IF ISNULL(@p_IncluyeAPK, 0) = 0
-					SELECT @FoliosAceptados = @FoliosAceptados - @FoliosAceptados * 3 / 4, @FoliosRechazados = @FoliosRechazados - @FoliosRechazados * 3 / 4;
+					@FoliosAceptados	= ISNULL(SUM(CASE WHEN ResultadoIA = 1 THEN 1 ELSE 0 END), 0),
+					@FoliosRechazados	= ISNULL(SUM(CASE WHEN ResultadoIA = 2 THEN 1 ELSE 0 END), 0)
+				FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @p_IncluyeAPK, @p_IncluyeUEAP)
+				OPTION (RECOMPILE);
 
 				SET @DiasEnPeriodo = STUFF((
 					SELECT ', ' + CONVERT(VARCHAR(10), d.Fecha, 103)
