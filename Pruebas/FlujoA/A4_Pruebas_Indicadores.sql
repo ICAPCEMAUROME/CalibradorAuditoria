@@ -7,7 +7,7 @@ GO
 
 SET NOCOUNT ON;
 
-DECLARE @Nomina INT = 8469, @Desde DATE = '20260901', @Hasta DATE = '20260904';
+DECLARE @Nomina INT = 8469, @Desde DATE = '20260903', @Hasta DATE = '20260903';
 DECLARE @D VARCHAR(8) = CONVERT(VARCHAR(8), @Desde, 112), @H VARCHAR(8) = CONVERT(VARCHAR(8), @Hasta, 112);
 
 /* 1. Conteo manual (escrito aparte de la función). Debe coincidir con RS2 de la parte 2 */

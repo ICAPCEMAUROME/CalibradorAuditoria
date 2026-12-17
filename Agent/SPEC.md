@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.30 (2026-12-16). Borrador para VoBo del dev.
+Versión 0.31 (2026-12-17). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -247,22 +247,67 @@ Domicilio del AP y tolerancia de "coincide": **PENDIENTE P-10**.
 
 ---
 
-## 6. Generación de la muestra (B5): esquema
+## 6. Generación de la muestra (A.4.3): propuesta para VoBo
 
-Se detalla en pseudocódigo con ejemplos en la tarea A.4 y se aprueba antes del SQL.
-1. Universo del rango (§4.1) con resultado IA (§4.2) y zona (§4.4).
-2. Exclusiones.
-3. Rechazados: primero uno por cada tipo de documento rechazado; después se completa la cuota.
-4. Aceptados: cuota por día del rango. Los folios sin zona tienen una parte proporcional (aceptados pedidos × sin zona disponibles ÷ aceptados disponibles, redondeado) y el resto va mitad Norte y mitad Sur (DEC-A18). Ejemplo: 40 pedidos y 10 % sin zona = 4 sin zona, 18 Norte y 18 Sur.
-5. Al azar dentro de cada grupo.
-6. Si faltan folios, orden de prioridad (DEC-A14):
-   1. las exclusiones nunca se rompen;
-   2. uno por tipo de documento rechazado;
-   3. cuota por día;
-   4. balance Norte/Sur: si una zona no alcanza, se completa con la otra zona del mismo día;
-   5. si aún falta, con otro día del rango;
-   6. si en todo el rango no alcanza, la muestra sale con menos folios y se avisa cuántos se lograron.
-7. Bloqueo para que dos coordinadores no generen a la vez (`sp_getapplock`, como el DT).
+Entrada: `@Desde`, `@Hasta` (los elige el coordinador; el SP no deduce días festivos ni "el día anterior", AJ-12) y la configuración vigente (§10.A): A aceptados, R rechazados y orígenes. Si no hay personalizada de hoy, la predeterminada (`IdConfiguracionMuestra` NULL en la muestra).
+
+### 6.1 Pseudocódigo
+```
+1. UNIVERSO = Fn_UniversoMuestra(@Desde, @Hasta, orígenes)                         (§4.1 puntos 1 a 4, §4.2)
+   Cada folio trae: día = fecha firma, ResultadoIA, zona (§4.4: Norte | Sur | Sin zona) y las pantallas rechazadas
+
+2. EXCLUSIONES (nunca se rompen): quitar de UNIVERSO los folios
+     a) cuyo AP (UsuarioCreacion) tiene marca vigente en tbl_Investigacion_PromotorRiesgo (FechaVigencia >= hoy)
+     b) con rechazo PROCESAR de AUD_PROCESAR_RECHAZOS_EXCLUIDOS (§4.1)
+     c) que ya están en tbl_MuestraFolio
+   → CANDIDATOS. Lo "disponible" del mensaje final se cuenta aquí.
+
+3. CUPOS POR DÍA. d = número de días del rango (todos los días del calendario, aunque algún día no tenga folios)
+     aceptados:  cupoA[i] = A div d, y +1 a los primeros (A mod d) días
+     rechazados: cupoR[i] = R div d, y +1 a los siguientes (R mod d) días, dando la vuelta al final
+   Cada día recibe una parte igual y el sobrante se reparte de uno en uno. El de los rechazados empieza donde terminó el de los
+   aceptados, así los totales de los días no se separan más de 1:
+     3 días, 40/40: aceptados 14/13/13, rechazados 13/14/13 (27/27/26, tabla de la HU)    4 días, 40/40: 10 y 10 por día
+     3 días, 41/40: aceptados 14/14/13, rechazados 13/13/14 (27 por día)                  4 días, 50/30: 13/13/12/12 y 7/7/8/8 (20 por día)
+   Un día sin folios no pierde su cupo: lo cubren los otros días (4b y 5c).
+
+4. RECHAZADOS (R folios)
+   a) Un rechazado por tipo de documento: TIPOS = pantallas rechazadas entre los CANDIDATOS rechazados.
+      Ordenar los tipos del que tiene menos folios al que tiene más. Para cada tipo aún sin cubrir, mientras no se llegue a R:
+        elegir al azar un folio candidato rechazado que tenga ese tipo;
+        marcar como cubiertos todos los tipos rechazados de ese folio; IdPantallaRechazo = el tipo por el que se eligió;
+        cupoR[día del folio] -= 1   (puede quedar negativo)
+   b) Completar hasta R: repetir, mientras falten folios y haya candidatos rechazados sin elegir:
+        tomar el día con mayor cupoR pendiente (empate: el más antiguo; sin cupo pendiente con candidatos, el día con más
+        candidatos sin elegir = "otro día del rango") y elegir al azar uno de sus folios; cupoR[día] -= 1.
+
+5. ACEPTADOS (A folios)
+   a) Por cada día i: dentro de cupoA[i], con disponibles N (Norte), S (Sur) y Z (Sin zona) de ese día:
+        z = redondeo(cupoA[i] × Z ÷ (N + S + Z))                      folios sin zona, proporcional (DEC-A18)
+        resto = cupoA[i] − z; Norte = resto div 2; Sur = resto div 2; si resto es impar, el sobrante va a la zona
+        con más disponibles ese día (empate: Norte)
+        elegir al azar en cada grupo hasta su cupo (o hasta los que haya)
+   b) Si en un día faltan folios: completar con folios aceptados de ese mismo día, primero de la otra zona (Norte o Sur)
+      y después de Sin zona.
+   c) Si aún faltan folios en total: tomar de otros días, siempre del día con más aceptados sin elegir, preferido el
+      grupo (Norte o Sur) que lleve menos folios elegidos en toda la muestra.
+
+6. GUARDAR (todo o nada, bajo sp_getapplock): tbl_Muestra (lo solicitado A y R), un renglón de tbl_MuestraFolio por folio
+   con su foto (Pendiente, sin asignar) y un renglón GENERAR en la bitácora por folio.
+   Mensaje: completa → "Muestra generada con 80 folios (40 aceptados y 40 rechazados)."; incompleta → "Muestra generada con
+   72 de 80 folios: en el periodo solo había 35 aceptados y 37 rechazados disponibles." (disponibles = CANDIDATOS del paso 2)
+```
+
+### 6.2 Orden de prioridad cuando no alcanzan los folios (DEC-A14)
+1. Las exclusiones nunca se rompen. 2. Uno por tipo de documento rechazado (paso 4a). 3. Cuota por día. 4. Balance Norte/Sur con la otra zona del mismo día (5b). 5. Otro día del rango (4b, 5c). 6. Si en todo el rango no alcanza, la muestra sale con menos folios y se avisa.
+
+### 6.3 Ejemplos
+1. **Fin de semana, 40/40, abundancia.** Viernes a domingo: aceptados 14, 13 y 13; rechazados 13, 14 y 13; totales 27, 27 y 26.
+2. **Un día entre semana, 40/40, con 480 aceptados y 33 rechazados disponibles.** Salen 40 aceptados y los 33 rechazados: *Muestra generada con 73 de 80 folios: en el periodo solo había 33 rechazados disponibles.* (el mensaje nombra solo lo que no alcanzó)
+3. **Zona.** Un día con cupo de 14 aceptados y disponibles 200 Norte, 190 Sur y 20 Sin zona: z = redondeo(14 × 20 ÷ 410) = redondeo(0,68) = 1; resto 13 (impar): Norte 7 y Sur 6 (Norte tiene más disponibles). Con 40 aceptados en un día y 10 % sin zona: 4 sin zona, 18 Norte y 18 Sur.
+4. **Un rechazado por tipo.** Cupo de 13 rechazados en un día; hay rechazados de 6 tipos con 7, 1, 2, 3, 5 y 20 folios (pantallas 4, 7, 16, 17, 18, 19). Se eligen primero los de los tipos más raros: 7, 16, 17, 18, 4 y 19 (un folio de cada uno; si un folio trae dos tipos, cubre ambos y se pasa al siguiente). Esos folios cuentan en el cupo del día, y los que falten hasta 13 se eligen al azar. Con R = 4 y 6 tipos, solo se cubren los 4 más raros.
+5. **Falta una zona.** Cupo de 14 aceptados, 3 Sur disponibles y 400 Norte: Sur aporta 3, Norte lo que le toca (7) y los 4 que faltan salen de la otra zona del mismo día.
+6. **Falta un día.** Rango de 3 días con 30, 0 y 25 aceptados disponibles y cupos 14/13/13: el día 1 aporta 14 y el día 3 aporta 13; el día 2 no tiene folios, así que faltan 13. Se toman del día que tenga más aceptados sin elegir (16 y 12 sobran al inicio), pasando de uno a otro: 9 más del día 1 y 4 más del día 3. La muestra queda con 23, 0 y 17 aceptados (40 en total).
 
 ---
 
@@ -433,7 +478,7 @@ Calculado: estatus del documento = sin fila vigente *Pendiente*, Correcto *Evalu
 Agregados en la tarea 1.3 (script `03_Calibrador_Tablas_Auditoria.sql`): `tbl_Muestra` lleva los mismos `CHECK` de origen y periodo que la configuración; `Accion` de la bitácora solo acepta las 5 acciones. Los índices únicos filtrados exigen `QUOTED_IDENTIFIER` y `ANSI_NULLS` ON en quien escribe (los SPs del pedido se crean así).
 
 ### 9.4 Parámetros (tarea 1.2)
-`AUD_MUESTRA_ACEPTADOS_DEFAULT` = 40, `AUD_MUESTRA_RECHAZADOS_DEFAULT` = 40, `AUD_DISTRIBUCION_FIN_SEMANA` = `14,13;13,14;13,13` (se confirma en la tarea A.4), `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` = `026,027,494`. La tolerancia de geolocalización se agrega en la tarea C.4 (P-10).
+`AUD_MUESTRA_ACEPTADOS_DEFAULT` = 40, `AUD_MUESTRA_RECHAZADOS_DEFAULT` = 40, `AUD_DISTRIBUCION_FIN_SEMANA` = `14,13;13,14;13,13` (**sin uso**: el reparto de §6 paso 3 da la misma tabla; se deja en el script 02 por decisión del dev, 2026-12-17), `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` = `026,027,494`. La tolerancia de geolocalización se agrega en la tarea C.4 (P-10).
 
 ### 9.5 Cambios respecto al DT
 | Se quita | Por qué |
@@ -1035,3 +1080,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.28 | 2026-12-14 | §10.C congelado (C.3 probada). §10.D: contrato del flujo D con VoBo (reporte sin filtro por muestra, Excel con las 8 columnas de la tabla, mensaje sin datos). §4.5: Observaciones con evaluaciones a medias; cierra P-18 |
 | 0.29 | 2026-12-15 | DEC-A18, cierra P-31: balance proporcional para folios sin zona; el encabezado omite zona y sucursal cuando faltan |
 | 0.30 | 2026-12-16 | DEC-A19: los cancelados por la IA entran como Rechazados (§4.1). Rechazo definitivo, confirmado (§4.2) |
+| 0.31 | 2026-12-17 | §6 reescrita: pseudocódigo de la generación de la muestra con ejemplos (A.4.3), propuesto para VoBo |

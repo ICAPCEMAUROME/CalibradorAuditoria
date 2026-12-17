@@ -32,6 +32,7 @@ AS
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
 	0002	Mauro Mendez			2026-12-17		Configuración real (tarea A.4.2).
+	0003	Mauro Mendez			2026-12-17		La regla de la vigente pasa a Fn_ConfiguracionVigente (tarea A.4.4).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -42,9 +43,7 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@Hoy					DATETIME		= DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()), 0),
 		@PuedeGenerarMuestreo	BIT				= 0,
-		@TotalConfiguraciones	INT				= 0,
-		@Aceptados				INT,
-		@Rechazados				INT;
+		@TotalConfiguraciones	INT				= 0;
 
 	-- IdConfiguracionMuestra NULL = predeterminada
 	DECLARE @Configuracion TABLE (
@@ -61,32 +60,20 @@ BEGIN
 		SELECT @PuedeGenerarMuestreo = PuedeGenerarMuestreo
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
 
+		-- Configuración vigente: la regla vive en Fn_ConfiguracionVigente (última de hoy o la predeterminada)
 		INSERT INTO @Configuracion (IdConfiguracionMuestra, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados, FechaRegistro, Usuario)
-		SELECT TOP 1 c.IdConfiguracionMuestra, c.IncluyeAPK, c.IncluyeUEAP, c.FoliosAceptados, c.FoliosRechazados, c.FechaRegistro,
+		SELECT v.IdConfiguracionMuestra, v.IncluyeAPK, v.IncluyeUEAP, v.FoliosAceptados, v.FoliosRechazados, v.FechaRegistro,
 			ISNULL(RTRIM(u.Nombre), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoPaterno), ''), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoMaterno), ''), '')
-		FROM [Calibrador].[tbl_ConfiguracionMuestra] c
+		FROM [Calibrador].[Fn_ConfiguracionVigente]() v
 		OUTER APPLY (
 			SELECT TOP 1 x.Nombre, x.ApellidoPaterno, x.ApellidoMaterno
 			FROM dbo.tbl_Usuarios x WITH (NOLOCK)
-			WHERE x.Nomina = c.NominaRegistro
+			WHERE x.Nomina = v.NominaRegistro
 			ORDER BY x.Activo DESC, x.UsuarioId DESC
-		) u
-		ORDER BY c.IdConfiguracionMuestra DESC;
-
-		-- La personalizada dura un día
-		DELETE FROM @Configuracion WHERE FechaRegistro < @Hoy;
+		) u;
 
 		IF NOT EXISTS (SELECT 1 FROM @Configuracion)
-		BEGIN
-			SELECT @Aceptados = CONVERT(INT, Valor) FROM dbo.tbl_Catalogo_Parametros WHERE Clave = 'AUD_MUESTRA_ACEPTADOS_DEFAULT';
-			SELECT @Rechazados = CONVERT(INT, Valor) FROM dbo.tbl_Catalogo_Parametros WHERE Clave = 'AUD_MUESTRA_RECHAZADOS_DEFAULT';
-
-			IF @Aceptados IS NULL OR @Rechazados IS NULL
-				SELECT @Ejecucion = 0, @Mensaje = 'Falta configurar los parámetros de la muestra predeterminada.';
-			ELSE
-				INSERT INTO @Configuracion (IdConfiguracionMuestra, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados, FechaRegistro, Usuario)
-				VALUES (NULL, 1, 1, @Aceptados, @Rechazados, NULL, NULL);
-		END
+			SELECT @Ejecucion = 0, @Mensaje = 'Falta configurar los parámetros de la muestra predeterminada.';
 
 		SELECT @TotalConfiguraciones = COUNT(*)
 		FROM [Calibrador].[tbl_ConfiguracionMuestra]
