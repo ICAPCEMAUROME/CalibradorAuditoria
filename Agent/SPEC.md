@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.31 (2026-12-17). Borrador para VoBo del dev.
+Versión 0.32 (2026-12-17). Borrador para VoBo del dev.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -665,13 +665,13 @@ Devuelve **siempre una fila**, aunque la nómina no exista. Real desde el esquel
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestra INT`.
 - **Validaciones:** sin permiso → *Tu perfil no permite asignar folios.* · muestra inexistente → *La muestra no existe.*
 - **RS2 (una fila):** `FoliosPorAsignar INT` (folios *Pendiente* de la muestra; es el número del texto del modal).
-- **RS3:** `Nomina INT`, `Nombre VARCHAR(150)`, `Perfil VARCHAR(50)` (`Calibrador`, `Coordinador A`, `Coordinador B`), `Disponible BIT` (siempre 1 por P-08; el front pinta verde o rojo). Orden por nombre.
-- **Lógica real (A.4):** usuarios activos con perfil 29, 30 o 31.
+- **RS3:** `Nomina INT`, `Nombre VARCHAR(150)`, `Perfil VARCHAR(50)` (siempre `Calibrador`; se conserva la columna por el contrato), `Disponible BIT` (siempre 1 por P-08; el front pinta verde o rojo). Orden por nombre.
+- **Lógica real (A.4):** usuarios activos con perfil 31 (solo calibradores, P-42).
 - **Ejemplo:** 4 personas ficticias (nóminas 999991 a 999994), 50 folios por asignar en la muestra 1.
 
 #### `Calibrador.Spp_AsignarFolios`
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestra INT`, `@p_Nominas VARCHAR(2000)` (nóminas separadas por coma).
-- **Validaciones, en orden:** sin permiso → *Tu perfil no permite asignar folios.* · muestra inexistente → *La muestra no existe.* · lista vacía → *Selecciona al menos un calibrador.* · un valor no numérico o una nómina sin `PuedeAuditar` → *La nómina 1234 no tiene perfil para auditar.* · sin pendientes → *La muestra no tiene folios pendientes por asignar.*
+- **Validaciones, en orden:** sin permiso → *Tu perfil no permite asignar folios.* · muestra inexistente → *La muestra no existe.* · lista vacía → *Selecciona al menos un calibrador.* · un valor no numérico o una nómina que no es de un calibrador activo (perfil 31) → *La nómina 1234 no es de un calibrador.* · sin pendientes → *La muestra no tiene folios pendientes por asignar.*
 - **Sin RS2.** Éxito: *Se repartieron 80 folios entre 3 calibradores.*
 - **Lógica real (A.4):** los folios *Pendiente* de la muestra (asignados o no), en orden aleatorio, por turnos entre las nóminas, también en orden aleatorio; renglón `ASIGNAR` en la bitácora. No toca *En revisión* ni *Finalizado*.
 
@@ -1081,3 +1081,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.29 | 2026-12-15 | DEC-A18, cierra P-31: balance proporcional para folios sin zona; el encabezado omite zona y sucursal cuando faltan |
 | 0.30 | 2026-12-16 | DEC-A19: los cancelados por la IA entran como Rechazados (§4.1). Rechazo definitivo, confirmado (§4.2) |
 | 0.31 | 2026-12-17 | §6 reescrita: pseudocódigo de la generación de la muestra con ejemplos (A.4.3), propuesto para VoBo |
+| 0.32 | 2026-12-17 | §10.A: los folios se asignan solo a calibradores, perfil 31 (P-42); cambia el mensaje de la nómina inválida |

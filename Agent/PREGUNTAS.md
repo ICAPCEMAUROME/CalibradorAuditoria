@@ -82,4 +82,5 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-38 | En documental la INE es una sola clave, `08`: `Consecutivo` 1 = anverso, 2 = reverso. `081` y `082` solo existen en ValidacionIA (clave + consecutivo) | 2026-12-14 | §4.3, §10.B |
 | P-31 | Sin corrección del catálogo: en la muestra, los folios sin zona tienen una parte proporcional de los aceptados. En pantalla se omite la zona (y la sucursal en UEAP); en el reporte la celda va vacía | 2026-12-15 | DEC-A18, §4.4, §6 |
 | P-40 | Solo cuentan los rechazos definitivos: un folio recuperado o recapturado que termina aceptado es aceptado (Carolina Mtz, Soluciones). Confirma DEC-A01 | 2026-12-16 | §4.2 |
+| P-42 | Los folios se asignan solo a calibradores (perfil 31). La HU-04 habla solo de calibradores; la presentación y la estimación (B8) hablaban de coordinadores y calibradores. Decisión del dev; sin confirmar con Soluciones | 2026-12-17 | §10.A |
 | P-41 | Los folios cancelados por la IA (primer intento o recapturas agotadas) entran como Rechazados; con expediente incompleto se muestra lo capturado hasta entonces | 2026-12-16 | DEC-A19 |

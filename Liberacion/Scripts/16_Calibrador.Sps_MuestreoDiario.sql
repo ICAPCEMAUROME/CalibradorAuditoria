@@ -33,12 +33,10 @@ AS
 					  Vista 2: bandeja de Muestreo diario (los asignados de todas las muestras). Con perfil Calibrador,
 					  en las dos vistas solo los asignados a su nómina. Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 TotalRegistros, IdMuestra y banderas. RS3 la página.
-	Esqueleto (A.1)	: permisos, validaciones, filtros, orden y paginado reales sobre 80 folios de ejemplo de la
-					  muestra 1 (folios EJ000000001 a EJ000000080, fecha firma hace 5, 4 y 3 días):
-					  1-30 Pendiente sin asignar; 31-50 Pendiente asignado; 51-65 En revisión; 66-80 Finalizado.
-					  Impares Aceptado, pares Rechazado; múltiplos de 4 UEAP, el resto APK. Los asignados se turnan
-					  entre la nómina que consulta y las ficticias 999991 a 999993.
-					  En la A.4 lee Calibrador.tbl_MuestraFolio (la foto) y dbo.tbl_Usuarios para los nombres.
+	Lógica			: lee Calibrador.tbl_MuestraFolio (la foto de cada folio, sin consultar las tablas de dbo) con su estatus;
+					  solo usa dbo.tbl_Usuarios para el nombre del responsable. Vista 1: la muestra pedida o, si no se
+					  pide, la última. Vista 2: todos los folios asignados. Con VerTodosLosFolios = 0 (Calibrador), solo
+					  los asignados a su nómina. Orden sin SQL dinámico, con lista cerrada de columnas.
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_MuestreoDiario] @p_Nomina = 123456, @p_Vista = 1;
@@ -47,6 +45,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
+	0002	Mauro Mendez			2026-12-17		Lectura real de los folios de la muestra (tarea A.4.5).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -56,7 +55,6 @@ BEGIN
 		@Ejecucion				BIT				= 1,
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@Hoy					DATE			= GETDATE(),
-		@HoyDT					DATETIME		= DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()), 0),
 		@Desde					DATE,
 		@Hasta					DATE,
 		@IdMuestra				INT,
@@ -68,24 +66,7 @@ BEGIN
 		@PuedeGenerarMuestreo	BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
 		@PuedeReabrir			BIT				= 0,
-		@VerReporteAuditorias	BIT				= 0,
-		@NombreUsuario			VARCHAR(150);
-
-	-- Folios de las muestras (ejemplo; A.4: Calibrador.tbl_MuestraFolio)
-	DECLARE @Folios TABLE (
-		IdMuestraFolio			INT PRIMARY KEY,
-		IdMuestra				INT,
-		FechaFirma				DATETIME,
-		FolioSolicitud			VARCHAR(11),
-		NominaAP				INT,
-		ResultadoIA				TINYINT,
-		IdOrigenTramite			TINYINT,
-		IdEstatusAuditoria		TINYINT,
-		NominaAsignado			INT
-	);
-
-	-- Nombres de los responsables (ejemplo; A.4: dbo.tbl_Usuarios)
-	DECLARE @Personas TABLE (Nomina INT PRIMARY KEY, Nombre VARCHAR(150));
+		@VerReporteAuditorias	BIT				= 0;
 
 	DECLARE @Filtrados TABLE (
 		IdMuestraFolio			INT PRIMARY KEY,
@@ -150,74 +131,42 @@ BEGIN
 			SELECT @Ejecucion = 0, @Mensaje = 'No se pueden consultar fechas futuras.';
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 2. FOLIOS DE EJEMPLO (A.4: Calibrador.tbl_MuestraFolio y nombres de dbo.tbl_Usuarios)
+		-- 2. MUESTRA, FILTROS, TEXTOS Y LLAVE DE ORDEN
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
 		BEGIN
-			SELECT TOP 1 @NombreUsuario = LTRIM(RTRIM(ISNULL(u.Nombre, '') + ' ' + ISNULL(u.ApellidoPaterno, '') + ' ' + ISNULL(u.ApellidoMaterno, '')))
-			FROM dbo.tbl_Usuarios u WITH (NOLOCK)
-			WHERE u.Nomina = @p_Nomina
-				AND u.Activo = 1
-			ORDER BY u.UsuarioId DESC;
-
-			INSERT INTO @Personas (Nomina, Nombre)
-			VALUES	(@p_Nomina, ISNULL(@NombreUsuario, 'Usuario ' + CONVERT(VARCHAR(10), @p_Nomina))),
-					(999991, 'Ana Ejemplo Uno'),
-					(999992, 'Luis Ejemplo Dos'),
-					(999993, 'Sara Ejemplo Tres');
-
-			;WITH Digitos AS (
-				SELECT d FROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9)) v (d)
-			), Numeros AS (
-				SELECT a.d * 10 + b.d + 1 AS n FROM Digitos a CROSS JOIN Digitos b
-			)
-			INSERT INTO @Folios (IdMuestraFolio, IdMuestra, FechaFirma, FolioSolicitud, NominaAP, ResultadoIA, IdOrigenTramite, IdEstatusAuditoria, NominaAsignado)
-			SELECT
-				n,
-				1,
-				DATEADD(MINUTE, 480 + n * 7, DATEADD(DAY, -(3 + n % 3), @HoyDT)),
-				'EJ' + RIGHT('000000000' + CONVERT(VARCHAR(9), n), 9),
-				990100 + n % 7,
-				CASE WHEN n % 2 = 1 THEN 1 ELSE 2 END,
-				CASE WHEN n % 4 = 0 THEN 2 ELSE 1 END,
-				CASE WHEN n <= 50 THEN 1 WHEN n <= 65 THEN 2 ELSE 3 END,
-				CASE WHEN n <= 30 THEN NULL
-					WHEN n % 4 = 0 THEN @p_Nomina
-					ELSE 999990 + n % 4
-				END
-			FROM Numeros
-			WHERE n <= 80;
-
-			-- Vista 1: la muestra pedida o la última (ejemplo: solo existe la 1)
+			-- Vista 1: la muestra pedida o, si no se pide, la última
 			IF @p_Vista = 1
-				SELECT @IdMuestra = MAX(IdMuestra)
-				FROM @Folios
-				WHERE IdMuestra = ISNULL(@p_IdMuestra, IdMuestra);
+				SELECT @IdMuestra = IdMuestra
+				FROM [Calibrador].[tbl_Muestra]
+				WHERE IdMuestra = ISNULL(@p_IdMuestra, (SELECT MAX(IdMuestra) FROM [Calibrador].[tbl_Muestra]));
 
-			--------------------------------------------------------------------------------------------------------------
-			-- 3. FILTROS, TEXTOS Y LLAVE DE ORDEN
-			--------------------------------------------------------------------------------------------------------------
 			INSERT INTO @Filtrados (IdMuestraFolio, FechaFirma, FolioSolicitud, NominaAP, ResultadoIA, Origen, IdEstatusAuditoria, Estatus, Asignacion)
 			SELECT
 				f.IdMuestraFolio,
-				f.FechaFirma,
+				f.FechaFirmaSolicitud,
 				f.FolioSolicitud,
 				f.NominaAP,
 				CASE f.ResultadoIA WHEN 1 THEN 'Aceptado' ELSE 'Rechazado' END,
 				CASE f.IdOrigenTramite WHEN 2 THEN 'UEAP' ELSE 'APK' END,
 				f.IdEstatusAuditoria,
 				e.EstatusAuditoria,
-				CASE WHEN f.NominaAsignado IS NULL THEN 'Sin asignar' ELSE ISNULL(p.Nombre, 'Nómina ' + CONVERT(VARCHAR(10), f.NominaAsignado)) END
-			FROM @Folios f
+				CASE WHEN f.NominaAsignado IS NULL THEN 'Sin asignar'
+					ELSE ISNULL(NULLIF(u.Nombre, ''), 'Nómina ' + CONVERT(VARCHAR(10), f.NominaAsignado)) END
+			FROM [Calibrador].[tbl_MuestraFolio] f
 			INNER JOIN [Calibrador].[tbl_CatEstatusAuditoria] e WITH (NOLOCK)
 				ON e.IdEstatusAuditoria = f.IdEstatusAuditoria
-			LEFT JOIN @Personas p
-				ON p.Nomina = f.NominaAsignado
+			OUTER APPLY (
+				SELECT TOP 1 ISNULL(RTRIM(x.Nombre), '') + ISNULL(' ' + NULLIF(RTRIM(x.ApellidoPaterno), ''), '') + ISNULL(' ' + NULLIF(RTRIM(x.ApellidoMaterno), ''), '') AS Nombre
+				FROM dbo.tbl_Usuarios x WITH (NOLOCK)
+				WHERE x.Nomina = f.NominaAsignado
+				ORDER BY x.Activo DESC, x.UsuarioId DESC
+			) u
 			WHERE ((@p_Vista = 1 AND f.IdMuestra = @IdMuestra) OR (@p_Vista = 2 AND f.NominaAsignado IS NOT NULL))
 				AND (@VerTodosLosFolios = 1 OR f.NominaAsignado = @p_Nomina)
 				AND (@p_Folio IS NULL OR f.FolioSolicitud = @p_Folio)
-				AND (@Desde IS NULL OR f.FechaFirma >= @Desde)
-				AND (@Hasta IS NULL OR f.FechaFirma < DATEADD(DAY, 1, @Hasta))
+				AND (@Desde IS NULL OR f.FechaFirmaSolicitud >= @Desde)
+				AND (@Hasta IS NULL OR f.FechaFirmaSolicitud < DATEADD(DAY, 1, @Hasta))
 				AND (@p_NominaAP IS NULL OR f.NominaAP = @p_NominaAP)
 				AND (@p_IdEstatusAuditoria IS NULL OR f.IdEstatusAuditoria = @p_IdEstatusAuditoria);
 
@@ -237,7 +186,7 @@ BEGIN
 			IF @p_Vista = 1 AND @IdMuestra IS NOT NULL
 				SELECT
 					@PuedeAutoAsignar	= CASE WHEN @PuedeGenerarMuestreo = 1
-												AND EXISTS (SELECT 1 FROM @Folios WHERE IdMuestra = @IdMuestra AND IdEstatusAuditoria = 1)
+												AND EXISTS (SELECT 1 FROM [Calibrador].[tbl_MuestraFolio] WHERE IdMuestra = @IdMuestra AND IdEstatusAuditoria = 1)
 											THEN 1 ELSE 0 END,
 					@PuedeVerReporte	= @VerReporteAuditorias;
 		END
