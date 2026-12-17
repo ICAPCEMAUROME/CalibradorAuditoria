@@ -28,7 +28,7 @@ AS
 					  Consecutivo (archivo de esa clave: en la INE 1 anverso y 2 reverso; NULL = trae uno solo).
 	Esqueleto (B.1)	: permiso real; folios 1 a 80 de ejemplo, como en Sps_ExpedienteAuditoria. Todos apuntan a un mismo
 					  folio REAL de desa (@RegistroTraspasoEjemplo), para probar los archivos desde la B.2. El bloque 1 de
-					  Pruebas/B1_Pruebas_SPs_Expediente.sql muestra qué documentos trae.
+					  Pruebas/FlujoB/B1_Pruebas_SPs_Expediente.sql muestra qué documentos trae.
 					  En la B.4: RegistroTraspasoId de Calibrador.tbl_MuestraFolio.
 
 	Ejemplos

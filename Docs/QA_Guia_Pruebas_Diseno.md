@@ -19,7 +19,7 @@ No las reporten como error:
 
 ## Cómo cambiar de perfil
 
-Ejecuten `Pruebas/QA_Cambiar_Perfil.sql` en desaiis01: capturen su nómina y el perfil, ejecuten, **anoten el *PerfilOriginal* que muestra el resultado**, cierren sesión y vuelvan a entrar. Para regresar a su perfil, vuelvan a ejecutarlo con el *PerfilOriginal*.
+Ejecuten `Pruebas/QA/QA_Cambiar_Perfil.sql` en desaiis01: capturen su nómina y el perfil, ejecuten, **anoten el *PerfilOriginal* que muestra el resultado**, cierren sesión y vuelvan a entrar. Para regresar a su perfil, vuelvan a ejecutarlo con el *PerfilOriginal*.
 
 | Perfil | Qué debe ver |
 |---|---|

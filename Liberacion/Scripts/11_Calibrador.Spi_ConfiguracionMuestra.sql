@@ -28,11 +28,9 @@ AS
 	Objetivo		: Guarda una configuración de la muestra desde el modal Editar, o reutiliza una del historial.
 					  Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 IdConfiguracionMuestra (solo con éxito).
-	Esqueleto (A.1)	: permiso y validaciones reales; NO ESCRIBE y su mensaje de éxito termina en [EJEMPLO].
-					  Las configuraciones que se pueden reutilizar son las 12 del historial de ejemplo, y lo disponible
-					  sigue la misma regla de ejemplo que Sps_IndicadoresMuestra. En la A.4 inserta en
-					  Calibrador.tbl_ConfiguracionMuestra (al reutilizar, con IdConfiguracionOrigen); nunca edita ni
-					  borra registros anteriores.
+	Lógica			: inserta en Calibrador.tbl_ConfiguracionMuestra; al reutilizar, con IdConfiguracionOrigen y el periodo
+					  de la pantalla. Lo disponible sale de Calibrador.Fn_UniversoMuestra. Nunca edita ni borra registros
+					  anteriores.
 
 	Ejemplos
 		EXEC [Calibrador].[Spi_ConfiguracionMuestra] @p_Nomina = 123456, @p_FechaDesde = '20261201', @p_FechaHasta = '20261205',
@@ -43,6 +41,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
+	0002	Mauro Mendez			2026-12-17		Guarda y reutiliza de verdad, con lo disponible real (tarea A.4.2).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -62,24 +61,10 @@ BEGIN
 		@RechazadosDisponibles		INT,
 		@IdConfiguracionMuestra		INT;
 
-	-- Configuraciones que se pueden reutilizar (ejemplo: las del historial de ejemplo)
-	DECLARE @Configuraciones TABLE (
-		IdConfiguracionMuestra	INT PRIMARY KEY,
-		IncluyeAPK				BIT,
-		IncluyeUEAP				BIT,
-		FoliosAceptados			INT,
-		FoliosRechazados		INT
-	);
-
 	IF @p_FechaDesde = ''	SET @p_FechaDesde = NULL;
 	IF @p_FechaHasta = ''	SET @p_FechaHasta = NULL;
 
 	BEGIN TRY
-		INSERT INTO @Configuraciones (IdConfiguracionMuestra, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados)
-		VALUES	(12, 1, 1, 40, 40), (11, 1, 1, 50, 30), (10, 1, 0, 45, 35), (9, 1, 1, 40, 40),
-				(8, 0, 1, 30, 30), (7, 1, 0, 45, 35), (6, 1, 1, 40, 40), (5, 1, 1, 60, 20),
-				(4, 1, 1, 40, 40), (3, 1, 0, 50, 50), (2, 1, 1, 40, 40), (1, 1, 1, 30, 50);
-
 		------------------------------------------------------------------------------------------------------------------
 		-- 1. VALIDACIONES (en el orden del contrato)
 		------------------------------------------------------------------------------------------------------------------
@@ -108,16 +93,16 @@ BEGIN
 
 		IF @Ejecucion = 1 AND @p_IdConfiguracionReutilizar IS NOT NULL
 		BEGIN
-			IF NOT EXISTS (SELECT 1 FROM @Configuraciones WHERE IdConfiguracionMuestra = @p_IdConfiguracionReutilizar)
+			SELECT
+				@IncluyeAPK			= IncluyeAPK,
+				@IncluyeUEAP		= IncluyeUEAP,
+				@FoliosAceptados	= FoliosAceptados,
+				@FoliosRechazados	= FoliosRechazados
+			FROM [Calibrador].[tbl_ConfiguracionMuestra]
+			WHERE IdConfiguracionMuestra = @p_IdConfiguracionReutilizar;
+
+			IF @@ROWCOUNT = 0
 				SELECT @Ejecucion = 0, @Mensaje = 'La configuración que quieres reutilizar no existe.';
-			ELSE
-				SELECT
-					@IncluyeAPK			= IncluyeAPK,
-					@IncluyeUEAP		= IncluyeUEAP,
-					@FoliosAceptados	= FoliosAceptados,
-					@FoliosRechazados	= FoliosRechazados
-				FROM @Configuraciones
-				WHERE IdConfiguracionMuestra = @p_IdConfiguracionReutilizar;
 		END
 
 		IF @Ejecucion = 1 AND @IncluyeAPK = 0 AND @IncluyeUEAP = 0
@@ -126,18 +111,14 @@ BEGIN
 		IF @Ejecucion = 1 AND (@FoliosAceptados < 0 OR @FoliosRechazados < 0 OR @FoliosAceptados + @FoliosRechazados = 0)
 			SELECT @Ejecucion = 0, @Mensaje = 'Captura al menos un folio aceptado o rechazado.';
 
-		-- Disponibles del periodo (ejemplo, misma regla que Sps_IndicadoresMuestra; A.4: universo real)
+		-- Disponibles del periodo
 		IF @Ejecucion = 1
 		BEGIN
 			SELECT
-				@AceptadosDisponibles	= CASE WHEN @Desde = @Hoy THEN 0 WHEN @Desde = @Hasta THEN 35 ELSE 85 END,
-				@RechazadosDisponibles	= CASE WHEN @Desde = @Hoy THEN 0 WHEN @Desde = @Hasta THEN 37 ELSE 45 END;
-
-			IF @IncluyeUEAP = 0
-				SELECT @AceptadosDisponibles = @AceptadosDisponibles * 3 / 4, @RechazadosDisponibles = @RechazadosDisponibles * 3 / 4;
-			ELSE IF @IncluyeAPK = 0
-				SELECT	@AceptadosDisponibles = @AceptadosDisponibles - @AceptadosDisponibles * 3 / 4,
-						@RechazadosDisponibles = @RechazadosDisponibles - @RechazadosDisponibles * 3 / 4;
+				@AceptadosDisponibles	= ISNULL(SUM(CASE WHEN ResultadoIA = 1 THEN 1 ELSE 0 END), 0),
+				@RechazadosDisponibles	= ISNULL(SUM(CASE WHEN ResultadoIA = 2 THEN 1 ELSE 0 END), 0)
+			FROM [Calibrador].[Fn_UniversoMuestra](@Desde, @Hasta, @IncluyeAPK, @IncluyeUEAP)
+			OPTION (RECOMPILE);
 
 			IF @FoliosAceptados > @AceptadosDisponibles
 				SELECT @Ejecucion = 0, @Mensaje = 'Hay ' + CONVERT(VARCHAR(10), @AceptadosDisponibles) + ' folios aceptados disponibles; no puedes pedir '
@@ -148,11 +129,18 @@ BEGIN
 		END
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 2. GUARDAR (A.4: INSERT en Calibrador.tbl_ConfiguracionMuestra y SCOPE_IDENTITY())
+		-- 2. GUARDAR
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
-			SET @Mensaje = CASE WHEN @p_IdConfiguracionReutilizar IS NULL THEN 'Configuración guardada.' ELSE 'Se reutilizó la configuración.' END
-				+ ' [EJEMPLO]';
+		BEGIN
+			INSERT INTO [Calibrador].[tbl_ConfiguracionMuestra]
+				(IdConfiguracionOrigen, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados, PeriodoDesde, PeriodoHasta, NominaRegistro, FechaRegistro)
+			VALUES
+				(@p_IdConfiguracionReutilizar, @IncluyeAPK, @IncluyeUEAP, @FoliosAceptados, @FoliosRechazados, @Desde, @Hasta, @p_Nomina, GETDATE());
+
+			SET @IdConfiguracionMuestra = SCOPE_IDENTITY();
+			SET @Mensaje = CASE WHEN @p_IdConfiguracionReutilizar IS NULL THEN 'Configuración guardada.' ELSE 'Se reutilizó la configuración.' END;
+		END
 	END TRY
 	BEGIN CATCH
 		SET @Ejecucion = 0;

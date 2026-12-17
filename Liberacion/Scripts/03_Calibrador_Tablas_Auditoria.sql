@@ -21,7 +21,7 @@ GO
 	Rollback				: Liberacion/Rollback/03_Calibrador_Tablas_Auditoria_Rollback.sql
 	Depende de				: 01_Calibrador_Catalogos_Auditoria.sql
 	Re-ejecutable			: Sí. Crea solo las tablas que faltan
-	Pruebas					: Pruebas/03_Pruebas_Tablas_Auditoria.sql (no se libera)
+	Pruebas					: Pruebas/Fase1/03_Pruebas_Tablas_Auditoria.sql (no se libera)
 
 	Reglas que protege la base:
 		- Configuración y muestra: al menos un origen; periodo con fin >= inicio. Configuración: folios >= 0 y suma > 0

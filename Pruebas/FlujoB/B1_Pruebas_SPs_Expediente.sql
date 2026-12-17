@@ -5,7 +5,7 @@ GO
 	Pedido		: 26021 Calibrador › Auditoría — tarea B.1
 	Objetivo	: Probar en desa los scripts 17 a 20 (esqueleto con datos de ejemplo). NO se libera.
 	Seguro		: solo lectura. Spi_EvaluacionDocumento valida y no escribe.
-	Antes		: rollback 03, rollback 01, script 01, script 03 y Pruebas/03_Pruebas_Tablas_Auditoria.sql.
+	Antes		: rollback 03, rollback 01, script 01, script 03 y Pruebas/Fase1/03_Pruebas_Tablas_Auditoria.sql.
 	Cómo		: 1. Pon tu nómina en @Nomina (tu usuario con perfil 29; 1 o 30 también sirven).
 				  2. Corre un bloque a la vez (selecciónalo junto con la DECLARE y F5) y compara con "Espera".
 				  3. Bloque 7: cambia tu usuario al perfil 31 (Calibrador) y corre ese bloque; luego regrésalo.

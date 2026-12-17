@@ -108,7 +108,7 @@ Resultado del folio:
 | Todos aceptados | **Aceptado** |
 | Alguno rechazado y ninguno "fuera" | **Rechazado** |
 
-Pseudocódigo (base del SP de la A.4; se verifica en la tarea 1.5 con `Pruebas/Verificacion_ResultadoIA.sql` contra producción):
+Pseudocódigo (base del SP de la A.4; se verifica en la tarea 1.5 con `Pruebas/Fase1/Verificacion_ResultadoIA.sql` contra producción):
 ```
 para cada folio:
   docs = por cada IdPantalla del folio en ValidacionIA.tbl_ValidacionIA, el registro con mayor IdValidacionIA
@@ -506,7 +506,7 @@ Se fija en la subtarea .1 de cada flujo y se congela al cerrar su esqueleto (.3)
 - **RS1 siempre** `EjecucionCorrecta BIT`, `Mensaje VARCHAR(500)`. Error de negocio: `0` y en `Mensaje` el texto para el usuario, que el front muestra tal cual. Error técnico: `0` y `'[Calibrador].[Sp] ERROR: …'`. Con error se devuelven igual todos los result sets, vacíos, para no romper el `TranslateMapper` (§8.2).
 - **Front sin cálculos:** fechas ya en `dd/mm/yyyy`, textos, estatus y banderas `Puede…`/`Ver…` los entrega el SP. El front no decide nada por perfil ni por estatus: obedece banderas. Los combos de catálogos con Id fijo (estatus 1 a 3) pueden ir como constante en el front (DEC-A08).
 - **Permisos (decisión A.1, reemplaza AJ-09):** la matriz de §5 vive en un solo lugar, `Calibrador.Fn_PermisosAuditoria`. Los SPs la usan para dar banderas al front, filtrar datos (el Calibrador solo ve lo suyo) y rechazar escrituras sin permiso. Cambiar quién ve qué = `ALTER` de la función, sin tocar API ni front.
-- **Esqueleto (A.1):** los SPs de lectura arman filas de ejemplo fijas en una variable de tabla y aplican sobre ellas, de verdad, filtros, orden y paginado. Los de escritura validan de verdad y **no escriben**; su mensaje de éxito termina en `[EJEMPLO]`. Permisos y validaciones de entrada son reales desde el esqueleto. Las validaciones que dependen de datos (que exista la muestra o la configuración, días ya muestreados, disponibles, pendientes) se hacen contra los mismos datos de ejemplo, que cuadran entre SPs (muestra 1, días de hace 3 a 5, configuraciones 1 a 12, nóminas ficticias 999991 a 999994). En la A.4 cambian los datos de ejemplo por los reales y se quita `[EJEMPLO]`; las pruebas de la A.1 están en `Pruebas/A1_Pruebas_SPs_Muestreo.sql`.
+- **Esqueleto (A.1):** los SPs de lectura arman filas de ejemplo fijas en una variable de tabla y aplican sobre ellas, de verdad, filtros, orden y paginado. Los de escritura validan de verdad y **no escriben**; su mensaje de éxito termina en `[EJEMPLO]`. Permisos y validaciones de entrada son reales desde el esqueleto. Las validaciones que dependen de datos (que exista la muestra o la configuración, días ya muestreados, disponibles, pendientes) se hacen contra los mismos datos de ejemplo, que cuadran entre SPs (muestra 1, días de hace 3 a 5, configuraciones 1 a 12, nóminas ficticias 999991 a 999994). En la A.4 cambian los datos de ejemplo por los reales y se quita `[EJEMPLO]`; las pruebas de la A.1 están en `Pruebas/FlujoA/A1_Pruebas_SPs_Muestreo.sql`.
 - **Mensajes:** los textos de esta sección son los finales.
 
 ### 10.A Flujo A: Muestreo (HU-04 y bandeja de HU-05)
@@ -718,7 +718,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `tbl_EvaluacionDocumento` | `IdPantalla`, y en el índice único filtrado | `IdDocumentoExpediente` |
 | `tbl_MarcajeFolio` | `IdPantallaEvidencia` | `IdDocumentoEvidencia` |
 
-`tbl_MuestraFolio.IdPantallaRechazo` no cambia (la muestra sí trabaja por pantalla). Los scripts 01 y 03 no se han liberado y sus tablas de negocio están vacías: se corrigen en su lugar y se vuelven a ejecutar en desa (rollback 03 y 01, luego 01 y 03), con `Pruebas/03_Pruebas_Tablas_Auditoria.sql`.
+`tbl_MuestraFolio.IdPantallaRechazo` no cambia (la muestra sí trabaja por pantalla). Los scripts 01 y 03 no se han liberado y sus tablas de negocio están vacías: se corrigen en su lugar y se vuelven a ejecutar en desa (rollback 03 y 01, luego 01 y 03), con `Pruebas/Fase1/03_Pruebas_Tablas_Auditoria.sql`.
 
 | Id y orden | `NombreCorto` | `Documento` | `IdPantalla` | `ClaveDocumento` | `Consecutivo` | `PlantillaVisor` | `DocumentosApoyo` |
 |---|---|---|---|---|---|---|---|
@@ -771,7 +771,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 - **Validaciones:** las dos del expediente · *El documento no pertenece al expediente del folio.*
 - **RS2 (una fila):** `RegistroTraspasoId INT`, `ClaveDocumento VARCHAR(30)`, `Consecutivo TINYINT` (`NULL` = el único de la clave).
 - **Después, el API:** llama a `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle`, toma `Path` + `Mascara` de la primera clave de la lista que exista, con su `Consecutivo`, y lo transmite. Para el script llama a `dbo.Sps_Video_ObtieneScript` con nómina 0 (el SP la toma del folio).
-- **Ejemplo:** el `RegistroTraspasoId` de un folio real de desa, el mismo para todos, para probar desde la B.2 el permiso sobre el share y el video. Folio `10000479` (`@RegistroTraspasoEjemplo` del script 18); el bloque 1 de `Pruebas/B1_Pruebas_SPs_Expediente.sql` muestra qué documentos trae.
+- **Ejemplo:** el `RegistroTraspasoId` de un folio real de desa, el mismo para todos, para probar desde la B.2 el permiso sobre el share y el video. Folio `10000479` (`@RegistroTraspasoEjemplo` del script 18); el bloque 1 de `Pruebas/FlujoB/B1_Pruebas_SPs_Expediente.sql` muestra qué documentos trae.
 - **Comprobado por el dev (2026-12-14):** en 20 folios, la INE siempre viene como `08` con dos archivos; CURP, domicilio, foto y video traen uno por clave (P-38).
 
 #### `Calibrador.Sps_DatosCapturadosDocumento`
@@ -925,7 +925,7 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 
 **Endpoints (tarea C.2)**, en `api/calibrador/expediente`: `GET …/geolocalizacion` (`nomina`, `idMuestraFolio`) · `POST …/marcaje-geolocalizacion` · `POST …/finalizar` · `POST …/reabrir`. Responden `ResultadoEjecucion`; el `GET` entrega `comparacion` (RS2) y `documentos` (RS3), y los `POST` van sin `data`.
 
-**Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/C1_Pruebas_SPs_Geolocalizacion.sql`.
+**Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/FlujoC/C1_Pruebas_SPs_Geolocalizacion.sql`.
 
 ---
 
@@ -997,7 +997,7 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | `idMuestra` desde *Ver Reporte de Auditorías* | No existe | Decisión 1 |
 | Excel vacío sin registros | Mensaje *No se encontraron resultados.* | Decisión 4 |
 
-**Scripts (tarea D.1):** 25 `Sps_ReporteAuditorias` con su rollback; pruebas en `Pruebas/D1_Pruebas_SPs_Reporte.sql`.
+**Scripts (tarea D.1):** 25 `Sps_ReporteAuditorias` con su rollback; pruebas en `Pruebas/FlujoD/D1_Pruebas_SPs_Reporte.sql`.
 
 ---
 

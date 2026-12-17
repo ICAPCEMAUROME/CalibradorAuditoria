@@ -21,9 +21,9 @@ AS
 	Objetivo		: Generación de muestreo: tarjeta de configuración de la muestra (vigente o predeterminada) y datos
 					  para precargar el modal Editar. Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 una fila con la configuración y sus textos.
-	Esqueleto (A.1)	: permiso real; configuración de ejemplo: la 12 del historial de ejemplo, registrada hoy a las
-					  09:15 (APK y UEAP, 40 / 40). En la A.4: la última de Calibrador.tbl_ConfiguracionMuestra si es de
-					  hoy; si no, la predeterminada de los parámetros AUD_MUESTRA_*_DEFAULT con los dos orígenes.
+	Lógica			: vigente = la última configuración de Calibrador.tbl_ConfiguracionMuestra, solo si se registró hoy
+					  (la HU fija 1 día); si no, la predeterminada de los parámetros AUD_MUESTRA_*_DEFAULT con ambos
+					  orígenes. El contador del historial no cuenta las reutilizadas.
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_ConfiguracionVigente] @p_Nomina = 123456;
@@ -31,6 +31,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
+	0002	Mauro Mendez			2026-12-17		Configuración real (tarea A.4.2).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -41,7 +42,9 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@Hoy					DATETIME		= DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()), 0),
 		@PuedeGenerarMuestreo	BIT				= 0,
-		@TotalConfiguraciones	INT				= 0;
+		@TotalConfiguraciones	INT				= 0,
+		@Aceptados				INT,
+		@Rechazados				INT;
 
 	-- IdConfiguracionMuestra NULL = predeterminada
 	DECLARE @Configuracion TABLE (
@@ -58,11 +61,36 @@ BEGIN
 		SELECT @PuedeGenerarMuestreo = PuedeGenerarMuestreo
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
 
-		-- Ejemplo (A.4: configuración vigente real y conteo sin reutilizadas)
 		INSERT INTO @Configuracion (IdConfiguracionMuestra, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados, FechaRegistro, Usuario)
-		VALUES (12, 1, 1, 40, 40, DATEADD(MINUTE, 555, @Hoy), 'Sara Ejemplo Tres');
+		SELECT TOP 1 c.IdConfiguracionMuestra, c.IncluyeAPK, c.IncluyeUEAP, c.FoliosAceptados, c.FoliosRechazados, c.FechaRegistro,
+			ISNULL(RTRIM(u.Nombre), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoPaterno), ''), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoMaterno), ''), '')
+		FROM [Calibrador].[tbl_ConfiguracionMuestra] c
+		OUTER APPLY (
+			SELECT TOP 1 x.Nombre, x.ApellidoPaterno, x.ApellidoMaterno
+			FROM dbo.tbl_Usuarios x WITH (NOLOCK)
+			WHERE x.Nomina = c.NominaRegistro
+			ORDER BY x.Activo DESC, x.UsuarioId DESC
+		) u
+		ORDER BY c.IdConfiguracionMuestra DESC;
 
-		SET @TotalConfiguraciones = 11;
+		-- La personalizada dura un día
+		DELETE FROM @Configuracion WHERE FechaRegistro < @Hoy;
+
+		IF NOT EXISTS (SELECT 1 FROM @Configuracion)
+		BEGIN
+			SELECT @Aceptados = CONVERT(INT, Valor) FROM dbo.tbl_Catalogo_Parametros WHERE Clave = 'AUD_MUESTRA_ACEPTADOS_DEFAULT';
+			SELECT @Rechazados = CONVERT(INT, Valor) FROM dbo.tbl_Catalogo_Parametros WHERE Clave = 'AUD_MUESTRA_RECHAZADOS_DEFAULT';
+
+			IF @Aceptados IS NULL OR @Rechazados IS NULL
+				SELECT @Ejecucion = 0, @Mensaje = 'Falta configurar los parámetros de la muestra predeterminada.';
+			ELSE
+				INSERT INTO @Configuracion (IdConfiguracionMuestra, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados, FechaRegistro, Usuario)
+				VALUES (NULL, 1, 1, @Aceptados, @Rechazados, NULL, NULL);
+		END
+
+		SELECT @TotalConfiguraciones = COUNT(*)
+		FROM [Calibrador].[tbl_ConfiguracionMuestra]
+		WHERE IdConfiguracionOrigen IS NULL;
 	END TRY
 	BEGIN CATCH
 		SET @Ejecucion = 0;

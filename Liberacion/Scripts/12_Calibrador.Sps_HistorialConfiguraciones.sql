@@ -23,9 +23,8 @@ AS
 	Objetivo		: Modal Historial de configuraciones, de la más reciente a la más antigua; incluye las
 					  reutilizadas (P-09). Contrato: SPEC §10.A.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 TotalRegistros. RS3 la página.
-	Esqueleto (A.1)	: permiso, estatus, textos y paginado reales sobre 12 configuraciones de ejemplo, una por día
-					  desde hoy hacia atrás; la 12 (hoy) queda En curso y la 10 reutiliza la 7.
-					  En la A.4 lee Calibrador.tbl_ConfiguracionMuestra con el nombre de quien configuró.
+	Lógica			: lee Calibrador.tbl_ConfiguracionMuestra con el nombre de quien configuró (dbo.tbl_Usuarios). En curso =
+					  la última, solo si se registró hoy.
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_HistorialConfiguraciones] @p_Nomina = 123456, @p_Pagina = 1, @p_TamanioPagina = 10;
@@ -33,6 +32,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-11		Creación: esqueleto con datos de ejemplo (tarea A.1).
+	0002	Mauro Mendez			2026-12-17		Historial real (tarea A.4.2).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -66,27 +66,18 @@ BEGIN
 		SELECT @PuedeGenerarMuestreo = PuedeGenerarMuestreo
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
 
-		-- Ejemplo: una configuración por día a las 09:15; periodo auditado = los 3 días previos (A.4: tabla real)
 		INSERT INTO @Historial (IdConfiguracionMuestra, IdConfiguracionOrigen, IncluyeAPK, IncluyeUEAP, FoliosAceptados, FoliosRechazados,
 								PeriodoDesde, PeriodoHasta, FechaRegistro, Usuario)
-		SELECT
-			v.Id, v.IdOrigen, v.APK, v.UEAP, v.Aceptados, v.Rechazados,
-			DATEADD(DAY, -v.Dias - 3, @Hoy), DATEADD(DAY, -v.Dias - 1, @Hoy),
-			DATEADD(MINUTE, 555, DATEADD(DAY, -v.Dias, @Hoy)), v.Usuario
-		FROM (VALUES
-			(12,  0, NULL, 1, 1, 40, 40, 'Sara Ejemplo Tres'),
-			(11,  1, NULL, 1, 1, 50, 30, 'Mario Ejemplo Cuatro'),
-			(10,  2, 7,    1, 0, 45, 35, 'Sara Ejemplo Tres'),
-			(9,   3, NULL, 1, 1, 40, 40, 'Mario Ejemplo Cuatro'),
-			(8,   4, NULL, 0, 1, 30, 30, 'Sara Ejemplo Tres'),
-			(7,   5, NULL, 1, 0, 45, 35, 'Mario Ejemplo Cuatro'),
-			(6,   6, NULL, 1, 1, 40, 40, 'Sara Ejemplo Tres'),
-			(5,   7, NULL, 1, 1, 60, 20, 'Mario Ejemplo Cuatro'),
-			(4,   8, NULL, 1, 1, 40, 40, 'Sara Ejemplo Tres'),
-			(3,   9, NULL, 1, 0, 50, 50, 'Mario Ejemplo Cuatro'),
-			(2,  10, NULL, 1, 1, 40, 40, 'Sara Ejemplo Tres'),
-			(1,  11, NULL, 1, 1, 30, 50, 'Mario Ejemplo Cuatro')
-		) v (Id, Dias, IdOrigen, APK, UEAP, Aceptados, Rechazados, Usuario);
+		SELECT c.IdConfiguracionMuestra, c.IdConfiguracionOrigen, c.IncluyeAPK, c.IncluyeUEAP, c.FoliosAceptados, c.FoliosRechazados,
+			c.PeriodoDesde, c.PeriodoHasta, c.FechaRegistro,
+			ISNULL(RTRIM(u.Nombre), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoPaterno), ''), '') + ISNULL(' ' + NULLIF(RTRIM(u.ApellidoMaterno), ''), '')
+		FROM [Calibrador].[tbl_ConfiguracionMuestra] c
+		OUTER APPLY (
+			SELECT TOP 1 x.Nombre, x.ApellidoPaterno, x.ApellidoMaterno
+			FROM dbo.tbl_Usuarios x WITH (NOLOCK)
+			WHERE x.Nomina = c.NominaRegistro
+			ORDER BY x.Activo DESC, x.UsuarioId DESC
+		) u;
 
 		-- En curso = la última, solo si se registró hoy (SPEC §9.3)
 		SELECT @IdVigente = MAX(IdConfiguracionMuestra) FROM @Historial;
