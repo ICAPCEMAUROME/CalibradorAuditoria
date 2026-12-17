@@ -41,7 +41,7 @@ Cada muestra generada **gasta los días del periodo** hasta que se reinicie. Par
 | Periodo | Qué tiene (consulta del 17/12/2026) | Quién lo usa |
 |---|---|---|
 | 24/08/2026 al 31/08/2026 | 8 días con 64 rechazados, sin aceptados. Sirve para ver reparto por día, un rechazado por tipo y asignación | |
-| 11/11/2026 al 18/11/2026 | 2 aceptados (Norte) y 1 rechazado. Sirve para el camino de aceptados y la muestra incompleta | |
+| 11/11/2026 al 18/11/2026 | 1 aceptado (Norte) disponible. Los otros 2 folios del 11/11 son de un AP con marca de riesgo y no cuentan. Sirve para el camino de aceptados, la exclusión por riesgo y la muestra incompleta | |
 | 27/08/2026 (un día) | 19 rechazados. Un día con varios tipos de documento | |
 | Hoy | Los folios que ustedes creen (ver sección 3) | |
 
@@ -67,7 +67,7 @@ Anoten en la última columna ✅ o ❌ (y, si falla, hagan el reporte de la secc
 
 | # | Pasos | Resultado esperado | ✔ |
 |---|---|---|---|
-| G-04 | Abrir *Generación de muestreo* sin elegir fechas | Tarjeta con *Última ejecución: Configuración predeterminada* y *Muestra configurada 80 folios (40 . 40)*; indicadores sin cifras; el botón *Generar* no está disponible | |
+| G-04 | Abrir *Generación de muestreo* sin elegir fechas | Tarjeta con *Última ejecución: Configuración predeterminada* y *Muestra configurada 80 folios (40 Aceptados · 40 Rechazados)*; indicadores sin cifras; el botón *Generar* no está disponible | |
 | G-05 | Abrir el calendario | Los días futuros no se pueden elegir. Los días de otra muestra ya generada aparecen deshabilitados | |
 | G-06 | Elegir un periodo con folios (de la sección 1.3) | Los indicadores *Folios validados / aceptados / rechazados* coinciden con `QA_Buscar_Periodo.sql` para esos días (aceptados + rechazados = validados). Ya **no cuentan** los folios excluidos (AP con marca de riesgo, rechazo de PROCESAR o folio de otra muestra), así que lo que ves es lo que la generación puede elegir | |
 | G-07 | Elegir un periodo sin folios | Indicadores en 0 y *Generar* no disponible | |
@@ -97,7 +97,7 @@ Antes de cada caso anoten el periodo. Después de generar, ejecuten `QA_Resumen_
 | G-19 | Resumen *Rechazados por tipo* de G-18 | Cada tipo de documento con rechazos aparece **una vez** con su `IdPantallaRechazo`; los demás folios (`NULL`) son de relleno | |
 | G-20 | *Editar* a 4 aceptados y 4 rechazados, y generar un periodo de 2 días con rechazados | Salen 4 rechazados repartidos entre los 2 días. Los aceptados salen en 0 y el mensaje lo dice | |
 | G-21 | Después de G-18, generar un rango que traslape **un solo día** con esa muestra (por ejemplo 31/08 al 02/09) | Aviso *El periodo incluye días que ya se muestrearon: 31/08/2026.* No se genera nada | |
-| G-22 | Periodo de aceptados (11/11 al 18/11) | Salen 2 aceptados (de zona Norte) y 1 rechazado; el mensaje nombra lo que no alcanzó. En el Resumen *Aceptados por zona* aparecen en la zona de su sucursal | |
+| G-22 | Periodo de aceptados (11/11 al 18/11) | Los indicadores muestran 1 aceptado y 0 rechazados (los 2 folios del 11/11 son de un AP con marca de riesgo y no se cuentan). Sale ese aceptado (zona Norte) y el mensaje nombra lo que no alcanzó. En el Resumen *Aceptados por zona* aparece en la zona de su sucursal. Con `QA_Explicar_Folio.sql` los folios del 11/11 dicen *2a. AP con riesgo: Excluye* | |
 | G-23 | Dos personas generan a la vez (dos navegadores, mismo periodo) | Una genera; la otra recibe *Otro usuario está generando una muestra. Intenta de nuevo en unos segundos.* o el aviso de días ya muestreados. Nunca quedan dos muestras con el mismo folio | |
 
 ### 2.5 Reparto con *Auto-asignar folios* (perfil 29 o 30)
