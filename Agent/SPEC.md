@@ -393,6 +393,7 @@ Se toma el DT, cambiando `Aud.` por `Calibrador.` y aplicando las bajas de §2.
 | SP bandeja | `Sps_MuestreoDiario` (tabla Folios y bandeja) | A.1 | A.4 |
 | SPs expediente | `Sps_ExpedienteAuditoria`, `Spi_EvaluacionDocumento`, `Sps_DatosCapturadosDocumento` (nuevo: capturados vs. extraídos, endpoint 13 del DT) | B.1 | B.4 |
 | SPs geolocalización y cierre | `Sps_GeolocalizacionFolio`, `Spi_MarcajeGeolocalizacion`, `Spu_FinalizarAuditoria`, `Spu_ReabrirFolio` | C.1 | C.4 |
+| Funciones de geolocalización | `Fn_CoordenadasFolio`, `Fn_DomicilioAP` (provisional, P-10) | — | C.4 |
 | SP reporte | `Sps_ReporteAuditorias` | D.1 | D.4 |
 | SP modificado | `Calibrador.Sps_ReporteDetallado` (§4.7) | sin cambio | D.4 |
 
@@ -933,7 +934,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 
 ### 10.C Flujo C: Geolocalización y cierre (HU-07 y Reabrir de HU-04)
 
-**Congelado el 2026-12-14** (C.3 probada). Desde aquí solo cambia el interior de los SPs (C.4). Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
+**Congelado el 2026-12-14** (C.3 probada). Desde aquí solo cambia el interior de los SPs (C.4). **C.4 y C.5 cerradas el 2026-12-18**; el único cambio de contrato son `ToleranciaMetros` y `DistanciaMetros`. Basado en la HU-07, la sesión (35:04 a 42:34) y los mockups de `Docs/Mockups/flujo-C/`.
 
 **Qué SP usa cada momento de la pantalla:**
 
@@ -1041,7 +1042,7 @@ transacción:
 | 17 `Sps_ExpedienteAuditoria` | `PuedeFinalizar` = 1 si el folio no está *Finalizado*, tiene todo evaluado y la respuesta de riesgo. `Marcado` suma la observación de geolocalización, sin repetir. RS5 agrega la marca como un renglón con el documento de evidencia y sin hallazgo: si no, un folio que solo tiene esa marca diría *No se han registrado hallazgos ni marcajes* |
 | 20 `Spi_EvaluacionDocumento` | Solo el ejemplo: los folios 60 a 65 ya no tienen documentos pendientes |
 
-**Ejemplo (los SPs no escriben, así que cada folio muestra un caso):**
+**Ejemplo del esqueleto (C.1 a C.3; desde la C.4 los datos son reales y estos folios no existen):**
 
 | Folios | Evaluación | Respuesta | Qué se ve |
 |---|---|---|---|
@@ -1072,7 +1073,7 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 
 **Endpoints (tarea C.2)**, en `api/calibrador/expediente`: `GET …/geolocalizacion` (`nomina`, `idMuestraFolio`) · `POST …/marcaje-geolocalizacion` · `POST …/finalizar` · `POST …/reabrir`. Responden `ResultadoEjecucion`; el `GET` entrega `comparacion` (RS2) y `documentos` (RS3), y los `POST` van sin `data`.
 
-**Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/FlujoC/C1_Pruebas_SPs_Geolocalizacion.sql`.
+**Scripts (tarea C.1):** 21 `Sps_GeolocalizacionFolio`, 22 `Spi_MarcajeGeolocalizacion`, 23 `Spu_FinalizarAuditoria`, 24 `Spu_ReabrirFolio`, cada uno con su rollback; ajustes a 17 y 20; pruebas en `Pruebas/FlujoC/C1_Pruebas_SPs_Geolocalizacion.sql`. **Tarea C.4:** scripts 29 a 31 nuevos y 21 a 24 con datos reales; pruebas en `Pruebas/FlujoC/C4_Pruebas.sql`.
 
 ---
 
@@ -1191,3 +1192,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.37 | 2026-12-18 | §10.B: CURP capturada en *INE Anv - Datos* y rotación de imágenes en el visor (B.7), propuestas en el plan |
 | 0.38 | 2026-12-18 | B.4.4 (script 20 real), CURP en *INE Anv - Datos* y rotación de imágenes (B.7), escritos |
 | 0.39 | 2026-12-18 | §4.8: censo C.4.1; la Constancia CURP pasa a bitácora `58` con Geo 2 de respaldo (VoBo). Pseudocódigo de C.4.2 en §4.8 y §10.C (D-C1 a D-C3), propuesto para VoBo |
+| 0.40 | 2026-12-18 | C.4 implementada y probada en desa (pseudocódigo con VoBo); C.5, recorrido del flujo C en el portal |

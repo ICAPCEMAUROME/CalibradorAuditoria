@@ -43,8 +43,8 @@ Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git l
 - **Front sin cálculos**: el SP resuelve todo lo derivado.
 - Skills: `pco-flujo-hu`, `pco-sql`, `pco-api`, `pco-front`.
 
-## Estado (2026-12-11)
-- DT entregado; decisiones del dev registradas en `SPEC.md` y `PREGUNTAS.md`. Abiertas: P-10 y menores (P-11c, P-18, P-25, P-26). P-35 en pausa.
+## Estado (2026-12-18)
+- DT entregado; decisiones del dev registradas en `SPEC.md` y `PREGUNTAS.md`. Abiertas: P-10 (antes de liberar), P-39 (mapa) y menores (P-11c, P-25, P-26). P-35 en pausa.
 - Forma de trabajo (PLAN 0.9): base de datos por capas (Fase 1); después un flujo a la vez (2A a 2D), cada uno con esqueleto SQL → API → pantalla con datos de ejemplo (.1 a .3, congela el contrato) y lógica real solo en BD (.4 y .5), que puede atrasarse sin frenar el siguiente esqueleto; QA y liberación (3). Commits por subtarea con prefijo `26021 <subtarea>`.
 - 2026-12-11: el pedido pasa a esta carpeta, con repo y numeración de scripts propios (desde 01).
 - Tarea 1.1 con VoBo (SPEC §9); perfiles nuevos 29, 30 y 31, libres en desa y producción (verificado por el dev). Solo hay desa y producción (sin QA). Los Ids de perfiles existentes difieren entre ambientes: las reglas de visibilidad usan solo 1, 29, 30 y 31.
@@ -62,5 +62,5 @@ Carpeta propia del pedido (`C:\Invercap\Pedidos\CalibradorAuditoria`, repo git l
 - Tarea A.5 probada en desa por el portal (2026-12-17). DEC-A20: las exclusiones (AP con riesgo, PROCESAR, ya muestreado) viven en `Fn_UniversoMuestra` y los indicadores ya las descuentan. Guía de QA y documento del algoritmo en `Docs/Flujo_GeneracionMuestreo/`; scripts de apoyo en `Pruebas/QA`. Pendientes con datos de QA: aceptados por día, balance Norte/Sur, Sin zona y 80 folios. **Flujo A cerrado.**
 - **Flujo B, lógica real:** B.4.1 a B.4.4 y B.7 (rotar imágenes) ✅ en desa (2026-12-18). Decisiones D1 a D5 en SPEC §4.3 y §10.B.
 - **Flujo B cerrado** (2026-12-18): B.5, recorrido completo en desa sin fallas, con `Docs/Flujo_RevisionDocumental/`. Para repetirlo limpio: `QA_Reiniciar_Muestras.sql` con `@Todo = 1`. B.6 (Enrolamiento 26 → 28 en `fcw-tramites`, P-33): escrita, falta probar un trámite UEAP nuevo en desa.
-- **Flujo C, lógica real** (plan en `Agent/PLAN_C4.md`): C.4.1 a C.4.3 ✅ en desa (2026-12-18): censo, pseudocódigo (SPEC §4.8 y §10.C) y scripts 29 a 31 y 21. La Constancia CURP sale de la bitácora `58` con Geo 2 de respaldo. Siguiente: C.4.4 (scripts 22 a 24), C.4.5, C.6 (mapa; GCP ya creado) y D.4.
+- **Flujo C, lógica real** (plan en `Agent/PLAN_C4.md`): C.4 ✅ en desa (2026-12-18): censo, pseudocódigo (SPEC §4.8 y §10.C), scripts 29 a 31 y 21 a 24, pruebas en `Pruebas/FlujoC/C4_Pruebas.sql`. La Constancia CURP sale de la bitácora `58` con Geo 2 de respaldo. **C.5 ✅** (2026-12-18): recorrido en el portal, guía en `Docs/Flujo_Geolocalizacion/`. Siguiente: C.6 (mapa; GCP ya creado, faltan claves y Map ID; incluye `ToleranciaMetros` y `DistanciaMetros` en API y front) y D.4.
 - Trabaja solo el dev; otro dev podría sumarse después (fases marcadas como paralelizables).

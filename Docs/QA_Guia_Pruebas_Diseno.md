@@ -1,5 +1,7 @@
 # Calibrador › Auditoría: guía de revisión de diseño (QA)
 
+> **Ya no aplica a muestreo, expediente ni geolocalización (2026-12-18):** usan datos reales y los folios `EJ…` de abajo ya no existen. Usar las guías de `Docs/Flujo_GeneracionMuestreo/`, `Docs/Flujo_RevisionDocumental/` y `Docs/Flujo_Geolocalizacion/`. Lo de diseño sigue valiendo, y solo el *Reporte de auditorías* conserva datos de ejemplo.
+
 ## Qué se revisa y qué no
 
 Esta versión es **solo para revisar el diseño**: que las pantallas se vean como los mockups (`Docs/Mockups`, `https://www.figma.com/design/yknOsCMAKVampc9PaQrRGT/Pantallas-Calibrador?node-id=0-1&p=f&t=nYsHPEZLxgi6NS78-0`).

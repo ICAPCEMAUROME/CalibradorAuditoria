@@ -20,20 +20,17 @@ AS
 	Proyecto		: Plataforma Comercial Operativa - Calibrador › Auditoría (pedido 26021)
 	Base de Datos	: [ICAP_Afiliacion]
 	Objetivo		: Botón Finalizar auditoría: cierra el folio con todos los documentos evaluados y la respuesta de
-					  riesgo de geolocalización. Contrato: SPEC §10.C.
+					  riesgo de geolocalización, y escribe FINALIZAR en la bitácora. Contrato: SPEC §10.C.
 					  Acepta un folio Pendiente: el reabierto conserva sus evaluaciones y su respuesta.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje.
-	Esqueleto (C.1)	: permiso y validaciones reales sobre los folios de ejemplo de Sps_ExpedienteAuditoria y
-					  Sps_GeolocalizacionFolio; NO ESCRIBE y su mensaje de éxito termina en [EJEMPLO].
-					  En la C.4, en una transacción: vuelve a validar con el folio bloqueado, pasa a Finalizado y
-					  escribe FINALIZAR en la bitácora.
 
 	Ejemplos
-		EXEC [Calibrador].[Spu_FinalizarAuditoria] @p_Nomina = 123456, @p_IdMuestraFolio = 64;
+		EXEC [Calibrador].[Spu_FinalizarAuditoria] @p_Nomina = 123456, @p_IdMuestraFolio = 111;
 
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea C.1).
+	0002	Mauro Mendez			2026-12-18		Finaliza el folio (tarea C.4.4).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -44,13 +41,15 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@VerTodosLosFolios		BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
+		@RegistroTraspasoId		INT,
 		@IdEstatusAuditoria		TINYINT,
 		@NominaAsignado			INT,
+		@RespuestaRiesgoGeo		BIT,
 		@DocumentosPendientes	INT;
 
 	BEGIN TRY
 		------------------------------------------------------------------------------------------------------------------
-		-- 1. PERMISO Y FOLIO (ejemplo: misma regla que la bandeja; C.4: Calibrador.tbl_MuestraFolio)
+		-- 1. PERMISO Y FOLIO
 		------------------------------------------------------------------------------------------------------------------
 		SELECT @VerTodosLosFolios = VerTodosLosFolios, @PuedeAuditar = PuedeAuditar
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
@@ -58,44 +57,67 @@ BEGIN
 		IF @PuedeAuditar = 0
 			SELECT @Ejecucion = 0, @Mensaje = 'Tu perfil no permite auditar folios.';
 
-		IF @Ejecucion = 1 AND @p_IdMuestraFolio BETWEEN 1 AND 80
-			SELECT
-				@IdEstatusAuditoria	= CASE WHEN @p_IdMuestraFolio <= 50 THEN 1 WHEN @p_IdMuestraFolio <= 65 THEN 2 ELSE 3 END,
-				@NominaAsignado		= CASE WHEN @p_IdMuestraFolio <= 30 THEN NULL
-										WHEN @p_IdMuestraFolio % 4 = 0 THEN @p_Nomina
-										ELSE 999990 + @p_IdMuestraFolio % 4 END;
+		IF @Ejecucion = 1
+			SELECT @RegistroTraspasoId = RegistroTraspasoId, @NominaAsignado = NominaAsignado
+			FROM [Calibrador].[tbl_MuestraFolio]
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
 
-		IF @Ejecucion = 1 AND (@IdEstatusAuditoria IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
+		IF @Ejecucion = 1 AND (@RegistroTraspasoId IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
 			SELECT @Ejecucion = 0, @Mensaje = 'El folio no existe o no está asignado a ti.';
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 2. VALIDACIONES (en el orden del contrato)
+		-- 2. VALIDAR Y FINALIZAR, con el folio bloqueado
 		------------------------------------------------------------------------------------------------------------------
-		IF @Ejecucion = 1 AND @IdEstatusAuditoria = 3
-			SELECT @Ejecucion = 0, @Mensaje = 'El folio ya está finalizado. Solo se puede consultar.';
-
 		IF @Ejecucion = 1
 		BEGIN
-			-- Ejemplo: 1-50 nada evaluado, 51-59 falta el último, 60-65 completo (C.4: tbl_EvaluacionDocumento)
-			SELECT @DocumentosPendientes = CASE WHEN @p_IdMuestraFolio <= 50 THEN COUNT(*) WHEN @p_IdMuestraFolio < 60 THEN 1 ELSE 0 END
-			FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
-			WHERE NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14);
+			BEGIN TRANSACTION;
 
-			IF @DocumentosPendientes > 0
-				SELECT @Ejecucion = 0, @Mensaje = 'Documentos pendientes de evaluar: ' + CONVERT(VARCHAR(10), @DocumentosPendientes) + '.';
+			SELECT @IdEstatusAuditoria = IdEstatusAuditoria, @RespuestaRiesgoGeo = RespuestaRiesgoGeo
+			FROM [Calibrador].[tbl_MuestraFolio] WITH (UPDLOCK, HOLDLOCK)
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+			IF @IdEstatusAuditoria = 3
+				SELECT @Ejecucion = 0, @Mensaje = 'El folio ya está finalizado. Solo se puede consultar.';
+
+			IF @Ejecucion = 1
+			BEGIN
+				-- Los mismos documentos que cuenta Sps_ExpedienteAuditoria
+				SELECT @DocumentosPendientes = COUNT(*)
+				FROM [Calibrador].[Fn_DocumentosFolio](@RegistroTraspasoId) d
+				WHERE d.EnLista = 1
+					AND NOT EXISTS (
+						SELECT 1 FROM [Calibrador].[tbl_EvaluacionDocumento] e
+						WHERE e.IdMuestraFolio = @p_IdMuestraFolio
+							AND e.IdDocumentoExpediente = d.IdDocumentoExpediente
+							AND e.Vigente = 1
+					);
+
+				IF @DocumentosPendientes > 0
+					SELECT @Ejecucion = 0, @Mensaje = 'Documentos pendientes de evaluar: ' + CONVERT(VARCHAR(10), @DocumentosPendientes) + '.';
+			END
+
+			IF @Ejecucion = 1 AND @RespuestaRiesgoGeo IS NULL
+				SELECT @Ejecucion = 0, @Mensaje = 'Responde si quieres marcar al asesor como riesgo en Geolocalización de documentos.';
+
+			IF @Ejecucion = 1
+			BEGIN
+				UPDATE [Calibrador].[tbl_MuestraFolio]
+				SET IdEstatusAuditoria = 3
+				WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+				INSERT INTO [Calibrador].[tbl_BitacoraEstatusFolio] (IdMuestraFolio, Accion, IdEstatusAnterior, IdEstatusNuevo, Nomina)
+				VALUES (@p_IdMuestraFolio, 'FINALIZAR', @IdEstatusAuditoria, 3, @p_Nomina);
+
+				SET @Mensaje = 'Auditoría finalizada.';
+			END
+
+			COMMIT TRANSACTION;
 		END
-
-		-- Ejemplo: responden del 62 en adelante (C.4: tbl_MuestraFolio.RespuestaRiesgoGeo)
-		IF @Ejecucion = 1 AND @p_IdMuestraFolio < 62
-			SELECT @Ejecucion = 0, @Mensaje = 'Responde si quieres marcar al asesor como riesgo en Geolocalización de documentos.';
-
-		------------------------------------------------------------------------------------------------------------------
-		-- 3. FINALIZAR (C.4: estatus del folio y bitácora)
-		------------------------------------------------------------------------------------------------------------------
-		IF @Ejecucion = 1
-			SET @Mensaje = 'Auditoría finalizada. [EJEMPLO]';
 	END TRY
 	BEGIN CATCH
+		IF XACT_STATE() <> 0
+			ROLLBACK TRANSACTION;
+
 		SET @Ejecucion = 0;
 		SET @Mensaje = '[Calibrador].[Spu_FinalizarAuditoria] ERROR: ' + ERROR_MESSAGE() + ' En línea ' + CONVERT(VARCHAR(10), ERROR_LINE());
 	END CATCH

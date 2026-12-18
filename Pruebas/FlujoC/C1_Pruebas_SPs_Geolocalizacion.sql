@@ -3,6 +3,7 @@ GO
 
 /*	----------------------------------------------------------------------------------------------------------------
 	Pedido		: 26021 Calibrador › Auditoría — tarea C.1
+	Obsoleta	: desde la C.4 los SPs usan datos reales y los folios 51 a 80 no existen. Usar C4_Pruebas.sql.
 	Objetivo	: Probar en desa los scripts 21 a 24 y los ajustes al 17 y al 20 (esqueleto con datos de ejemplo).
 				  NO se libera.
 	Seguro		: solo lectura. Los SPs de escritura validan y no escriben.

@@ -9,6 +9,9 @@ GO
 	Ejecutar el script completo: el segundo lote usa la temporal #Texto del primero.
 
 	A estructura · B texto de la bitácora · C cobertura por documento · D folios con huecos · E un folio a detalle
+
+	Es el censo previo: toma la Constancia CURP de Geo 2. La regla vigente (SPEC §4.8) la toma de la bitácora 58;
+	para validar los SPs usar C4_Pruebas.sql.
 	----------------------------------------------------------------------------------------------------------------	*/
 SET NOCOUNT ON;
 

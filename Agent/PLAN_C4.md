@@ -4,6 +4,13 @@
 
 **Aprobado por el dev el 2026-12-18** (proyecto de GCP, ahorro de costos, D-C1 a D-C3 y tareas). Cada tarea se sigue mostrando antes de escribirla donde así se indica (C.4.2: VoBo del pseudocódigo antes del SQL).
 
+## Estado (2026-12-18)
+**C.4.1 a C.4.5 y C.5 ✅ en desa. Falta C.6 (mapa).** Las secciones de abajo son el plan como se aprobó. Lo que cambió al construirlo:
+- La Constancia CURP sale de la bitácora `58` con Geo 2 de respaldo, también para el domicilio dummy (VoBo tras el censo).
+- Función nueva `Fn_CoordenadasFolio` (script 30): la regla vive ahí y `Fn_DomicilioAP` la usa.
+- El script 17 no cambió: ya leía datos reales desde la B.4. `QA_Reiniciar_Muestras.sql` tampoco: ya borraba las marcas.
+- Los campos nuevos del API (D-C3) pasan a C.6 junto con el front.
+
 ## Contexto para arrancar limpio
 - Leer primero `Agent/CLAUDE.md`, SPEC §4.8 y §10.C (contrato congelado de la C.1) y la fila C.4/C.6 de `Agent/PLAN.md`.
 - Los SPs 21 a 24 son esqueletos con folios de ejemplo 1 a 80; el front de C.3 ya está y `features/auditoria/ui/mapa-evidencia` es un texto fijo.

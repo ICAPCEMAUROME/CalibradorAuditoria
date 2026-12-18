@@ -2,7 +2,7 @@
 
 Pedido 26021, tarea B.5. Del borrón y cuenta nueva a un expediente evaluado por completo. Los datos son reales.
 
-**Todavía no funciona** (flujos C y D, con datos de ejemplo): la pestaña *Geolocalización* responde *El folio no existe o no está asignado a ti.*, *Finalizar auditoría* queda deshabilitado, no hay *Reabrir* y el *Reporte de auditorías* muestra datos de ejemplo.
+**Sigue en** `Docs/Flujo_Geolocalizacion/`: la pestaña *Geolocalización*, *Finalizar auditoría* y *Reabrir*. El *Reporte de auditorías* todavía muestra datos de ejemplo (flujo D).
 
 ## 0. Limpiar (solo desa)
 

@@ -23,23 +23,21 @@ AS
 	Proyecto		: Plataforma Comercial Operativa - Calibrador › Auditoría (pedido 26021)
 	Base de Datos	: [ICAP_Afiliacion]
 	Objetivo		: Guarda la respuesta a ¿Quiere marcar al asesor como riesgo? en Geolocalización de documentos.
-					  Una sola respuesta por folio: guardar otra vez reemplaza la anterior. Contrato: SPEC §10.C.
+					  Una sola respuesta por folio: guardar otra vez reemplaza la anterior y la marca anterior queda
+					  con Vigente = 0 como historial. No cambia el estatus del folio, no escribe en la bitácora ni toca
+					  las marcas de la revisión documental. Contrato: SPEC §10.C.
 					  Sí exige la observación y el documento de evidencia; con No se ignoran.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. Sin RS2: el front vuelve a consultar el expediente.
-	Esqueleto (C.1)	: permiso, catálogos y validaciones reales; NO ESCRIBE y su mensaje de éxito termina en [EJEMPLO].
-					  En la C.4, en una transacción: la marca de geolocalización vigente pasa a Vigente = 0; con Sí inserta
-					  la nueva en Calibrador.tbl_MarcajeFolio con IdDocumentoEvidencia; actualiza
-					  tbl_MuestraFolio.RespuestaRiesgoGeo. No cambia el estatus del folio ni toca las marcas de la
-					  revisión documental.
 
 	Ejemplos
-		EXEC [Calibrador].[Spi_MarcajeGeolocalizacion] @p_Nomina = 123456, @p_IdMuestraFolio = 60, @p_MarcaRiesgo = 0;
-		EXEC [Calibrador].[Spi_MarcajeGeolocalizacion] @p_Nomina = 123456, @p_IdMuestraFolio = 60, @p_MarcaRiesgo = 1,
-			@p_IdObservacionMarcaje = 4, @p_IdDocumentoEvidencia = 13;
+		EXEC [Calibrador].[Spi_MarcajeGeolocalizacion] @p_Nomina = 123456, @p_IdMuestraFolio = 111, @p_MarcaRiesgo = 0;
+		EXEC [Calibrador].[Spi_MarcajeGeolocalizacion] @p_Nomina = 123456, @p_IdMuestraFolio = 111, @p_MarcaRiesgo = 1,
+			@p_IdObservacionMarcaje = 4, @p_IdDocumentoEvidencia = 1;
 
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea C.1).
+	0002	Mauro Mendez			2026-12-18		Guarda la marca y la respuesta (tarea C.4.4).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -50,6 +48,7 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@VerTodosLosFolios		BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
+		@RegistroTraspasoId		INT,
 		@IdEstatusAuditoria		TINYINT,
 		@NominaAsignado			INT;
 
@@ -58,7 +57,7 @@ BEGIN
 
 	BEGIN TRY
 		------------------------------------------------------------------------------------------------------------------
-		-- 1. PERMISO Y FOLIO (ejemplo: misma regla que la bandeja; C.4: Calibrador.tbl_MuestraFolio)
+		-- 1. PERMISO Y FOLIO
 		------------------------------------------------------------------------------------------------------------------
 		SELECT @VerTodosLosFolios = VerTodosLosFolios, @PuedeAuditar = PuedeAuditar
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
@@ -66,14 +65,12 @@ BEGIN
 		IF @PuedeAuditar = 0
 			SELECT @Ejecucion = 0, @Mensaje = 'Tu perfil no permite auditar folios.';
 
-		IF @Ejecucion = 1 AND @p_IdMuestraFolio BETWEEN 1 AND 80
-			SELECT
-				@IdEstatusAuditoria	= CASE WHEN @p_IdMuestraFolio <= 50 THEN 1 WHEN @p_IdMuestraFolio <= 65 THEN 2 ELSE 3 END,
-				@NominaAsignado		= CASE WHEN @p_IdMuestraFolio <= 30 THEN NULL
-										WHEN @p_IdMuestraFolio % 4 = 0 THEN @p_Nomina
-										ELSE 999990 + @p_IdMuestraFolio % 4 END;
+		IF @Ejecucion = 1
+			SELECT @RegistroTraspasoId = RegistroTraspasoId, @NominaAsignado = NominaAsignado, @IdEstatusAuditoria = IdEstatusAuditoria
+			FROM [Calibrador].[tbl_MuestraFolio]
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
 
-		IF @Ejecucion = 1 AND (@IdEstatusAuditoria IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
+		IF @Ejecucion = 1 AND (@RegistroTraspasoId IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
 			SELECT @Ejecucion = 0, @Mensaje = 'El folio no existe o no está asignado a ti.';
 
 		------------------------------------------------------------------------------------------------------------------
@@ -100,21 +97,55 @@ BEGIN
 			-- Los mismos documentos de Sps_GeolocalizacionFolio
 			IF @Ejecucion = 1 AND NOT EXISTS (
 				SELECT 1
-				FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
+				FROM [Calibrador].[Fn_DocumentosFolio](@RegistroTraspasoId)
 				WHERE IdDocumentoExpediente = @p_IdDocumentoEvidencia
+					AND EnLista = 1
 					AND PlantillaVisor <> 'DATOS'
-					AND NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14)
 			)
 				SELECT @Ejecucion = 0, @Mensaje = 'El documento no pertenece al expediente del folio.';
 		END
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 3. GUARDAR (C.4: marca y respuesta del folio)
+		-- 3. GUARDAR
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
-			SET @Mensaje = CASE WHEN @p_MarcaRiesgo = 1 THEN 'Marcaje guardado.' ELSE 'Geolocalización confirmada.' END + ' [EJEMPLO]';
+		BEGIN
+			BEGIN TRANSACTION;
+
+			-- El bloqueo del folio pone en fila dos guardados a la vez; el estatus se vuelve a leer ya bloqueado
+			SELECT @IdEstatusAuditoria = IdEstatusAuditoria
+			FROM [Calibrador].[tbl_MuestraFolio] WITH (UPDLOCK, HOLDLOCK)
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+			IF @IdEstatusAuditoria = 3
+				SELECT @Ejecucion = 0, @Mensaje = 'El folio ya está finalizado. Solo se puede consultar.';
+
+			IF @Ejecucion = 1
+			BEGIN
+				UPDATE [Calibrador].[tbl_MarcajeFolio]
+				SET Vigente = 0
+				WHERE IdMuestraFolio = @p_IdMuestraFolio
+					AND IdEvaluacionDocumento IS NULL
+					AND Vigente = 1;
+
+				IF @p_MarcaRiesgo = 1
+					INSERT INTO [Calibrador].[tbl_MarcajeFolio] (IdMuestraFolio, IdDocumentoEvidencia, IdObservacionMarcaje, NominaRegistra)
+					VALUES (@p_IdMuestraFolio, @p_IdDocumentoEvidencia, @p_IdObservacionMarcaje, @p_Nomina);
+
+				UPDATE [Calibrador].[tbl_MuestraFolio]
+				SET RespuestaRiesgoGeo = @p_MarcaRiesgo
+				WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+				SET @Mensaje = CASE WHEN @p_MarcaRiesgo = 1 THEN 'Marcaje guardado.' ELSE 'Geolocalización confirmada.' END;
+			END
+
+			COMMIT TRANSACTION;
+		END
 	END TRY
 	BEGIN CATCH
+		IF XACT_STATE() <> 0
+			ROLLBACK TRANSACTION;
+
 		SET @Ejecucion = 0;
 		SET @Mensaje = '[Calibrador].[Spi_MarcajeGeolocalizacion] ERROR: ' + ERROR_MESSAGE() + ' En línea ' + CONVERT(VARCHAR(10), ERROR_LINE());
 	END CATCH

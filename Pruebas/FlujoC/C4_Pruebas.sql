@@ -1,17 +1,20 @@
 ﻿USE [ICAP_Afiliacion]
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON	-- las tablas de evaluacion y marcaje tienen indices filtrados
 GO
 
 /*	----------------------------------------------------------------------------------------------------------------
-	Pedido		: 26021 Calibrador › Auditoría, tarea C.4.3. Probar las coordenadas (scripts 29, 30, 31 y 21).
-				  NO se libera. SOLO DESA.
-	Seguro		: el bloque 2 inserta coordenadas de prueba dentro de una transacción que SIEMPRE termina en ROLLBACK.
-	Antes		: ejecutar 29, 30, 31 y 21, con al menos un folio en la muestra.
+	Pedido		: 26021 Calibrador › Auditoría, tareas C.4.3 y C.4.4. Probar las coordenadas (scripts 29, 30, 31 y 21)
+				  y el marcaje, finalizar y reabrir (22, 23 y 24). NO se libera. SOLO DESA.
+	Seguro		: los bloques 2 y 3 escriben dentro de transacciones que SIEMPRE terminan en ROLLBACK.
+	Antes		: ejecutar 29, 30, 31, 21, 22, 23 y 24, con al menos un folio en la muestra.
 	Cómo		: pon tu nómina en @Nomina (perfil 29 o 1) y corre todo.
 	Espera		: 1. el folio con sus datos reales: la Constancia CURP, si tiene coordenada, a 0 m y 'Coincide con
 					 domicilio'; sin domicilio, todos 'Sin domicilio registrado'.
 				  2A. los 9 renglones en 'OK'.
 				  2B. Constancia CURP 25.7853, -100.3010 a 0 m 'Coincide'; si el folio lista INE, a unos 525 m y
 					 'Sin coincidencia'. RS2 con ToleranciaMetros 200.
+				  3A y 3B. todos los renglones en 'OK' (con tu nómina en perfil 29 o 1: el 3 también reabre).
 	----------------------------------------------------------------------------------------------------------------	*/
 SET NOCOUNT ON;
 
@@ -92,4 +95,99 @@ BEGIN CATCH
 
 	THROW;
 END CATCH
+
+----------------------------------------------------------------------------------------------------------------------
+-- 3. MARCAJE, FINALIZAR Y REABRIR (SPEC §10.C). Parte de un folio Pendiente sin evaluar ni responder
+----------------------------------------------------------------------------------------------------------------------
+DECLARE @R TABLE (Paso INT IDENTITY(1,1), Correcto BIT, Mensaje VARCHAR(500));
+DECLARE @Estado TABLE (Dato VARCHAR(40), Esperado VARCHAR(100), Obtenido VARCHAR(100));
+DECLARE @Listados INT, @Evidencia TINYINT, @UltimaMarca INT, @UltimaBitacora INT;
+
+SELECT @Listados = COUNT(*),
+	@Evidencia = MIN(CASE WHEN PlantillaVisor <> 'DATOS' THEN IdDocumentoExpediente END)
+FROM Calibrador.Fn_DocumentosFolio(@RegistroTraspasoId)
+WHERE EnLista = 1;
+
+BEGIN TRY
+	BEGIN TRANSACTION;
+
+	UPDATE Calibrador.tbl_MuestraFolio SET IdEstatusAuditoria = 1, RespuestaRiesgoGeo = NULL WHERE IdMuestraFolio = @IdMuestraFolio;
+	UPDATE Calibrador.tbl_MarcajeFolio SET Vigente = 0 WHERE IdMuestraFolio = @IdMuestraFolio;
+	UPDATE Calibrador.tbl_EvaluacionDocumento SET Vigente = 0 WHERE IdMuestraFolio = @IdMuestraFolio;
+
+	SELECT @UltimaMarca = ISNULL(MAX(IdMarcajeFolio), 0) FROM Calibrador.tbl_MarcajeFolio;
+	SELECT @UltimaBitacora = ISNULL(MAX(IdBitacoraEstatusFolio), 0) FROM Calibrador.tbl_BitacoraEstatusFolio;
+
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_FinalizarAuditoria @Nomina, @IdMuestraFolio;			-- 1
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio;		-- 2
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 1;		-- 3
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 1, 4, 2;	-- 4: CURP Datos
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 1, 4, @Evidencia;	-- 5
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 1, 5, @Evidencia;	-- 6: reemplaza
+
+	-- Todos los documentos evaluados Correcto
+	INSERT INTO Calibrador.tbl_EvaluacionDocumento (IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, NominaEvalua)
+	SELECT @IdMuestraFolio, IdDocumentoExpediente, 1, @Nomina
+	FROM Calibrador.Fn_DocumentosFolio(@RegistroTraspasoId)
+	WHERE EnLista = 1;
+
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_FinalizarAuditoria @Nomina, @IdMuestraFolio;			-- 7
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_FinalizarAuditoria @Nomina, @IdMuestraFolio;			-- 8
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 0;		-- 9
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_ReabrirFolio @Nomina, @IdMuestraFolio;					-- 10
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_ReabrirFolio @Nomina, @IdMuestraFolio;					-- 11
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spi_MarcajeGeolocalizacion @Nomina, @IdMuestraFolio, 0;		-- 12
+	INSERT INTO @R (Correcto, Mensaje) EXEC Calibrador.Spu_FinalizarAuditoria @Nomina, @IdMuestraFolio;			-- 13: desde Pendiente
+
+	INSERT INTO @Estado
+	SELECT 'Estatus del folio', '3', CONVERT(VARCHAR(10), IdEstatusAuditoria)
+	FROM Calibrador.tbl_MuestraFolio WHERE IdMuestraFolio = @IdMuestraFolio
+	UNION ALL
+	SELECT 'RespuestaRiesgoGeo', '0', CONVERT(VARCHAR(10), RespuestaRiesgoGeo)
+	FROM Calibrador.tbl_MuestraFolio WHERE IdMuestraFolio = @IdMuestraFolio
+	UNION ALL
+	SELECT 'Marcas geo creadas / vigentes', '2 / 0',
+		CONVERT(VARCHAR(10), COUNT(*)) + ' / ' + CONVERT(VARCHAR(10), ISNULL(SUM(CASE WHEN Vigente = 1 THEN 1 ELSE 0 END), 0))
+	FROM Calibrador.tbl_MarcajeFolio
+	WHERE IdMuestraFolio = @IdMuestraFolio AND IdMarcajeFolio > @UltimaMarca
+	UNION ALL
+	SELECT 'Bitácora', 'FINALIZAR REABRIR FINALIZAR', RTRIM((
+		SELECT Accion + ' '
+		FROM Calibrador.tbl_BitacoraEstatusFolio
+		WHERE IdMuestraFolio = @IdMuestraFolio AND IdBitacoraEstatusFolio > @UltimaBitacora
+		ORDER BY IdBitacoraEstatusFolio
+		FOR XML PATH('')));
+
+	ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+	IF @@TRANCOUNT > 0
+		ROLLBACK TRANSACTION;
+
+	THROW;
+END CATCH
+
+SELECT '3A' AS Bloque, e.Paso, r.Mensaje, e.Mensaje AS Esperado,
+	CASE WHEN r.Mensaje = e.Mensaje THEN 'OK' ELSE 'FALLA' END AS Resultado
+FROM (VALUES
+	(1,  'Documentos pendientes de evaluar: ' + CONVERT(VARCHAR(10), @Listados) + '.'),
+	(2,  'Indica si quieres marcar al asesor como riesgo.'),
+	(3,  'Selecciona la observación del marcaje.'),
+	(4,  'El documento no pertenece al expediente del folio.'),
+	(5,  'Marcaje guardado.'),
+	(6,  'Marcaje guardado.'),
+	(7,  'Auditoría finalizada.'),
+	(8,  'El folio ya está finalizado. Solo se puede consultar.'),
+	(9,  'El folio ya está finalizado. Solo se puede consultar.'),
+	(10, 'Folio reabierto.'),
+	(11, 'Solo se pueden reabrir folios finalizados.'),
+	(12, 'Geolocalización confirmada.'),
+	(13, 'Auditoría finalizada.')
+) AS e(Paso, Mensaje)
+LEFT JOIN @R r ON r.Paso = e.Paso
+ORDER BY e.Paso;
+
+SELECT '3B' AS Bloque, Dato, Obtenido, Esperado,
+	CASE WHEN Obtenido = Esperado THEN 'OK' ELSE 'FALLA' END AS Resultado
+FROM @Estado;
 GO

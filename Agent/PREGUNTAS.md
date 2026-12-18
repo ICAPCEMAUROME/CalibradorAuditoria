@@ -7,7 +7,7 @@ Las da seguimiento el dev junto con el arquitecto.
 
 | ID | Pregunta | Quién responde | Bloquea | Mientras tanto |
 |---|---|---|---|---|
-| P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | Tarea C.4 (el contrato de la C.1 trae un domicilio de ejemplo) | — |
+| P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | La liberación (ya no frena la C.4) | Provisional desde el 2026-12-18: el domicilio es la coordenada de la Constancia CURP del folio (`Fn_DomicilioAP`, esa fila siempre coincide) y la tolerancia 200 m (`AUD_GEO_TOLERANCIA_METROS`). Si el domicilio llega como texto, habrá que geocodificarlo y guardarlo |
 | P-39 | Se usará Google Maps (dev, 2026-12-15); su jefe comparte la información. Proyecto de GCP creado, solo con Maps JavaScript API (dev, 2026-12-18). Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-25 | Visor sin descarga: ¿basta con quitar botones y menú contextual? | Analista funcional | No | Así |
@@ -67,7 +67,7 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-28 | Documentos = pantallas con registro en `tbl_ValidacionIA` del folio. Confirmado el 2026-12-14: lo que no se envió a la IA no se lista | 2026-12-09 | AJ-14 |
 | P-29 | Cancelado = `EstatusId >= 90` | 2026-12-09 | DEC-A07 |
 | P-04 | Orden de reglas cuando no alcanzan los folios: la propuesta de arriba. La HU pide "balance" Norte/Sur: si una zona no alcanza, se completa con la otra | 2026-12-10 | DEC-A14, §6 |
-| P-11 | Coordenadas por documento: se complementan Geo (procesos 2, 3, 5, 6) y la bitácora de firmas; último registro por fecha. Queda P-11b | 2026-12-10 | DEC-A16, §4.8 |
+| P-11 | Coordenadas por documento: se complementan Geo (procesos 2, 3, 5, 6) y la bitácora de firmas; último registro por fecha. Queda P-11b. **Cambia el 2026-12-18:** la Constancia CURP sale de la bitácora `58` con Geo 2 de respaldo, porque Geo 2 cubría 900 folios y la bitácora 16,462 (último mes en producción). La `58` trae registros sin coma (915), que se leen igual; conviene avisar a quien la escribe | 2026-12-10 | DEC-A16, §4.8 |
 | P-21b | `ICAP_Documental.dbo.Sps_Documental_ExpedienteDetalle` devuelve la carpeta (`Path`) y el nombre del archivo (`Mascara`), corregido el 2026-12-14; la cuenta del API tiene permiso sobre el share | 2026-12-10 | §4.3 |
 | P-30 | Folio con algún documento en estado 3 queda **fuera**, aunque el calibrador lo haya aceptado (corrige la respuesta anterior del mismo día) | 2026-12-10 | DEC-A13, §4.2 |
 | P-32 | Administrador ve todo; perfiles 2, 3 y 25 solo Consulta general; Coordinador A y B ven Consulta general y Auditoría; Calibrador solo Auditoría. Queda P-32b | 2026-12-10 | DEC-A15, §5 |
