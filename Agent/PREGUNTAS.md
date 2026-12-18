@@ -8,7 +8,7 @@ Las da seguimiento el dev junto con el arquitecto.
 | ID | Pregunta | Quién responde | Bloquea | Mientras tanto |
 |---|---|---|---|---|
 | P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | Tarea C.4 (el contrato de la C.1 trae un domicilio de ejemplo) | — |
-| P-39 | Se usará Google Maps (dev, 2026-12-15); su jefe comparte la información. Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
+| P-39 | Se usará Google Maps (dev, 2026-12-15); su jefe comparte la información. Proyecto de GCP creado, solo con Maps JavaScript API (dev, 2026-12-18). Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-25 | Visor sin descarga: ¿basta con quitar botones y menú contextual? | Analista funcional | No | Así |
 | P-26 | Revisar el Figma contra las pantallas al llegar al front | Dev | No | Se revisa en cada fase de front |

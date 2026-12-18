@@ -223,16 +223,58 @@ Dos fuentes que se complementan. Por documento se toma **el último registro por
 - `Geo.tbl_TramiteGeolocalizacion` (`idGeolocalizacionProceso`, `Latitud`, `Longitud`, `FechaCreacion`).
 - `dbo.tbl_Bitacora_GeolocalizacionFirmas` (`ClaveDocumento`, `Geolocalizacion` como texto "latitud,longitud", `Fecha`).
 
-| Documento | Fuente |
-|---|---|
-| Constancia CURP | Geo proceso 2 |
-| INE (anverso y reverso) | Geo proceso 3 |
-| Comprobante de domicilio y Datos de domicilio | Geo proceso 5 |
-| Fotografía | Bitácora `ClaveDocumento = '31'`; **manda la bitácora**. Solo si no hay, Geo proceso 6 (siempre existe) |
-| Aviso de privacidad, Video, Solicitud, DRN, Excepción de video, Enrolamiento | Bitácora de firmas con su `ClaveDocumento` (`INTAP`, `INTVD`, `01`/`68`, `34`, `14`, `96`), ligada a la pantalla IA con la tabla de §4.3 |
-| Sin coordenadas en ninguna fuente | Propuesta: la fila se muestra vacía y "Sin coincidencia" (P-11c, no bloquea) |
+| Documento | Manda | Respaldo |
+|---|---|---|
+| Constancia CURP | Bitácora `58` | Geo proceso 2 |
+| INE (anverso y reverso) | Geo proceso 3 | — |
+| Comprobante de domicilio | Geo proceso 5 | — |
+| Fotografía | Bitácora `31` | Geo proceso 6 |
+| Aviso de privacidad, Video, DRN, Excepción de video, Enrolamiento | Bitácora `INTAP`, `INTVD`, `34`, `14`, `96` | — |
+| Solicitud | Bitácora `01` o `68`, la más reciente | — |
 
-Domicilio del AP y tolerancia de "coincide": **PENDIENTE P-10**.
+**Censo C.4.1 (2026-12-18, último mes en producción):** Geo 2 solo cubre 900 folios y la bitácora `58` cubre 16,462; por eso la Constancia CURP cambia de fuente (VoBo del dev). El único texto mal formado está en `58` (915 registros sin coma); no hubo vacíos, `0,0`, invertidas ni fuera de México.
+
+**Pseudocódigo (C.4.2, con VoBo del 2026-12-18):**
+
+```
+LEER_TEXTO(texto):
+  t = texto sin espacios a los lados
+  si t no tiene coma y tiene un '-' después del primer carácter:
+      insertar la coma antes de ese '-'                 -- "32.4734-116.8392" -> "32.4734,-116.8392"
+  si no quedan exactamente dos números separados por coma,
+     o |latitud| > 90, o |longitud| > 180, o son 0,0:   -> ilegible
+  -> (latitud, longitud) a 6 decimales
+
+COORDENADAS(folio, documento):
+  b = último registro de bitácora del folio con las claves del documento (Fecha, desempate Id)
+  si b existe y se puede leer:  -> (b.Fecha, coordenadas de b)
+  g = último registro Geo del proceso del documento (FechaCreacion, desempate Id)
+  si g existe:                  -> (g.FechaCreacion, coordenadas de g)
+  -> sin fecha ni coordenadas
+
+DOMICILIO(folio):                                        -- PENDIENTE (P-10): dummy, D-C1
+  -> COORDENADAS(folio, Constancia CURP), aunque la IA no la haya analizado
+
+COMPARAR(documento, domicilio):                          -- D-C2
+  si no hay domicilio:          -> sin distancia, Coincide = 0, "Sin domicilio registrado"
+  si no hay coordenadas:        -> sin distancia, Coincide = 0, "Sin coincidencia"
+  metros = distancia entre los dos puntos (geography), redondeada a entero
+  Coincide = 1 si metros <= AUD_GEO_TOLERANCIA_METROS (200)
+  -> "Coincide con domicilio" o "Sin coincidencia"
+```
+
+**Ejemplo** (domicilio = Constancia CURP en 25.785259, -100.300981):
+
+| Documento | Coordenadas | Metros | Coincidencia |
+|---|---|---|---|
+| Constancia CURP | 25.785259, -100.300981 | 0 | Coincide con domicilio |
+| Video | 25.786000, -100.300000 | ≈ 130 | Coincide con domicilio |
+| Fotografía | 25.790000, -100.301000 | ≈ 525 | Sin coincidencia |
+| Aviso de privacidad | sin registro | — | Sin coincidencia |
+
+Consecuencia del domicilio dummy: la fila de la Constancia CURP siempre sale *Coincide con domicilio*.
+
+Domicilio del AP y tolerancia definitivos: **PENDIENTE P-10**. Al responderse cambia solo `Fn_DomicilioAP` y el valor del parámetro.
 
 ---
 
@@ -505,7 +547,7 @@ Calculado: estatus del documento = sin fila vigente *Pendiente*, Correcto *Evalu
 Agregados en la tarea 1.3 (script `03_Calibrador_Tablas_Auditoria.sql`): `tbl_Muestra` lleva los mismos `CHECK` de origen y periodo que la configuración; `Accion` de la bitácora solo acepta las 5 acciones. Los índices únicos filtrados exigen `QUOTED_IDENTIFIER` y `ANSI_NULLS` ON en quien escribe (los SPs del pedido se crean así).
 
 ### 9.4 Parámetros (tarea 1.2)
-`AUD_MUESTRA_ACEPTADOS_DEFAULT` = 40, `AUD_MUESTRA_RECHAZADOS_DEFAULT` = 40, `AUD_DISTRIBUCION_FIN_SEMANA` = `14,13;13,14;13,13` (**sin uso**: el reparto de §6 paso 3 da la misma tabla; se deja en el script 02 por decisión del dev, 2026-12-17), `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` = `026,027,494`. La tolerancia de geolocalización se agrega en la tarea C.4 (P-10).
+`AUD_MUESTRA_ACEPTADOS_DEFAULT` = 40, `AUD_MUESTRA_RECHAZADOS_DEFAULT` = 40, `AUD_DISTRIBUCION_FIN_SEMANA` = `14,13;13,14;13,13` (**sin uso**: el reparto de §6 paso 3 da la misma tabla; se deja en el script 02 por decisión del dev, 2026-12-17), `AUD_PROCESAR_RECHAZOS_EXCLUIDOS` = `026,027,494`. La tarea C.4 agrega `AUD_GEO_TOLERANCIA_METROS` = 200, provisional (P-10).
 
 ### 9.5 Cambios respecto al DT
 | Se quita | Por qué |
@@ -925,6 +967,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `RespuestaRiesgoGeo` | `BIT` | `NULL` = sin responder: *Sí* y *No* sin selección. 0 = No, 1 = Sí |
 | `IdObservacionMarcaje`, `IdDocumentoEvidencia` | `TINYINT` | Para precargar una marca guardada; `NULL` sin marca |
 | `Marcaje` | `VARCHAR(250)` | *Geolocalización-Residencia AP (Evidencia: Enrolamiento)*; `NULL` sin marca. El título *Marcaje de riesgo en este folio:* lo pone el front |
+| `ToleranciaMetros` | `INT` | Se agrega en la C.4 (D-C3): radio del círculo en el mapa |
 
 - **RS3 Documentos (en el orden del expediente):**
 
@@ -936,29 +979,60 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `Latitud`, `Longitud` | `DECIMAL(9,6)` | Para el mapa (C.6) |
 | `Coincide` | `BIT` | 1 = etiqueta roja |
 | `Coincidencia` | `VARCHAR(30)` | *Coincide con domicilio* · *Sin coincidencia* · *Sin domicilio registrado* |
+| `DistanciaMetros` | `INT` | Se agrega en la C.4 (D-C3); `NULL` sin domicilio o sin coordenadas |
 
 - **Solo lectura:** no lleva bandera propia; el front usa `PuedeEvaluar` del expediente, que es 0 con el folio *Finalizado*.
 - **Sin domicilio del AP:** la columna sale vacía y la coincidencia dice *Sin domicilio registrado*. Poner *Sin coincidencia* afirmaría una comparación que no se hizo. Documento sin coordenadas: fila vacía y *Sin coincidencia* (P-11c).
 - **API:** si todas las columnas del RS2 son `NULL`, el `TranslateMapper` entrega el objeto nulo: lleva `??=`.
-- **Lógica real (C.4):** coordenadas de §4.8; domicilio y tolerancia, PENDIENTE (P-10).
+- **Lógica real (C.4):** coordenadas y coincidencia con el pseudocódigo de §4.8. La regla de lectura vive una sola vez, en la función nueva `Calibrador.Fn_CoordenadasFolio` (un renglón por documento del catálogo); `Fn_DomicilioAP` toma de ella la Constancia CURP. La tabla muestra los documentos analizados por la IA menos los de plantilla DATOS. Respuesta y marca: `tbl_MuestraFolio.RespuestaRiesgoGeo` y la marca vigente sin evaluación de `tbl_MarcajeFolio`.
 
 #### `Calibrador.Spi_MarcajeGeolocalizacion`
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_MarcaRiesgo BIT`, `@p_IdObservacionMarcaje TINYINT = NULL`, `@p_IdDocumentoEvidencia TINYINT = NULL`.
 - **Validaciones, en orden:** las dos del expediente · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · sin respuesta → *Indica si quieres marcar al asesor como riesgo.* · *Sí* sin observación → *Selecciona la observación del marcaje.* · observación fuera de catálogo → *La observación del marcaje no es válida.* · *Sí* sin evidencia → *Selecciona el documento de evidencia.* · evidencia que no está en la tabla → *El documento no pertenece al expediente del folio.* Con *No* se ignoran observación y evidencia.
 - **Éxito:** *Marcaje guardado.* con *Sí*; *Geolocalización confirmada.* con *No*. Solo RS1.
-- **Lógica real (C.4):** en una transacción, la marca de geolocalización vigente pasa a `Vigente = 0`; con *Sí* inserta la nueva en `tbl_MarcajeFolio` con `IdDocumentoEvidencia`; actualiza `RespuestaRiesgoGeo`. Las marcas de la revisión documental no se tocan.
+- **Lógica real (C.4):**
+
+```
+validar en el orden de arriba (la evidencia debe estar en la tabla de §4.8)
+transacción:
+  bloquear el folio y volver a leer su estatus; si está Finalizado, salir con su mensaje
+  marca de geolocalización vigente -> Vigente = 0        -- las de revisión documental no se tocan
+  si Sí: insertar la marca (observación, documento de evidencia, nómina)
+  folio.RespuestaRiesgoGeo = respuesta
+                                                         -- no cambia estatus ni escribe bitácora
+```
 
 #### `Calibrador.Spu_FinalizarAuditoria`
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
 - **Validaciones, en orden:** las dos del expediente · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · documentos sin evaluar → *Documentos pendientes de evaluar: 3.* · sin respuesta → *Responde si quieres marcar al asesor como riesgo en Geolocalización de documentos.*
 - **Éxito:** *Auditoría finalizada.* Solo RS1.
-- **Lógica real (C.4):** en una transacción, vuelve a validar con el folio bloqueado (dos personas a la vez), pasa a *Finalizado* y escribe `FINALIZAR` en la bitácora.
+- **Lógica real (C.4):**
+
+```
+permiso y folio
+transacción:
+  bloquear el folio                                      -- dos personas a la vez
+  si está Finalizado: mensaje
+  pendientes = documentos analizados por la IA sin evaluación vigente
+  si pendientes > 0: mensaje con el número
+  si RespuestaRiesgoGeo es NULL: mensaje
+  estatus -> Finalizado; bitácora FINALIZAR (estatus anterior -> 3)
+```
 
 #### `Calibrador.Spu_ReabrirFolio`
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`.
 - **Validaciones, en orden:** `PuedeReabrir = 0` → *Tu perfil no permite reabrir folios.* · *El folio no existe o no está asignado a ti.* · no está *Finalizado* → *Solo se pueden reabrir folios finalizados.*
 - **Éxito:** *Folio reabierto.* Solo RS1.
-- **Lógica real (C.4):** en una transacción, pasa a *Pendiente* y escribe `REABRIR` en la bitácora.
+- **Lógica real (C.4):**
+
+```
+PuedeReabrir y folio visible para el perfil
+transacción:
+  bloquear el folio; si no está Finalizado: mensaje
+  estatus -> Pendiente; bitácora REABRIR (3 -> 1)        -- no toca evaluaciones, marcas, respuesta ni asignado
+```
+
+**Script 17:** no cambia. `PuedeFinalizar`, `Marcado` y el renglón de la marca de geolocalización en RS5 ya leen datos reales desde la B.4.
 
 #### Cambios a scripts del flujo B (mismas columnas; su contrato sigue congelado)
 
@@ -1116,3 +1190,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.36 | 2026-12-18 | §4.3: el aviso de CURP capturada rechaza el documento de datos, no las imágenes. §10.B: fuentes de los datos capturados (B.4.3) |
 | 0.37 | 2026-12-18 | §10.B: CURP capturada en *INE Anv - Datos* y rotación de imágenes en el visor (B.7), propuestas en el plan |
 | 0.38 | 2026-12-18 | B.4.4 (script 20 real), CURP en *INE Anv - Datos* y rotación de imágenes (B.7), escritos |
+| 0.39 | 2026-12-18 | §4.8: censo C.4.1; la Constancia CURP pasa a bitácora `58` con Geo 2 de respaldo (VoBo). Pseudocódigo de C.4.2 en §4.8 y §10.C (D-C1 a D-C3), propuesto para VoBo |

@@ -20,22 +20,18 @@ AS
 	Proyecto		: Plataforma Comercial Operativa - Calibrador › Auditoría (pedido 26021)
 	Base de Datos	: [ICAP_Afiliacion]
 	Objetivo		: Pestaña Geolocalización de documentos: dónde y cuándo se capturó cada documento contra el domicilio
-					  del AP, y la respuesta de riesgo guardada. Contrato: SPEC §10.C.
-	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 domicilio del AP y respuesta de riesgo (una fila).
-					  RS3 documentos del expediente con su captura, sin los de plantilla DATOS.
-	Esqueleto (C.1)	: permiso y catálogos reales; coordenadas, domicilio y respuesta son de ejemplo y cuadran con
-					  Sps_ExpedienteAuditoria:
-					  1-61 sin responder; 62 y 63 No; 64 y 65 Sí; 66-80 nones No, pares Sí.
-					  El último documento del folio coincide con el domicilio y es la evidencia de las marcas.
-					  Pares: Aviso Privacidad sin coordenadas. Folio 53: AP sin domicilio.
-					  En la C.4: coordenadas de SPEC §4.8; domicilio del AP y tolerancia, PENDIENTE (P-10).
+					  del AP, y la respuesta de riesgo guardada. Contrato: SPEC §10.C. Reglas: SPEC §4.8.
+	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 domicilio del AP, respuesta de riesgo y tolerancia (una fila).
+					  RS3 documentos analizados por la IA con su captura, sin los de plantilla DATOS.
+	Pendiente		: el domicilio del AP y la tolerancia son provisionales -- PENDIENTE (P-10).
 
 	Ejemplos
-		EXEC [Calibrador].[Sps_GeolocalizacionFolio] @p_Nomina = 123456, @p_IdMuestraFolio = 64;
+		EXEC [Calibrador].[Sps_GeolocalizacionFolio] @p_Nomina = 123456, @p_IdMuestraFolio = 111;
 
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea C.1).
+	0002	Mauro Mendez			2026-12-18		Datos reales; agrega ToleranciaMetros y DistanciaMetros (tarea C.4.3).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -46,12 +42,12 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@VerTodosLosFolios		BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
-		@IdEstatusAuditoria		TINYINT,
+		@RegistroTraspasoId		INT,
 		@NominaAsignado			INT,
-		@InicioCaptura			DATETIME,
-		@UltimoDocumento		TINYINT,
+		@ToleranciaMetros		INT,
 		@LatitudDomicilio		DECIMAL(9,6),
 		@LongitudDomicilio		DECIMAL(9,6),
+		@Domicilio				GEOGRAPHY,
 		@RespuestaRiesgoGeo		BIT,				-- NULL = sin responder
 		@IdObservacionMarcaje	TINYINT,
 		@IdDocumentoEvidencia	TINYINT,
@@ -63,12 +59,13 @@ BEGIN
 		Orden					TINYINT,
 		FechaCaptura			DATETIME,
 		Latitud					DECIMAL(9,6),
-		Longitud				DECIMAL(9,6)
+		Longitud				DECIMAL(9,6),
+		DistanciaMetros			INT
 	);
 
 	BEGIN TRY
 		------------------------------------------------------------------------------------------------------------------
-		-- 1. PERMISO Y FOLIO (ejemplo: misma regla que la bandeja; C.4: Calibrador.tbl_MuestraFolio)
+		-- 1. PERMISO Y FOLIO
 		------------------------------------------------------------------------------------------------------------------
 		SELECT @VerTodosLosFolios = VerTodosLosFolios, @PuedeAuditar = PuedeAuditar
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
@@ -76,67 +73,65 @@ BEGIN
 		IF @PuedeAuditar = 0
 			SELECT @Ejecucion = 0, @Mensaje = 'Tu perfil no permite auditar folios.';
 
-		IF @Ejecucion = 1 AND @p_IdMuestraFolio BETWEEN 1 AND 80
+		IF @Ejecucion = 1
 			SELECT
-				@IdEstatusAuditoria	= CASE WHEN @p_IdMuestraFolio <= 50 THEN 1 WHEN @p_IdMuestraFolio <= 65 THEN 2 ELSE 3 END,
-				@NominaAsignado		= CASE WHEN @p_IdMuestraFolio <= 30 THEN NULL
-										WHEN @p_IdMuestraFolio % 4 = 0 THEN @p_Nomina
-										ELSE 999990 + @p_IdMuestraFolio % 4 END;
+				@RegistroTraspasoId	= RegistroTraspasoId,
+				@NominaAsignado		= NominaAsignado,
+				@RespuestaRiesgoGeo	= RespuestaRiesgoGeo
+			FROM [Calibrador].[tbl_MuestraFolio] WITH (NOLOCK)
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
 
-		IF @Ejecucion = 1 AND (@IdEstatusAuditoria IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
+		IF @Ejecucion = 1 AND (@RegistroTraspasoId IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
 			SELECT @Ejecucion = 0, @Mensaje = 'El folio no existe o no está asignado a ti.';
 
 		IF @Ejecucion = 1
 		BEGIN
 			--------------------------------------------------------------------------------------------------------------
-			-- 2. DOMICILIO DEL AP (ejemplo; el real es PENDIENTE P-10)
+			-- 2. DOMICILIO DEL AP Y TOLERANCIA (PENDIENTE P-10)
 			--------------------------------------------------------------------------------------------------------------
-			IF @p_IdMuestraFolio <> 53
-				SELECT @LatitudDomicilio = 20.5543, @LongitudDomicilio = -100.8019;
+			SELECT @ToleranciaMetros = CASE WHEN Valor <> '' AND Valor NOT LIKE '%[^0-9]%' THEN CONVERT(INT, Valor) END
+			FROM dbo.tbl_Catalogo_Parametros WITH (NOLOCK)
+			WHERE Clave = 'AUD_GEO_TOLERANCIA_METROS';
+
+			SET @ToleranciaMetros = ISNULL(@ToleranciaMetros, 200);
+
+			SELECT @LatitudDomicilio = Latitud, @LongitudDomicilio = Longitud
+			FROM [Calibrador].[Fn_DomicilioAP](@RegistroTraspasoId);
+
+			IF @LatitudDomicilio IS NOT NULL
+				SET @Domicilio = geography::Point(@LatitudDomicilio, @LongitudDomicilio, 4326);
 
 			--------------------------------------------------------------------------------------------------------------
-			-- 3. DOCUMENTOS Y SU CAPTURA (C.4: los del expediente con las fuentes de SPEC §4.8)
+			-- 3. DOCUMENTOS, SU CAPTURA Y LA DISTANCIA AL DOMICILIO
 			--------------------------------------------------------------------------------------------------------------
-			-- Mismo día de la firma del folio en Sps_MuestreoDiario, desde las 11:53
-			SET @InicioCaptura = DATEADD(MINUTE, 713, DATEADD(DAY, -(3 + @p_IdMuestraFolio % 3), CONVERT(DATETIME, CONVERT(DATE, GETDATE()))));
-
-			INSERT INTO @Documentos (IdDocumentoExpediente, Documento, Orden, FechaCaptura, Latitud, Longitud)
+			INSERT INTO @Documentos (IdDocumentoExpediente, Documento, Orden, FechaCaptura, Latitud, Longitud, DistanciaMetros)
 			SELECT
-				IdDocumentoExpediente,
-				Documento,
-				Orden,
-				DATEADD(MINUTE, (Orden - 1) * 2, @InicioCaptura),
-				20.5241,
-				-100.8117
-			FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
-			WHERE PlantillaVisor <> 'DATOS'
-				AND NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14);
-
-			SELECT @UltimoDocumento = MAX(IdDocumentoExpediente) FROM @Documentos;
-
-			UPDATE @Documentos
-			SET Latitud = 20.5543, Longitud = -100.8019
-			WHERE IdDocumentoExpediente = @UltimoDocumento;
-
-			IF @p_IdMuestraFolio % 2 = 0
-				UPDATE @Documentos
-				SET FechaCaptura = NULL, Latitud = NULL, Longitud = NULL
-				WHERE IdDocumentoExpediente = 3;
+				d.IdDocumentoExpediente,
+				d.Documento,
+				d.Orden,
+				x.FechaCaptura,
+				x.Latitud,
+				x.Longitud,
+				CASE WHEN @Domicilio IS NOT NULL AND x.Latitud IS NOT NULL
+					THEN CONVERT(INT, ROUND(@Domicilio.STDistance(geography::Point(x.Latitud, x.Longitud, 4326)), 0)) END
+			FROM [Calibrador].[Fn_DocumentosFolio](@RegistroTraspasoId) d
+			INNER JOIN [Calibrador].[Fn_CoordenadasFolio](@RegistroTraspasoId) x
+				ON x.IdDocumentoExpediente = d.IdDocumentoExpediente
+			WHERE d.EnLista = 1;
 
 			--------------------------------------------------------------------------------------------------------------
-			-- 4. RESPUESTA DE RIESGO (C.4: tbl_MuestraFolio.RespuestaRiesgoGeo y la marca vigente de tbl_MarcajeFolio)
+			-- 4. MARCA VIGENTE DE GEOLOCALIZACIÓN
 			--------------------------------------------------------------------------------------------------------------
-			SET @RespuestaRiesgoGeo = CASE
-				WHEN @p_IdMuestraFolio IN (64, 65) OR (@p_IdMuestraFolio >= 66 AND @p_IdMuestraFolio % 2 = 0) THEN 1
-				WHEN @p_IdMuestraFolio >= 62 THEN 0 END;
+			SELECT @IdObservacionMarcaje = IdObservacionMarcaje, @IdDocumentoEvidencia = IdDocumentoEvidencia
+			FROM [Calibrador].[tbl_MarcajeFolio] WITH (NOLOCK)
+			WHERE IdMuestraFolio = @p_IdMuestraFolio
+				AND IdEvaluacionDocumento IS NULL
+				AND Vigente = 1;
 
-			IF @RespuestaRiesgoGeo = 1
-				SELECT @IdObservacionMarcaje = 4, @IdDocumentoEvidencia = @UltimoDocumento;
-
-			SELECT @Marcaje = o.ObservacionMarcaje + ' (Evidencia: ' + d.Documento + ')'
+			SELECT @Marcaje = o.ObservacionMarcaje + ' (Evidencia: ' + c.Documento + ')'
 			FROM [Calibrador].[tbl_CatObservacionMarcaje] o WITH (NOLOCK)
-			INNER JOIN @Documentos d
-				ON d.IdDocumentoExpediente = @IdDocumentoEvidencia
+			INNER JOIN [Calibrador].[tbl_CatDocumentoExpediente] c WITH (NOLOCK)
+				ON c.IdDocumentoExpediente = @IdDocumentoEvidencia
 			WHERE o.IdObservacionMarcaje = @IdObservacionMarcaje;
 		END
 	END TRY
@@ -150,7 +145,7 @@ BEGIN
 	------------------------------------------------------------------------------------------------------------------
 	SELECT @Ejecucion AS EjecucionCorrecta, @Mensaje AS Mensaje;
 
-	-- RS2 Domicilio del AP y respuesta de riesgo. El texto lleva 4 decimales, como el mockup; el mapa usa los 6
+	-- RS2 Domicilio del AP, respuesta de riesgo y tolerancia. El texto lleva 4 decimales, como el mockup; el mapa usa los 6
 	SELECT
 		CONVERT(VARCHAR(12), CONVERT(DECIMAL(9,4), @LatitudDomicilio))
 			+ ', ' + CONVERT(VARCHAR(12), CONVERT(DECIMAL(9,4), @LongitudDomicilio))	AS CoordenadasDomicilio,
@@ -159,10 +154,11 @@ BEGIN
 		@RespuestaRiesgoGeo																AS RespuestaRiesgoGeo,
 		@IdObservacionMarcaje															AS IdObservacionMarcaje,
 		@IdDocumentoEvidencia															AS IdDocumentoEvidencia,
-		@Marcaje																		AS Marcaje
+		@Marcaje																		AS Marcaje,
+		@ToleranciaMetros																AS ToleranciaMetros
 	WHERE @Ejecucion = 1;
 
-	-- RS3 Documentos. Ejemplo: coincide si es el mismo punto; C.4: con la tolerancia de P-10
+	-- RS3 Documentos
 	SELECT
 		d.IdDocumentoExpediente															AS IdDocumentoExpediente,
 		d.Documento																		AS Documento,
@@ -172,12 +168,13 @@ BEGIN
 			+ ', ' + CONVERT(VARCHAR(12), CONVERT(DECIMAL(9,4), d.Longitud))			AS Coordenadas,
 		d.Latitud																		AS Latitud,
 		d.Longitud																		AS Longitud,
-		CONVERT(BIT, CASE WHEN d.Latitud = @LatitudDomicilio AND d.Longitud = @LongitudDomicilio THEN 1 ELSE 0 END)	AS Coincide,
+		CONVERT(BIT, CASE WHEN d.DistanciaMetros <= @ToleranciaMetros THEN 1 ELSE 0 END)	AS Coincide,
 		CASE
-			WHEN @LatitudDomicilio IS NULL OR @LongitudDomicilio IS NULL THEN 'Sin domicilio registrado'
-			WHEN d.Latitud = @LatitudDomicilio AND d.Longitud = @LongitudDomicilio THEN 'Coincide con domicilio'
+			WHEN @Domicilio IS NULL THEN 'Sin domicilio registrado'
+			WHEN d.DistanciaMetros <= @ToleranciaMetros THEN 'Coincide con domicilio'
 			ELSE 'Sin coincidencia'
-		END																				AS Coincidencia
+		END																				AS Coincidencia,
+		d.DistanciaMetros																AS DistanciaMetros
 	FROM @Documentos d
 	WHERE @Ejecucion = 1
 	ORDER BY d.Orden;
