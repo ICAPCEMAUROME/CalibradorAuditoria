@@ -177,6 +177,7 @@ Para volver a usar los **mismos días y los mismos folios** hay que borrar la mu
 Notas:
 - Una muestra con folios *En revisión* o *Finalizados* no se borra salvo que pongan `@BorrarConAvance = 1`.
 - Si el script dice que la muestra es de otra nómina, **no la toquen**: pregunten a quien la generó.
+- `@Todo = 1` es un rollback total: borra las muestras **de todos**, con su avance, y las configuraciones. Úsenlo solo con acuerdo del equipo.
 - El script muestra el servidor y la base donde está parado. **Confirmen que es desa** antes de poner `@Confirmar = 1`.
 
 ---

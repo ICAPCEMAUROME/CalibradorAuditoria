@@ -37,10 +37,10 @@ Versión 0.9 (2026-12-11). Las reglas viven en `SPEC.md`; aquí están el orden,
 |---|---|---|---|---|---|---|
 | 0 | Arranque | Documentos del pedido, ramas y lectura del código existente | — | Tarea "Revisión y análisis de documentación técnica" | — | ✅ |
 | 1 | Base de datos | Tablas, catálogos, parámetros y perfiles en desa; la regla del resultado IA comprobada con folios reales | Todas | Historia "Base de datos" | — | ✅ |
-| 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ⬜ |
-| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ⬜ |
-| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 (solo C.4), P-39 (solo C.6) | Esqueleto ⬜ · Lógica ⬜ |
-| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ⬜ · Lógica ⬜ |
+| 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
+| 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
+| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 (solo C.4), P-39 (solo C.6) | Esqueleto ✅ · Lógica ⬜ |
+| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica ⬜ |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
 
 Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C → D, cuando se pueda. Después, 3.
@@ -116,19 +116,19 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | B.2 | `CalibradorExpedienteController`: encabezado y documentos, archivo (12), datos capturados (13), evaluación. El de archivo es real desde ya: el SP de ejemplo devuelve la ruta de un folio real de desa | El API expone el expediente y comprueba temprano el permiso sobre el share y el streaming del video | Swagger; imagen, PDF y video de un folio de desa se abren desde la URL del 12; el video se adelanta sin cargarse completo | ✅ compilado y probado (2026-12-14), AFI-987 |
 | B.3 | Página Muestreo diario (bandeja, reusa `Sps_MuestreoDiario` de A) y Auditar expediente: encabezado, lista de documentos, panel de evaluación y hallazgos, visor con las 5 plantillas, zoom, sin descarga | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-05, HU-06 y el Figma (P-26); checklist de contrato completo | ✅ probada en desa (2026-12-14) |
 | B.4.1 | Regla de documentos, resultado y diagnóstico en pseudocódigo (SPEC §4.3) y script de verificación | Acordar la regla antes del SQL | `Pruebas/FlujoB/B4_Verificacion_DocumentosFolio.sql` en desa | ✅ verificada en desa y con VoBo (2026-12-18) |
-| B.4.2 | Script 28 `Fn_DocumentosFolio`; 17 (expediente) y 18 (archivo) reales | Ver los documentos del folio con su resultado IA y solo si es tuyo | `Pruebas/FlujoB/B4_Pruebas_Expediente.sql`: conteos en 0; folio ajeno y documento ajeno responden su mensaje | ✅ conteos en 0 y documentos cargan en el portal (2026-12-18); falta ver los mensajes de 3b a 3e |
-| B.4.3 | 19 real: datos capturados, con *CURP capturada* también en *INE Anv - Datos* | Comparar lo capturado contra el documento, incluida la CURP cuando es el motivo del rechazo | Coincide con `SELECT` directo (bloques 3f y 3g del script de la B.4.2); abrir *INE Anv - Datos* en el portal | 🟡 escrito (con la CURP en la INE), falta ejecutar en desa |
-| B.4.4 | 20 real: valida (un apoyo no se evalúa); en una transacción con el folio bloqueado, la evaluación y marca anteriores quedan `Vigente = 0`, inserta las nuevas, *Pendiente* pasa a *En revisión* con su bitácora (D4, D5) | Registrar el juicio del calibrador por documento | `Pruebas/FlujoB/B4_Pruebas_Evaluacion.sql` (deshace lo que escribe) y guardar desde el portal | 🟡 con VoBo y escrito, falta ejecutar en desa |
-| B.7 | Rotar imágenes en el visor: 90° a cada lado en principal y apoyos; se recuerda mientras el folio está abierto; no cambia el archivo; sin PDF ni video. Solo front (`visor-documento`) | Revisar tomas que llegan de lado | Girar una INE o foto tomada de lado; el zoom sigue funcionando | 🟡 con VoBo y escrito, falta probar en el portal |
-| B.5 | Pruebas del flujo en desa | Revisión documental funcionando con datos reales | Pruebas de salida y recorrido | ⬜ |
+| B.4.2 | Script 28 `Fn_DocumentosFolio`; 17 (expediente) y 18 (archivo) reales | Ver los documentos del folio con su resultado IA y solo si es tuyo | `Pruebas/FlujoB/B4_Pruebas_Expediente.sql`: conteos en 0; folio ajeno y documento ajeno responden su mensaje | ✅ probada en desa (2026-12-18) |
+| B.4.3 | 19 real: datos capturados, con *CURP capturada* también en *INE Anv - Datos* | Comparar lo capturado contra el documento, incluida la CURP cuando es el motivo del rechazo | Coincide con `SELECT` directo (bloques 3f y 3g del script de la B.4.2); abrir *INE Anv - Datos* en el portal | ✅ probada en desa (2026-12-18) |
+| B.4.4 | 20 real: valida (un apoyo no se evalúa); en una transacción con el folio bloqueado, la evaluación y marca anteriores quedan `Vigente = 0`, inserta las nuevas, *Pendiente* pasa a *En revisión* con su bitácora (D4, D5) | Registrar el juicio del calibrador por documento | `Pruebas/FlujoB/B4_Pruebas_Evaluacion.sql` (deshace lo que escribe) y guardar desde el portal | ✅ probada en desa (2026-12-18) |
+| B.7 | Rotar imágenes en el visor: 90° a cada lado en principal y apoyos; se recuerda mientras el folio está abierto; no cambia el archivo; sin PDF ni video. Solo front (`visor-documento`) | Revisar tomas que llegan de lado | Girar una INE o foto tomada de lado; el zoom sigue funcionando | ✅ probada en el portal (2026-12-18) |
+| B.5 | Pruebas del flujo en desa | Revisión documental funcionando con datos reales | Pruebas de salida y recorrido (`Docs/Flujo_RevisionDocumental/`) | ✅ recorrido completo en desa (2026-12-18) |
 | B.6 ∥ | Corregir `PantallaIAEnum.FORMATO_ENROLAMIENTO` de 26 a 28 en `fcw-tramites`, después de buscar todos sus usos en front, API y SPs. Cambia el comportamiento: UEAP empieza a registrar el Enrolamiento en la IA | Que los folios UEAP nuevos traigan su Enrolamiento (P-33) | Un trámite UEAP nuevo, capturado en desa, guarda el Enrolamiento en la pantalla 28 y la captura termina igual que antes | ⬜ |
 
 **Pruebas de salida (lógica real):**
-- [ ] El calibrador solo ve sus folios; los coordinadores, todos; filtros y paginación coinciden con SQL.
-- [ ] La lista de documentos coincide con las pantallas del folio en `tbl_ValidacionIA`.
-- [ ] Incorrecto sin hallazgo ni marca no se guarda (DEC-A04); volver a guardar reemplaza la evaluación vigente y deja historial.
-- [ ] El estatus cambia a *En revisión* en la bandeja.
-- [ ] Un folio de cada tipo muestra todos sus documentos; no hay opción de descarga; un video grande se reproduce sin subir la memoria del API.
+- [x] El calibrador solo ve sus folios; los coordinadores, todos; filtros y paginación coinciden con SQL.
+- [x] La lista de documentos coincide con las pantallas del folio en `tbl_ValidacionIA`.
+- [x] Incorrecto sin hallazgo ni marca no se guarda (DEC-A04); volver a guardar reemplaza la evaluación vigente y deja historial.
+- [x] El estatus cambia a *En revisión* en la bandeja.
+- [x] Un folio de cada tipo muestra todos sus documentos; no hay opción de descarga; un video grande se reproduce sin subir la memoria del API.
 
 **Recorrido de cierre:** con un folio real, del clic en *Auditar expediente* a la evaluación guardada.
 
