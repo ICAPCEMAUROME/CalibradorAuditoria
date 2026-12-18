@@ -131,14 +131,40 @@ Notas:
 - Lista = documentos de las pantallas con registro en `tbl_ValidacionIA` para el folio (P-28) que estén en el mapeo de abajo; la 26 y la 29 no cuentan (P-33). Una pantalla puede traer varios documentos (§10.B): la 4 son dos y la 7 son tres. Contador "n de m": m = número de documentos.
 - **Confirmado por el dev (2026-12-14):** lo que no se envió a la IA no sale en la lista ni en el contador. Los documentos de datos (CURP Datos, INE Anv - Datos) salen cuando se analizó su pantalla.
 - **Apoyos del visor:** la INE y la fotografía se muestran junto al documento aunque la IA no las haya analizado, si existen en el expediente; sin ellas no hay contra qué comparar. No suman al contador. Se programa en la B.4: el RS4 de `Sps_ExpedienteAuditoria` y el permiso de `Sps_ArchivoExpediente` deben aceptarlas.
-- **Resultado y diagnóstico de cada documento (P-36, 2026-12-14).** Se toma el último registro de la pantalla (§4.2):
-  - Pantalla aceptada (2): todos sus documentos salen *Aceptado*, *Sin observaciones*.
-  - Pantalla rechazada (4 o 5) con un solo documento (16, 17, 18, 19): *Rechazado* con el diagnóstico de la pantalla.
-  - Pantalla rechazada 4 o 7, que agrupan varios: cada uno lleva el suyo.
-    - **Imagen** (Constancia CURP `58`, INE Anverso `081`, INE Reverso `082`): `Valido` y `Diagnostico` de su renglón en `tbl_ValidacionIAResultado`, por `DocumentoAnalizado`.
-    - **Datos** (CURP Datos, INE Anv - Datos): no tienen registro propio. Se extrae la comparación de `ISpu_EvaluarResultado` (capturado contra `tbl_DetalleValidacionCurp` o `tbl_DetalleValidacionIdentificacion` `081`): *Rechazado* si algún campo difiere, y el diagnóstico lista las diferencias. No se llama ni se modifica ese SP.
-  - Si la pantalla está rechazada y ninguna de sus partes sale rechazada, el rechazo se pone en las imágenes con el diagnóstico de la pantalla: un folio *Rechazado* siempre muestra al menos un documento rechazado.
-  - El detalle se presenta en pseudocódigo en la B.4, con folios reales de los dos casos.
+- **Apoyos (D3, 2026-12-18):** se listan siempre que su documento principal esté en la lista, sin consultar Documental; si el archivo no existe, el visor pinta *No se encontró el archivo.*
+- **Resultado y diagnóstico de cada documento (P-36, 2026-12-14; pseudocódigo de la B.4.1 con VoBo, 2026-12-18).** Vive en `Calibrador.Fn_DocumentosFolio` (D1), que usan los SPs del expediente:
+```
+para cada documento del catálogo cuya pantalla tiene registro en el folio:
+  p = último registro de la pantalla (mayor IdValidacionIA, §4.2)
+
+  si p.estado = 2                → Aceptado, 'Sin observaciones'
+  si no, si la pantalla no es 4 ni 7
+                                 → Rechazado, p.Diagnostico
+  si no, si es imagen (58, 081, 082)
+                                 r = último renglón de tbl_ValidacionIAResultado de p con esa DocumentoAnalizado
+                                 Rechazado solo si r.Valido = 0, con r.Diagnostico
+  si no (documento de datos)     Rechazado solo si p.Diagnostico es 'Los datos contienen inconsistencias. Detalle: …'
+                                 CON texto después (D2), o
+                                 'Aviso: Inconsistencia en CURP capturado…' (dev, 2026-12-18), con p.Diagnostico
+  lo que no salió rechazado      → Aceptado, 'Sin observaciones'
+
+respaldo, por pantalla 4 o 7 con estado distinto de 2:
+  si ninguna de sus partes salió rechazada → sus imágenes quedan Rechazado con p.Diagnostico;
+  si p.Diagnostico es el de 'Detalle:' sin texto, con r.Diagnostico
+diagnóstico vacío → 'Sin diagnóstico de la IA'
+```
+  - **D2:** la comparación de datos no se rehace: `ISpu_EvaluarResultado` ya la dejó escrita en `Diagnostico`. Sin detalle cuando el rechazo fue de imagen (pantalla 4: captura, iluminación, documento válido) o solo de género en la INE; esos casos los cubren las imágenes o el respaldo.
+  - Estados 1, 3 o sin estado no llegan a una muestra (§4.2); si un folio se reevaluara después, se muestran como rechazo, nunca como *Aceptado*.
+  - **Ejemplo** (desa, folio `2260002161`, rechazado definitivo en las pantallas 4 y 7):
+
+| Documento | Resultado | Por qué |
+|---|---|---|
+| Constancia CURP | Aceptado | Su renglón `58` es válido; los datos sí difieren, así que no aplica el respaldo |
+| CURP Datos | Rechazado | El diagnóstico de la pantalla 4 trae *Detalle:* con las diferencias |
+| INE Anverso y Reverso | Aceptado | Sus renglones `081` y `082` son válidos |
+| INE Anv - Datos | Rechazado | *Aviso: Inconsistencia en CURP capturado*: el error es del dato |
+
+  - Censo en desa (2026-12-18): 127 folios con la pantalla 4 rechazada y 89 con la 7; la mayoría trae un diagnóstico distinto de *Detalle:*. Claves confirmadas: `58`, `081`, `082`.
 - Datos capturados vs. extraídos (plantilla DATOS): mismas fuentes que `ISpu_EvaluarResultado`:
   - pantalla 4 (CURP): datos particulares vs. detalle CURP;
   - pantalla 7 (INE): datos particulares + CURP vs. `tbl_DetalleValidacionIdentificacion`, documento `081`;
@@ -827,18 +853,18 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | Documento | Campos del mockup |
 |---|---|
 | CURP Datos | Nombre(s), Apellido Paterno, Apellido Materno, Fecha Nacimiento (`aaaa/mm/dd`), Género, CURP capturada |
-| INE Anv - Datos | Los mismos, sin CURP |
+| INE Anv - Datos | Los mismos, con CURP capturada (dev, 2026-12-18: el rechazo de la INE puede ser por la CURP; el mockup no la trae). |
 | Com Dom - Datos | Estado, Municipio, Código Postal, Colonia, Calle, No. Ext, No. Int |
 
 - **Lógica real (B.4):** solo lo **capturado**, de las fuentes de §4.3: es lo que pinta el mockup. Lo extraído por la IA se usa en la comparación y sus diferencias se leen en el Diagnóstico IA del expediente.
-- **Ejemplo:** persona ficticia. Otros documentos: sin filas.
+- **Fuentes (B.4.3):** nombre y fecha de los datos particulares (sin fecha, la de la CURP); género, la letra 11 de la CURP en `tbl_Genero`, como lo compara la IA; domicilio de `ValidacionIA.tbl_Domicilio` del último registro de la 17 o, si no hay, el de la solicitud. Otros documentos: sin filas.
 
 #### `Calibrador.Spi_EvaluacionDocumento`
 - **Parámetros:** `@p_Nomina`, `@p_IdMuestraFolio INT`, `@p_IdDocumentoExpediente TINYINT`, `@p_ResultadoRevision BIT`, `@p_IdTipoHallazgo SMALLINT = NULL`, `@p_ComentarioHallazgo VARCHAR(500) = NULL`, `@p_MarcaRiesgo BIT = 0`, `@p_IdObservacionMarcaje TINYINT = NULL`.
 - **Validaciones, en orden:** las tres del archivo · *Finalizado* → *El folio ya está finalizado. Solo se puede consultar.* · sin resultado → *Selecciona el resultado de revisión.* · Incorrecto sin hallazgo ni marca (DEC-A04) → *Selecciona un tipo de hallazgo o marca al asesor como riesgo.* · hallazgo fuera de catálogo → *El tipo de hallazgo no es válido.* · marca sin observación → *Selecciona la observación del marcaje.* · observación fuera de catálogo → *La observación del marcaje no es válida.* Con Correcto se ignoran hallazgo, comentario y marca.
 - **RS2 (una fila):** `SiguienteIdDocumento TINYINT`: el siguiente *Pendiente* en el orden de la lista, y si ya no hay adelante, el primero; `NULL` si no queda ninguno (el front se queda en el actual).
 - **Éxito:** *Evaluación guardada.*
-- **Lógica real (B.4):** en una transacción, la evaluación vigente del documento y su marca pasan a `Vigente = 0`; inserta la nueva y, si aplica, su marca; con la primera evaluación el folio pasa a *En revisión* (P-22). Un renglón `EVALUAR` en la bitácora.
+- **Lógica real (B.4):** en una transacción, la evaluación vigente del documento y su marca pasan a `Vigente = 0`; inserta la nueva y, si aplica, su marca; si el folio está *Pendiente* pasa a *En revisión* (P-22), incluido el reabierto, que conserva sus evaluaciones (D5). `EVALUAR` se escribe en la bitácora solo cuando cambia el estatus (D4): el historial de evaluaciones ya queda en `tbl_EvaluacionDocumento`.
 
 **Cambios respecto al DT en este flujo:**
 
@@ -856,6 +882,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 **Entrega de archivos (con VoBo, 2026-12-14):**
 - **API:** `/archivo` responde el binario (no base64), por partes cuando el navegador lo pide, para que el video empiece pronto y se pueda adelantar. 404 si no existe o la persona no puede verlo; 500 si falla el SP o el share, con el detalle en el log. `Cache-Control: no-store`: no queda copia en el disco.
 - **Front (B.3):** imágenes y PDF se bajan como `blob` y se guardan en memoria mientras el folio está abierto; el video usa la URL directa. Al abrir un documento se adelanta la descarga del siguiente pendiente, salvo el video. Reproductor del navegador sin descarga; PDF con `ngx-extended-pdf-viewer`, cargado al abrir el primero.
+- **Rotar imágenes (B.7, pedido del dev 2026-12-18):** en cada imagen del visor, girar 90° a la izquierda o a la derecha, conservando el zoom. El giro se recuerda por archivo mientras el folio está abierto; no se guarda ni cambia el archivo. Sin PDF ni video. No cambia contrato, API ni BD. El front genera en memoria la imagen girada (así el zoom y el arrastre funcionan igual).
 - **Por comprobar:** que un `.webm` se pueda adelantar (suelen no traer la duración).
 
 **Scripts:** 17 `Sps_ExpedienteAuditoria`, 18 `Sps_ArchivoExpediente`, 19 `Sps_DatosCapturadosDocumento`, 20 `Spi_EvaluacionDocumento`, cada uno con su rollback.
@@ -1084,3 +1111,8 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.31 | 2026-12-17 | §6 reescrita: pseudocódigo de la generación de la muestra con ejemplos (A.4.3), propuesto para VoBo |
 | 0.32 | 2026-12-17 | §10.A: los folios se asignan solo a calibradores, perfil 31 (P-42); cambia el mensaje de la nómina inválida |
 | 0.33 | 2026-12-17 | DEC-A20: los indicadores y la configuración ya no cuentan los folios excluidos (AP con riesgo, PROCESAR, ya muestreados); cambia lo que dice el DT (B1) |
+| 0.34 | 2026-12-18 | §4.3: pseudocódigo del resultado y diagnóstico por documento (B.4.1). VoBo de D1 a D5: función `Fn_DocumentosFolio`, datos leídos del diagnóstico de la IA, apoyos siempre listados, `EVALUAR` solo al cambiar el estatus, el folio reabierto vuelve a *En revisión* |
+| 0.35 | 2026-12-18 | §4.3 con VoBo y ejemplo de desa. B.4.2: script 28 `Fn_DocumentosFolio` (devuelve la lista y los apoyos, columna `EnLista`); 17 y 18 con datos reales. El encabezado muestra la sucursal como viene en el catálogo (mayúsculas) |
+| 0.36 | 2026-12-18 | §4.3: el aviso de CURP capturada rechaza el documento de datos, no las imágenes. §10.B: fuentes de los datos capturados (B.4.3) |
+| 0.37 | 2026-12-18 | §10.B: CURP capturada en *INE Anv - Datos* y rotación de imágenes en el visor (B.7), propuestas en el plan |
+| 0.38 | 2026-12-18 | B.4.4 (script 20 real), CURP en *INE Anv - Datos* y rotación de imágenes (B.7), escritos |

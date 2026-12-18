@@ -30,15 +30,14 @@ AS
 					  Con Correcto se ignoran hallazgo, comentario y marca.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 SiguienteIdDocumento: el siguiente Pendiente de la lista y, si ya no
 					  hay adelante, el primero; NULL si no queda ninguno (solo con éxito).
-	Esqueleto (B.1)	: permiso, catálogos y validaciones reales; NO ESCRIBE y su mensaje de éxito termina en [EJEMPLO].
-					  Los pendientes salen de los folios de ejemplo de Sps_ExpedienteAuditoria.
-					  En la B.4, en una transacción: la evaluación vigente del documento y su marca pasan a Vigente = 0,
-					  inserta en Calibrador.tbl_EvaluacionDocumento y, si aplica, en tbl_MarcajeFolio; con la primera
-					  evaluación el folio pasa a En revisión; renglón EVALUAR en la bitácora.
+	Reglas			: folio de Calibrador.tbl_MuestraFolio; solo se evalúan documentos de la lista (Fn_DocumentosFolio). En
+					  una transacción y con el folio bloqueado: la evaluación vigente del documento y su marca pasan a
+					  Vigente = 0 (historial), se insertan las nuevas y un folio Pendiente, también el reabierto, pasa a
+					  En revisión con su renglón EVALUAR en la bitácora (solo cuando cambia el estatus).
 
 	Ejemplos
-		EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = 123456, @p_IdMuestraFolio = 32, @p_IdDocumentoExpediente = 1, @p_ResultadoRevision = 1;
-		EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = 123456, @p_IdMuestraFolio = 32, @p_IdDocumentoExpediente = 9, @p_ResultadoRevision = 0,
+		EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = 123456, @p_IdMuestraFolio = 103, @p_IdDocumentoExpediente = 1, @p_ResultadoRevision = 1;
+		EXEC [Calibrador].[Spi_EvaluacionDocumento] @p_Nomina = 123456, @p_IdMuestraFolio = 103, @p_IdDocumentoExpediente = 2, @p_ResultadoRevision = 0,
 			@p_MarcaRiesgo = 1, @p_IdObservacionMarcaje = 3;
 
 	CONS	AUTOR					FECHA			MODIFICACION
@@ -46,6 +45,7 @@ AS
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea B.1).
 	0002	Mauro Mendez			2026-12-14		Ejemplo: los folios pares salen sin Enrolamiento (documento que la IA no analizó).
 	0003	Mauro Mendez			2026-12-14		Ejemplo: del 60 al 65 ya no hay documentos pendientes (tarea C.1).
+	0004	Mauro Mendez			2026-12-18		Guarda de verdad (tarea B.4.4). Mismas columnas.
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -56,24 +56,26 @@ BEGIN
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@VerTodosLosFolios		BIT				= 0,
 		@PuedeAuditar			BIT				= 0,
+		@RegistroTraspasoId		INT,
 		@IdEstatusAuditoria		TINYINT,
+		@IdEvaluacion			INT,
 		@NominaAsignado			INT,
 		@OrdenActual			TINYINT,
 		@SiguienteIdDocumento	TINYINT;
 
 	DECLARE @Documentos TABLE (
 		IdDocumentoExpediente	TINYINT PRIMARY KEY,
-		Orden					TINYINT,
-		Pendiente				BIT
+		Orden					TINYINT
 	);
 
 	IF @p_IdTipoHallazgo = 0			SET @p_IdTipoHallazgo = NULL;
 	IF @p_IdObservacionMarcaje = 0		SET @p_IdObservacionMarcaje = NULL;
 	SET @p_MarcaRiesgo = ISNULL(@p_MarcaRiesgo, 0);
+	SET @p_ComentarioHallazgo = NULLIF(LTRIM(RTRIM(@p_ComentarioHallazgo)), '');
 
 	BEGIN TRY
 		------------------------------------------------------------------------------------------------------------------
-		-- 1. PERMISO Y FOLIO (ejemplo: misma regla que la bandeja; B.4: Calibrador.tbl_MuestraFolio)
+		-- 1. PERMISO Y FOLIO
 		------------------------------------------------------------------------------------------------------------------
 		SELECT @VerTodosLosFolios = VerTodosLosFolios, @PuedeAuditar = PuedeAuditar
 		FROM [Calibrador].[Fn_PermisosAuditoria](@p_Nomina);
@@ -81,14 +83,12 @@ BEGIN
 		IF @PuedeAuditar = 0
 			SELECT @Ejecucion = 0, @Mensaje = 'Tu perfil no permite auditar folios.';
 
-		IF @Ejecucion = 1 AND @p_IdMuestraFolio BETWEEN 1 AND 80
-			SELECT
-				@IdEstatusAuditoria	= CASE WHEN @p_IdMuestraFolio <= 50 THEN 1 WHEN @p_IdMuestraFolio <= 65 THEN 2 ELSE 3 END,
-				@NominaAsignado		= CASE WHEN @p_IdMuestraFolio <= 30 THEN NULL
-										WHEN @p_IdMuestraFolio % 4 = 0 THEN @p_Nomina
-										ELSE 999990 + @p_IdMuestraFolio % 4 END;
+		IF @Ejecucion = 1
+			SELECT @RegistroTraspasoId = RegistroTraspasoId, @NominaAsignado = NominaAsignado, @IdEstatusAuditoria = IdEstatusAuditoria
+			FROM [Calibrador].[tbl_MuestraFolio]
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
 
-		IF @Ejecucion = 1 AND (@IdEstatusAuditoria IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
+		IF @Ejecucion = 1 AND (@RegistroTraspasoId IS NULL OR (@VerTodosLosFolios = 0 AND ISNULL(@NominaAsignado, 0) <> @p_Nomina))
 			SELECT @Ejecucion = 0, @Mensaje = 'El folio no existe o no está asignado a ti.';
 
 		------------------------------------------------------------------------------------------------------------------
@@ -96,16 +96,10 @@ BEGIN
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
 		BEGIN
-			INSERT INTO @Documentos (IdDocumentoExpediente, Orden, Pendiente)
-			SELECT IdDocumentoExpediente, Orden, CASE WHEN @IdEstatusAuditoria = 1 THEN 1 ELSE 0 END
-			FROM [Calibrador].[tbl_CatDocumentoExpediente] WITH (NOLOCK)
-			WHERE NOT (@p_IdMuestraFolio % 2 = 0 AND IdDocumentoExpediente = 14);
-
-			-- Ejemplo: del 51 al 59 solo falta el último documento; del 60 al 65, ninguno
-			IF @p_IdMuestraFolio BETWEEN 51 AND 59
-				UPDATE @Documentos
-				SET Pendiente = 1
-				WHERE IdDocumentoExpediente = (SELECT MAX(IdDocumentoExpediente) FROM @Documentos);
+			INSERT INTO @Documentos (IdDocumentoExpediente, Orden)
+			SELECT IdDocumentoExpediente, Orden
+			FROM [Calibrador].[Fn_DocumentosFolio](@RegistroTraspasoId)
+			WHERE EnLista = 1;
 
 			SELECT @OrdenActual = Orden
 			FROM @Documentos
@@ -139,20 +133,92 @@ BEGIN
 		END
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 3. GUARDAR (B.4: evaluación, marca, estatus del folio y bitácora) Y SIGUIENTE PENDIENTE
+		-- 3. GUARDAR
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
 		BEGIN
-			SELECT TOP 1 @SiguienteIdDocumento = IdDocumentoExpediente
-			FROM @Documentos
-			WHERE Pendiente = 1
-				AND IdDocumentoExpediente <> @p_IdDocumentoExpediente
-			ORDER BY CASE WHEN Orden > @OrdenActual THEN 0 ELSE 1 END, Orden;
+			BEGIN TRANSACTION;
 
-			SET @Mensaje = 'Evaluación guardada. [EJEMPLO]';
+			-- El bloqueo del folio pone en fila dos guardados a la vez; el estatus se vuelve a leer ya bloqueado
+			SELECT @IdEstatusAuditoria = IdEstatusAuditoria
+			FROM [Calibrador].[tbl_MuestraFolio] WITH (UPDLOCK, HOLDLOCK)
+			WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+			IF @IdEstatusAuditoria = 3
+				SELECT @Ejecucion = 0, @Mensaje = 'El folio ya está finalizado. Solo se puede consultar.';
+
+			IF @Ejecucion = 1
+			BEGIN
+				UPDATE m
+				SET Vigente = 0
+				FROM [Calibrador].[tbl_MarcajeFolio] m
+				INNER JOIN [Calibrador].[tbl_EvaluacionDocumento] e
+					ON e.IdEvaluacionDocumento = m.IdEvaluacionDocumento
+				WHERE e.IdMuestraFolio = @p_IdMuestraFolio
+					AND e.IdDocumentoExpediente = @p_IdDocumentoExpediente
+					AND e.Vigente = 1
+					AND m.Vigente = 1;
+
+				UPDATE [Calibrador].[tbl_EvaluacionDocumento]
+				SET Vigente = 0
+				WHERE IdMuestraFolio = @p_IdMuestraFolio
+					AND IdDocumentoExpediente = @p_IdDocumentoExpediente
+					AND Vigente = 1;
+
+				-- Con Correcto no se guarda hallazgo, comentario ni marca
+				INSERT INTO [Calibrador].[tbl_EvaluacionDocumento]
+					(IdMuestraFolio, IdDocumentoExpediente, ResultadoRevision, IdTipoHallazgo, ComentarioHallazgo, MarcaRiesgo, NominaEvalua)
+				VALUES (
+					@p_IdMuestraFolio,
+					@p_IdDocumentoExpediente,
+					@p_ResultadoRevision,
+					CASE WHEN @p_ResultadoRevision = 0 THEN @p_IdTipoHallazgo END,
+					CASE WHEN @p_ResultadoRevision = 0 THEN @p_ComentarioHallazgo END,
+					CASE WHEN @p_ResultadoRevision = 0 THEN @p_MarcaRiesgo ELSE 0 END,
+					@p_Nomina
+				);
+
+				SET @IdEvaluacion = SCOPE_IDENTITY();
+
+				IF @p_ResultadoRevision = 0 AND @p_MarcaRiesgo = 1
+					INSERT INTO [Calibrador].[tbl_MarcajeFolio] (IdMuestraFolio, IdEvaluacionDocumento, IdObservacionMarcaje, NominaRegistra)
+					VALUES (@p_IdMuestraFolio, @IdEvaluacion, @p_IdObservacionMarcaje, @p_Nomina);
+
+				IF @IdEstatusAuditoria = 1
+				BEGIN
+					UPDATE [Calibrador].[tbl_MuestraFolio]
+					SET IdEstatusAuditoria = 2
+					WHERE IdMuestraFolio = @p_IdMuestraFolio;
+
+					INSERT INTO [Calibrador].[tbl_BitacoraEstatusFolio] (IdMuestraFolio, Accion, IdEstatusAnterior, IdEstatusNuevo, Nomina)
+					VALUES (@p_IdMuestraFolio, 'EVALUAR', 1, 2, @p_Nomina);
+				END
+			END
+
+			COMMIT TRANSACTION;
+
+			-- Siguiente documento sin evaluación: hacia adelante y, si no hay, desde el principio
+			IF @Ejecucion = 1
+			BEGIN
+				SELECT TOP 1 @SiguienteIdDocumento = d.IdDocumentoExpediente
+				FROM @Documentos d
+				WHERE d.IdDocumentoExpediente <> @p_IdDocumentoExpediente
+					AND NOT EXISTS (
+						SELECT 1 FROM [Calibrador].[tbl_EvaluacionDocumento] e
+						WHERE e.IdMuestraFolio = @p_IdMuestraFolio
+							AND e.IdDocumentoExpediente = d.IdDocumentoExpediente
+							AND e.Vigente = 1
+					)
+				ORDER BY CASE WHEN d.Orden > @OrdenActual THEN 0 ELSE 1 END, d.Orden;
+
+				SET @Mensaje = 'Evaluación guardada.';
+			END
 		END
 	END TRY
 	BEGIN CATCH
+		IF XACT_STATE() <> 0
+			ROLLBACK TRANSACTION;
+
 		SET @Ejecucion = 0;
 		SET @Mensaje = '[Calibrador].[Spi_EvaluacionDocumento] ERROR: ' + ERROR_MESSAGE() + ' En línea ' + CONVERT(VARCHAR(10), ERROR_LINE());
 	END CATCH
