@@ -89,6 +89,7 @@ Liberacion/
 | `pages/expediente-page` (Finalizar auditoría con confirmación y regreso a la bandeja; se espera mientras haya un Sí sin guardar), `ui/comparacion-evidencia` (avisa el Sí sin guardar), `ui/tabla-folios`, `pages/generacion-muestreo-page` y `pages/muestreo-diario-page` (Reabrir con confirmación) y `expediente.service.ts` (finalizar y reabrir) | MODIFICADO | C.3.2 | ✅ probado en desa (2026-12-14) |
 | `features/reporte-auditorias`: `data-access` (modelos y servicio), `ui/filtros-reporte-auditorias`, `ui/tabla-reporte-auditorias` y `pages/reporte-auditorias-page` (HU-08) | NUEVO | D.3 | ✅ probado (2026-12-15) |
 | `calibrador.routes.ts` (ruta `reporte-detallado/reporte-auditorias`), `reporte-detallado-contenedor` (botón *Reporte de auditorías* solo con `verReporteAuditorias`) y `generacion-muestreo-page` (*Ver Reporte de Auditorías* con `puedeVerReporte`) | MODIFICADO | D.3 | ✅ probado (2026-12-15) |
+| `apps/fcw-tramites`: `tramites/constants/validacion-ia.constants.ts` (Enrolamiento: pantalla 26 → 28) | MODIFICADO | B.6 | Escrito, pendiente de probar |
 
 ## Historial
 | Fecha | Cambio | Tarea |
