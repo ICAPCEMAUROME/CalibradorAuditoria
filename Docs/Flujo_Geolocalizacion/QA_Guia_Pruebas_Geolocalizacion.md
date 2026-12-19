@@ -25,8 +25,8 @@ Una muestra generada y asignada (`QA_Guia_Pruebas_RevisionDocumental.md`, seccio
 
 | # | Pasos | Resultado esperado | ✔ |
 |---|---|---|---|
-| M-01 | Abrir *Geolocalización* con la clave puesta | Mapa con el domicilio (verde), su círculo de 200 m y la captura (roja si coincide, gris si no), con *A N m del domicilio* | |
-| M-02 | Elegir una fila lejana, una cercana y la *Constancia CURP* | Los puntos se mueven sin recargar el mapa; en la CURP se enciman y dice *A 0 m* | |
+| M-01 | Abrir *Geolocalización* con la clave puesta | Mapa con las etiquetas *Domicilio AP* (naranja) y *Evidencia* (verde) unidas por una línea naranja punteada, el círculo de 200 m y *A N m del domicilio* | |
+| M-02 | Elegir una fila lejana, una cercana y la *Constancia CURP* | Los puntos se mueven sin recargar el mapa; en la CURP una etiqueta queda arriba del punto y otra abajo, sin taparse, y dice *A 0 m* | |
 | M-03 | Elegir un documento sin captura | Solo el domicilio y sin distancia | |
 | M-04 | Folio sin domicilio registrado | Solo la captura, sin círculo; si tampoco hay captura, *Sin coordenadas que mostrar.* | |
 | M-05 | Clave vacía y después una inventada | *El mapa no está configurado.* y *Google rechazó la clave del mapa.*; se puede marcar y finalizar | |

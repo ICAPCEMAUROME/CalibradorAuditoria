@@ -156,3 +156,5 @@ En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 | 2026-12-18 | C.4.4 ejecutada y probada en desa; C.5, recorrido del flujo C en el portal (`Docs/Flujo_Geolocalizacion/`). Se marcan 10, 12 y 27, probados el 2026-12-17 | C.4.4, C.5 |
 | 2026-12-18 | C.6.2: mapa de la evidencia (front) y los dos campos de distancia y tolerancia (API). Escrito, pendiente de compilar y probar | C.6.2 |
 | 2026-12-18 | C.6.2 compilada y probada en desa por el dev: flujo C cerrado | C.6 |
+| 2026-12-18 | Mapa como el Figma: etiquetas *Domicilio AP* y *Evidencia* y línea punteada (`mapa-evidencia.component.ts`). Escrito, pendiente de probar | C.6 |
+| 2026-12-18 | Etiquetas y línea punteada del mapa probadas en desa por el dev. C.6 completa | C.6 |
