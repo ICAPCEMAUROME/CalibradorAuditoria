@@ -8,7 +8,6 @@ Las da seguimiento el dev junto con el arquitecto.
 | ID | Pregunta | Quién responde | Bloquea | Mientras tanto |
 |---|---|---|---|---|
 | P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | La liberación (ya no frena la C.4) | Provisional desde el 2026-12-18: el domicilio es la coordenada de la Constancia CURP del folio (`Fn_DomicilioAP`, esa fila siempre coincide) y la tolerancia 200 m (`AUD_GEO_TOLERANCIA_METROS`). Si el domicilio llega como texto, habrá que geocodificarlo y guardarlo |
-| P-39 | Se usará Google Maps (dev, 2026-12-15); su jefe comparte la información. Proyecto de GCP creado, solo con Maps JavaScript API (dev, 2026-12-18). Falta: responsable, claves de desa y producción limitadas por sitio, Map ID, límite de uso, salida a internet y visto bueno de datos personales | Dev con su jefe | Tarea C.6 (solo el mapa) | — |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-25 | Visor sin descarga: ¿basta con quitar botones y menú contextual? | Analista funcional | No | Así |
 | P-26 | Revisar el Figma contra las pantallas al llegar al front | Dev | No | Se revisa en cada fase de front |
@@ -84,3 +83,4 @@ Las da seguimiento el dev junto con el arquitecto.
 | P-40 | Solo cuentan los rechazos definitivos: un folio recuperado o recapturado que termina aceptado es aceptado (Carolina Mtz, Soluciones). Confirma DEC-A01 | 2026-12-16 | §4.2 |
 | P-42 | Los folios se asignan solo a calibradores (perfil 31). La HU-04 habla solo de calibradores; la presentación y la estimación (B8) hablaban de coordinadores y calibradores. Decisión del dev; sin confirmar con Soluciones | 2026-12-17 | §10.A |
 | P-41 | Los folios cancelados por la IA (primer intento o recapturas agotadas) entran como Rechazados; con expediente incompleto se muestra lo capturado hasta entonces | 2026-12-16 | DEC-A19 |
+| P-39 | Google Maps. La cuenta la paga la empresa y los datos personales están aprobados (dev, 2026-12-18). Claves de desa y producción y Map ID creados. Las claves no se commitean: se ponen en `libs/environments` al compilar. Falta comprobar la salida a internet desde Operaciones (se ve al probar el mapa) | 2026-12-18 | DEC-A09 |

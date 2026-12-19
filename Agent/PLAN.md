@@ -1,6 +1,6 @@
 # PLAN: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.12 (2026-12-18). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
+Versión 0.13 (2026-12-18). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
 
 ## Cómo trabajamos
 
@@ -39,7 +39,7 @@ Versión 0.12 (2026-12-18). Las reglas viven en `SPEC.md`; aquí están el orden
 | 1 | Base de datos | Tablas, catálogos, parámetros y perfiles en desa; la regla del resultado IA comprobada con folios reales | Todas | Historia "Base de datos" | — | ✅ |
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
-| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-39 (solo C.6); P-10 antes de liberar | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ⬜ |
+| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 antes de liberar | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ✅ (2026-12-18) |
 | 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica ⬜ |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
 
@@ -135,7 +135,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 ---
 
 ## Fase 2C: Geolocalización y cierre
-**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** P-39 frena solo la C.6. La P-10 ya no frena la C.4: domicilio y tolerancia son provisionales (plan en `PLAN_C4.md`) y se cambian en BD antes de liberar.
+**Logra:** comparar dónde se capturó cada documento contra el domicilio del AP, marcar riesgo, y finalizar o reabrir el folio. **Cubre:** HU-07 y Reabrir de HU-04. **Jira:** Historia "Geolocalización y cierre" (sugerida). **Bloqueo:** ninguno (P-39 resuelta). La P-10 ya no frena la C.4: domicilio y tolerancia son provisionales (plan en `PLAN_C4.md`) y se cambian en BD antes de liberar.
 
 | # | Subtarea | Qué logra | Cómo se prueba | Estado |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | C.3 | Tabla de coordenadas, tarjetas de la evidencia y del domicilio, lugar reservado para el mapa (C.6), respuesta Sí/No, botón Finalizar (regresa a la bandeja), solo lectura y Reabrir para Administrador y Coordinador A | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-07, sin el mapa | ✅ probada (2026-12-14); el mapa va en la C.6 |
 | C.4 | Lógica real: cerrar P-10 (domicilio del AP y tolerancia) y agregar su parámetro; geolocalización y marcaje (fuentes de SPEC §4.8); finalizar y reabrir | Detectar documentos capturados lejos del domicilio y cerrar el ciclo del folio | Pruebas de salida de abajo | ✅ C.4.1 a C.4.5 en desa (2026-12-18). Domicilio y tolerancia provisionales (P-10) |
 | C.5 | Pruebas del flujo en desa | Ciclo del folio completo con datos reales | Pruebas de salida y recorrido (`Docs/Flujo_Geolocalizacion/`) | ✅ recorrido completo en desa (2026-12-18) |
-| C.6 | Mapa de la evidencia contra el domicilio del AP, en un componente aparte (`mapa-evidencia`) que recibe los dos puntos: cambiar de proveedor solo toca ese componente. Con Google Maps (decidido por el dev, 2026-12-15). Se hace en cuanto el jefe del dev comparta los datos de P-39, sin orden fijo respecto a C.4 y C.5 | Ver en el mapa qué tan lejos se capturó cada documento (HU-07 CA-03) | Al elegir otra fila se mueven los puntos sin volver a cargar el mapa; carga desde un equipo de Operaciones; si el mapa falla, la tabla y las tarjetas siguen funcionando | ⛔ P-39: proyecto de GCP creado (2026-12-18); faltan las claves y el Map ID. Incluye `ToleranciaMetros` y `DistanciaMetros` en el API |
+| C.6 | Mapa de la evidencia contra el domicilio del AP, en un componente aparte (`mapa-evidencia`) que recibe los dos puntos: cambiar de proveedor solo toca ese componente. Con Google Maps (decidido por el dev, 2026-12-15). Se hace en cuanto el jefe del dev comparta los datos de P-39, sin orden fijo respecto a C.4 y C.5 | Ver en el mapa qué tan lejos se capturó cada documento (HU-07 CA-03) | Al elegir otra fila se mueven los puntos sin volver a cargar el mapa; carga desde un equipo de Operaciones; si el mapa falla, la tabla y las tarjetas siguen funcionando | ✅ probada en desa (2026-12-18). Las claves van en `libs/environments` sin commitear |
 
 **Pruebas de salida (lógica real):**
 - [x] Las coordenadas coinciden con la BD (fuentes de SPEC §4.8); la evidencia es la fila seleccionada.
@@ -204,3 +204,4 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | 0.10 | 2026-12-11 | Solo hay desa y producción; reglas de visibilidad con Ids 1, 29, 30 y 31 porque los perfiles existentes difieren entre ambientes (P-35) |
 | 0.11 | 2026-12-11 | El pedido pasa a su carpeta `Pedidos/CalibradorAuditoria`, con repo, MANIFIESTO y numeración de scripts propios desde 01 |
 | 0.12 | 2026-12-18 | Lógica real del flujo C cerrada (C.4 y C.5) con domicilio y tolerancia provisionales; queda el mapa (C.6) |
+| 0.13 | 2026-12-18 | C.6 probada en desa: flujo C cerrado. Sigue la D.4 |

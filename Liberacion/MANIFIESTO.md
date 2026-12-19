@@ -66,6 +66,7 @@ Liberacion/
 | `Controllers/CalibradorReporteAuditoriasController.cs` (`POST consulta` y `POST exportar`, `api/calibrador/reporte-auditorias`) y `.Datos/Repositorios/Calibrador/ReporteAuditoriasRepositorio.cs` (llama a `Calibrador.Sps_ReporteAuditorias`; arma el Excel con ClosedXML) | NUEVO | D.2 | ✅ probado (2026-12-15) |
 | `.Dominio`: `IReporteAuditoriasRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/ReporteAuditorias` | NUEVO | D.2 | ✅ probado (2026-12-15) |
 | `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) | MODIFICADO | D.2 | ✅ probado (2026-12-15) |
+| `.Dominio`, en `Entidades/Calibrador/Expediente`: `GeolocalizacionComparacion` (`ToleranciaMetros`) y `GeolocalizacionDocumento` (`DistanciaMetros`) | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -93,6 +94,15 @@ Liberacion/
 | `features/reporte-auditorias`: `data-access` (modelos y servicio), `ui/filtros-reporte-auditorias`, `ui/tabla-reporte-auditorias` y `pages/reporte-auditorias-page` (HU-08) | NUEVO | D.3 | ✅ probado (2026-12-15) |
 | `calibrador.routes.ts` (ruta `reporte-detallado/reporte-auditorias`), `reporte-detallado-contenedor` (botón *Reporte de auditorías* solo con `verReporteAuditorias`) y `generacion-muestreo-page` (*Ver Reporte de Auditorías* con `puedeVerReporte`) | MODIFICADO | D.3 | ✅ probado (2026-12-15) |
 | `apps/fcw-tramites`: `tramites/constants/validacion-ia.constants.ts` (Enrolamiento: pantalla 26 → 28) | MODIFICADO | B.6 | Escrito, pendiente de probar |
+| `apps/calibrador`, `features/auditoria`: `ui/mapa-evidencia` (mapa con Google Maps y `cargar-google-maps.ts`), `ui/comparacion-evidencia` (le pasa los datos) y `expediente.models.ts` | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
+| `libs/environments` (los 4 `environment*.ts`): `googleMapsApiKey` y `googleMapsMapId`, vacíos en el repo | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
+
+### Claves de Google Maps (en cada liberación)
+1. Poner la clave y el Map ID de producción en `environment.prod.ts`.
+2. Compilar y publicar **`plataforma-comercial-operativa`** junto con `calibrador`: `environment` es compartido entre micro apps y manda el del shell. Publicar solo `calibrador` no lleva la clave.
+3. Dejar los dos campos vacíos antes de cualquier commit.
+
+En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -144,3 +154,5 @@ Liberacion/
 | 2026-12-18 | C.4.3: scripts 29 (tolerancia), 30 (`Fn_CoordenadasFolio`), 31 (`Fn_DomicilioAP`) y 21 con datos reales. Ejecutar en desa en orden: 29, 30, 31, 21. Pruebas en `Pruebas/FlujoC/C4_Pruebas.sql` (no se libera). Escrito, pendiente de ejecutar y probar | C.4.3 |
 | 2026-12-18 | C.4.4: scripts 22 (marcaje), 23 (finalizar) y 24 (reabrir) con datos reales, mismas firmas y columnas. Pruebas en el bloque 3 de `Pruebas/FlujoC/C4_Pruebas.sql`. Escrito, pendiente de ejecutar y probar | C.4.4 |
 | 2026-12-18 | C.4.4 ejecutada y probada en desa; C.5, recorrido del flujo C en el portal (`Docs/Flujo_Geolocalizacion/`). Se marcan 10, 12 y 27, probados el 2026-12-17 | C.4.4, C.5 |
+| 2026-12-18 | C.6.2: mapa de la evidencia (front) y los dos campos de distancia y tolerancia (API). Escrito, pendiente de compilar y probar | C.6.2 |
+| 2026-12-18 | C.6.2 compilada y probada en desa por el dev: flujo C cerrado | C.6 |

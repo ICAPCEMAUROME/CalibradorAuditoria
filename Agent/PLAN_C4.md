@@ -5,7 +5,7 @@
 **Aprobado por el dev el 2026-12-18** (proyecto de GCP, ahorro de costos, D-C1 a D-C3 y tareas). Cada tarea se sigue mostrando antes de escribirla donde así se indica (C.4.2: VoBo del pseudocódigo antes del SQL).
 
 ## Estado (2026-12-18)
-**C.4.1 a C.4.5 y C.5 ✅ en desa. Falta C.6 (mapa).** Las secciones de abajo son el plan como se aprobó. Lo que cambió al construirlo:
+**C.4.1 a C.4.5 y C.5 ✅ en desa. C.6 ✅ en desa. Plan terminado.** Las claves van en `libs/environments` sin commitear y manda el build del shell. Las secciones de abajo son el plan como se aprobó. Lo que cambió al construirlo:
 - La Constancia CURP sale de la bitácora `58` con Geo 2 de respaldo, también para el domicilio dummy (VoBo tras el censo).
 - Función nueva `Fn_CoordenadasFolio` (script 30): la regla vive ahí y `Fn_DomicilioAP` la usa.
 - El script 17 no cambió: ya leía datos reales desde la B.4. `QA_Reiniciar_Muestras.sql` tampoco: ya borraba las marcas.

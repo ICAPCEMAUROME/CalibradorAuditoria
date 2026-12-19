@@ -57,7 +57,7 @@ Versión 0.33 (2026-12-17). Borrador para VoBo del dev.
 | DEC-A06 | Origen: `IdOrigenTramite` 1 o NULL = **APK**; 2 = **UEAP** (UEAP y PCO son lo mismo) | 2026-12-10 |
 | DEC-A07 | Universo: `EstatusId >= 23 AND EstatusId < 90` (concluidos, no cancelados) | 2026-12-10 |
 | DEC-A08 | Mismos Ids de catálogo en todos los ambientes (P-15). Aplica a los catálogos nuevos del pedido; las filas de menú se buscan por URL como en HU-01. Los perfiles nuevos llevan Ids fijos 29 a 31 porque sus nombres no son únicos (§5; VoBo 2026-12-11) | 2026-12-10 |
-| DEC-A09 | Mapa con Google Maps (Maps JavaScript API) si la cuenta de la empresa lo cubre; si no, Leaflet + mosaicos OpenStreetMap. Proveedor por confirmar (P-39); el mapa va en su propia tarea (C.6) y no frena la pantalla. Operaciones tiene salida a internet | 2026-12-10, cambia 2026-12-14 |
+| DEC-A09 | Mapa con Google Maps (Maps JavaScript API), en su propio componente (C.6). Cuenta pagada por la empresa y datos personales aprobados (P-39). Claves restringidas por sitio en `libs/environments`, sin commitear; como `environment` es compartido, manda el valor del build del shell | 2026-12-10, cambia 2026-12-14 y 2026-12-18 |
 | DEC-A10 | Un usuario = un perfil. Perfiles nuevos: Coordinador A, Coordinador B, Calibrador (§5) | 2026-12-10 |
 | DEC-A11 | Datos de prueba: folios existentes en desa; después, folios pedidos a QA | 2026-12-09 |
 | DEC-A12 | Lo cerrado en la sesión de soluciones (ver `PRESENTACION-vs-DT.md`): P-07, P-09, P-17, P-22, P-27; regreso a la bandeja al finalizar; botón de Generación de muestreo **deshabilitado** para Calibrador; botón "Ir a Generación de muestreo" en el reporte | 2026-12-09 |
@@ -1193,3 +1193,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.38 | 2026-12-18 | B.4.4 (script 20 real), CURP en *INE Anv - Datos* y rotación de imágenes (B.7), escritos |
 | 0.39 | 2026-12-18 | §4.8: censo C.4.1; la Constancia CURP pasa a bitácora `58` con Geo 2 de respaldo (VoBo). Pseudocódigo de C.4.2 en §4.8 y §10.C (D-C1 a D-C3), propuesto para VoBo |
 | 0.40 | 2026-12-18 | C.4 implementada y probada en desa (pseudocódigo con VoBo); C.5, recorrido del flujo C en el portal |
+| 0.41 | 2026-12-18 | C.6: mapa de la evidencia con Google Maps, probado en desa; DEC-A09 y P-39 cerradas |

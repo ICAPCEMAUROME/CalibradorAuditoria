@@ -5,7 +5,7 @@ Pedido 26021, tarea C.5. De un expediente a un folio finalizado, reabierto y fin
 **Provisional hasta que se responda la P-10:**
 - El **domicilio del AP** es la coordenada de la Constancia CURP del mismo folio: esa fila siempre sale *Coincide con domicilio*.
 - *Coincide* significa 200 metros o menos.
-- El **mapa** todavía es un recuadro con texto (tarea C.6).
+- El **mapa** (casos M, probado por el dev el 2026-12-18) necesita la clave de Google en `libs/environments`; sin ella dice *El mapa no está configurado.*
 - El *Reporte de auditorías* sigue con datos de ejemplo (flujo D).
 
 ## Antes
@@ -20,6 +20,18 @@ Una muestra generada y asignada (`QA_Guia_Pruebas_RevisionDocumental.md`, seccio
 | C-02 | Revisar la fila *Constancia CURP* | Coincide con el domicilio; si no tiene captura, todas las filas dicen *Sin domicilio registrado* | |
 | C-03 | Un documento sin captura | Fila sin fecha ni coordenadas y *Sin coincidencia* | |
 | C-04 | Elegir otra fila | La tarjeta muestra la captura de ese documento junto al domicilio | |
+
+## Mapa (C.6)
+
+| # | Pasos | Resultado esperado | ✔ |
+|---|---|---|---|
+| M-01 | Abrir *Geolocalización* con la clave puesta | Mapa con el domicilio (verde), su círculo de 200 m y la captura (roja si coincide, gris si no), con *A N m del domicilio* | |
+| M-02 | Elegir una fila lejana, una cercana y la *Constancia CURP* | Los puntos se mueven sin recargar el mapa; en la CURP se enciman y dice *A 0 m* | |
+| M-03 | Elegir un documento sin captura | Solo el domicilio y sin distancia | |
+| M-04 | Folio sin domicilio registrado | Solo la captura, sin círculo; si tampoco hay captura, *Sin coordenadas que mostrar.* | |
+| M-05 | Clave vacía y después una inventada | *El mapa no está configurado.* y *Google rechazó la clave del mapa.*; se puede marcar y finalizar | |
+
+Comparar la distancia con `DistanciaMetros` de `Calibrador.Sps_GeolocalizacionFolio`.
 
 ## 2. Responder y marcar
 
