@@ -214,7 +214,7 @@ Consecuencia (P-34): APK ya registra la 28. Los folios UEAP anteriores a la corr
 
 ### 4.7 Impacto en Consulta general (DEC-A03)
 - *Folio marcado* = `Sí` si se cumple la regla actual (DEC-28: validación documental con `EsSospechoso = 1`, tipos 2 y 3) **o** si el folio tiene una marca vigente de la auditoría.
-- *Observaciones marcaje* = las dos fuentes, sin repetir.
+- *Observaciones marcaje* = las dos fuentes, sin repetir: primero la de la validación documental y luego cada observación de Auditoría (orden del catálogo), separadas por `, `, hasta 500 caracteres (VoBo 2026-12-18). La marca cuenta aunque el folio no esté finalizado, incluido el reabierto.
 - El filtro `@p_FolioMarcado` aplica la misma regla.
 - Es un `ALTER` del SP 02 en producción, con su propio script y un rollback que restaura la versión liberada.
 
@@ -1194,3 +1194,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.39 | 2026-12-18 | §4.8: censo C.4.1; la Constancia CURP pasa a bitácora `58` con Geo 2 de respaldo (VoBo). Pseudocódigo de C.4.2 en §4.8 y §10.C (D-C1 a D-C3), propuesto para VoBo |
 | 0.40 | 2026-12-18 | C.4 implementada y probada en desa (pseudocódigo con VoBo); C.5, recorrido del flujo C en el portal |
 | 0.41 | 2026-12-18 | C.6: mapa de la evidencia con Google Maps, probado en desa; DEC-A09 y P-39 cerradas |
+| 0.42 | 2026-12-21 | D.4 implementada y probada en desa: reporte con datos reales y marcas de Auditoría en Consulta general (§4.7, §10.D) |
