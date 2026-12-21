@@ -31,13 +31,9 @@ AS
 					  NSS, observaciones y estatus. Modo 1 devuelve una página; modo 2, todo lo filtrado para el Excel.
 					  Por defecto, la muestra más reciente primero. Contrato: SPEC §10.D.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 TotalRegistros. RS3 los folios.
-	Esqueleto (D.1)	: permisos, validaciones, filtros, orden y paginado reales sobre los 80 folios de ejemplo de la
-					  muestra 1, los mismos de Sps_MuestreoDiario (EJ000000001 a EJ000000080, fecha firma hace 5, 4 y
-					  3 días): 1-50 Pendiente sin observaciones; 51-65 En revisión Rechazado; 66-80 Finalizado, nones
-					  Aceptado y pares Rechazado. Múltiplos de 4 UEAP sin zona ni sucursal; del resto, nones Norte y
-					  pares Sur. NSS ficticio.
-					  En la D.4 lee Calibrador.tbl_MuestraFolio, las evaluaciones, las marcas y los catálogos de zona
-					  y sucursal (§4.4); Observaciones según §4.5.
+	Observaciones	: Rechazado con un documento Incorrecto o una marca vigente; Aceptado con todos los documentos
+					  Correctos, sin marcas y geolocalización en No; vacío en cualquier otro caso (§4.5).
+					  Zona y sucursal como en el expediente (foto de la muestra y catálogos, §4.4).
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_ReporteAuditorias] @p_Nomina = 123456;
@@ -47,6 +43,7 @@ AS
 	CONS	AUTOR					FECHA			MODIFICACION
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea D.1).
+	0002	Mauro Mendez			2026-12-18		Datos reales de la muestra, evaluaciones y marcas (tarea D.4).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -56,35 +53,16 @@ BEGIN
 		@Ejecucion				BIT				= 1,
 		@Mensaje				VARCHAR(500)	= 'OK',
 		@Hoy					DATE			= GETDATE(),
-		@HoyDT					DATETIME		= DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()), 0),
 		@Desde					DATE,
 		@Hasta					DATE,
 		@TotalRegistros			INT				= 0,
 		@VerReporteAuditorias	BIT				= 0;
 
-	-- Muestras (ejemplo; D.4: Calibrador.tbl_Muestra)
-	DECLARE @Muestras TABLE (
-		IdMuestra				INT PRIMARY KEY,
-		PeriodoDesde			DATE,
-		PeriodoHasta			DATE
-	);
-
-	-- Folios de las muestras (ejemplo; D.4: Calibrador.tbl_MuestraFolio, evaluaciones, marcas y catálogos)
-	DECLARE @Folios TABLE (
-		IdMuestraFolio			INT PRIMARY KEY,
-		IdMuestra				INT,
-		FechaFirma				DATETIME,
-		FolioSolicitud			VARCHAR(11),
-		Zona					VARCHAR(10),
-		Sucursal				VARCHAR(100),
-		NSS						VARCHAR(11),
-		Observaciones			VARCHAR(10),
-		IdEstatusAuditoria		TINYINT
-	);
-
 	DECLARE @Filtrados TABLE (
 		IdMuestraFolio			INT PRIMARY KEY,
 		IdMuestra				INT,
+		RegistroTraspasoId		INT,
+		PeriodoDesde			DATE,
 		PeriodoMuestra			VARCHAR(23),
 		FechaFirma				DATETIME,
 		FolioSolicitud			VARCHAR(11),
@@ -145,77 +123,91 @@ BEGIN
 			SELECT @Ejecucion = 0, @Mensaje = 'La observación no es válida.';
 
 		------------------------------------------------------------------------------------------------------------------
-		-- 2. FOLIOS DE EJEMPLO (D.4: tablas de Calibrador y catálogos de zona y sucursal)
+		-- 2. FOLIOS DE TODAS LAS MUESTRAS, con filtros de fecha firma y estatus
+		--    Observaciones: con geolocalización en No queda como candidato a Aceptado; lo confirma el paso 3.
 		------------------------------------------------------------------------------------------------------------------
 		IF @Ejecucion = 1
 		BEGIN
-			INSERT INTO @Muestras (IdMuestra, PeriodoDesde, PeriodoHasta)
-			VALUES (1, DATEADD(DAY, -5, @Hoy), DATEADD(DAY, -3, @Hoy));
-
-			;WITH Digitos AS (
-				SELECT d FROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9)) v (d)
-			), Numeros AS (
-				SELECT a.d * 10 + b.d + 1 AS n FROM Digitos a CROSS JOIN Digitos b
-			)
-			INSERT INTO @Folios (IdMuestraFolio, IdMuestra, FechaFirma, FolioSolicitud, Zona, Sucursal, NSS, Observaciones, IdEstatusAuditoria)
-			SELECT
-				n,
-				1,
-				DATEADD(MINUTE, 480 + n * 7, DATEADD(DAY, -(3 + n % 3), @HoyDT)),
-				'EJ' + RIGHT('000000000' + CONVERT(VARCHAR(9), n), 9),
-				CASE WHEN n % 4 = 0 THEN NULL WHEN n % 2 = 1 THEN 'Norte' ELSE 'Sur' END,
-				CASE WHEN n % 4 = 0 THEN NULL WHEN n % 2 = 1 THEN 'MONTERREY 7' ELSE 'QUERETARO 3' END,
-				'99' + RIGHT('000000000' + CONVERT(VARCHAR(9), n), 9),
-				CASE WHEN n <= 50 THEN NULL
-					WHEN n <= 65 THEN 'Rechazado'
-					WHEN n % 2 = 1 THEN 'Aceptado'
-					ELSE 'Rechazado'
-				END,
-				CASE WHEN n <= 50 THEN 1 WHEN n <= 65 THEN 2 ELSE 3 END
-			FROM Numeros
-			WHERE n <= 80;
-
-			--------------------------------------------------------------------------------------------------------------
-			-- 3. FILTROS, TEXTOS Y LLAVE DE ORDEN
-			--------------------------------------------------------------------------------------------------------------
-			INSERT INTO @Filtrados (IdMuestraFolio, IdMuestra, PeriodoMuestra, FechaFirma, FolioSolicitud, Zona, Sucursal, NSS, Observaciones, IdEstatusAuditoria, Estatus)
+			INSERT INTO @Filtrados (IdMuestraFolio, IdMuestra, RegistroTraspasoId, PeriodoDesde, PeriodoMuestra, FechaFirma,
+				FolioSolicitud, Zona, Sucursal, NSS, Observaciones, IdEstatusAuditoria, Estatus)
 			SELECT
 				f.IdMuestraFolio,
 				f.IdMuestra,
+				f.RegistroTraspasoId,
+				m.PeriodoDesde,
 				CONVERT(VARCHAR(10), m.PeriodoDesde, 103) + ' - ' + CONVERT(VARCHAR(10), m.PeriodoHasta, 103),
-				f.FechaFirma,
+				f.FechaFirmaSolicitud,
 				f.FolioSolicitud,
-				f.Zona,
-				f.Sucursal,
-				f.NSS,
-				f.Observaciones,
+				(SELECT TOP 1 CASE RTRIM(z.Descripcion) WHEN 'NORTE' THEN 'Norte' WHEN 'SUR' THEN 'Sur' END
+					FROM dbo.tbl_Catalogo_Zonas z WITH (NOLOCK)
+					WHERE RTRIM(z.CveZona) = RTRIM(f.CveZona) AND RTRIM(z.Descripcion) IN ('NORTE', 'SUR')),
+				(SELECT TOP 1 NULLIF(RTRIM(c.Descripcion), '')
+					FROM dbo.tbl_Catalogo_Sucursales c WITH (NOLOCK)
+					WHERE RTRIM(c.CveSucursal) = RTRIM(f.CveSucursal)),
+				NULLIF(RTRIM(s.NSS), ''),
+				CASE
+					WHEN EXISTS (SELECT 1 FROM [Calibrador].[tbl_EvaluacionDocumento] d
+							WHERE d.IdMuestraFolio = f.IdMuestraFolio AND d.Vigente = 1 AND d.ResultadoRevision = 0)
+						OR EXISTS (SELECT 1 FROM [Calibrador].[tbl_MarcajeFolio] k
+							WHERE k.IdMuestraFolio = f.IdMuestraFolio AND k.Vigente = 1)
+						THEN 'Rechazado'
+					WHEN f.RespuestaRiesgoGeo = 0
+						-- Finalizado garantiza que no quedó nada sin evaluar; si no, debe haber al menos una evaluación
+						AND (f.IdEstatusAuditoria = 3
+							OR EXISTS (SELECT 1 FROM [Calibrador].[tbl_EvaluacionDocumento] d
+								WHERE d.IdMuestraFolio = f.IdMuestraFolio AND d.Vigente = 1))
+						THEN 'Aceptado'
+				END,
 				f.IdEstatusAuditoria,
 				e.EstatusAuditoria
-			FROM @Folios f
-			INNER JOIN @Muestras m
+			FROM [Calibrador].[tbl_MuestraFolio] f
+			INNER JOIN [Calibrador].[tbl_Muestra] m
 				ON m.IdMuestra = f.IdMuestra
 			INNER JOIN [Calibrador].[tbl_CatEstatusAuditoria] e WITH (NOLOCK)
 				ON e.IdEstatusAuditoria = f.IdEstatusAuditoria
-			WHERE (@Desde IS NULL OR f.FechaFirma >= @Desde)
-				AND (@Hasta IS NULL OR f.FechaFirma < DATEADD(DAY, 1, @Hasta))
-				AND (@p_Observaciones IS NULL OR f.Observaciones = @p_Observaciones)
+			LEFT JOIN dbo.tbl_Solicitud_RegistroTraspaso s WITH (NOLOCK)
+				ON s.RegistroTraspasoId = f.RegistroTraspasoId
+			WHERE (@Desde IS NULL OR f.FechaFirmaSolicitud >= @Desde)
+				AND (@Hasta IS NULL OR f.FechaFirmaSolicitud < DATEADD(DAY, 1, @Hasta))
 				AND (@p_IdEstatusAuditoria IS NULL OR f.IdEstatusAuditoria = @p_IdEstatusAuditoria);
 
-			-- Periodo de muestra ordena por su fecha inicial; vacíos (sin zona, sin observaciones) van juntos
+			--------------------------------------------------------------------------------------------------------------
+			-- 3. ACEPTADO exige todos los documentos evaluados. Solo se revisan los candidatos sin finalizar: leer los
+			--    documentos del folio es lo costoso. Son los mismos que cuenta Spu_FinalizarAuditoria.
+			--------------------------------------------------------------------------------------------------------------
 			UPDATE f
-			SET Llave = CASE @p_OrdenarPor
-							WHEN 'Folio'			THEN f.FolioSolicitud
-							WHEN 'FechaSolicitud'	THEN CONVERT(VARCHAR(19), f.FechaFirma, 120)
-							WHEN 'Zona'				THEN ISNULL(f.Zona, '')
-							WHEN 'Sucursal'			THEN ISNULL(f.Sucursal, '')
-							WHEN 'NSS'				THEN f.NSS
-							WHEN 'Observaciones'	THEN ISNULL(f.Observaciones, '')
-							WHEN 'Estatus'			THEN CONVERT(VARCHAR(3), f.IdEstatusAuditoria)	-- orden del flujo, no alfabético
-							ELSE CONVERT(VARCHAR(10), m.PeriodoDesde, 120)
-						END
+			SET Observaciones = NULL
 			FROM @Filtrados f
-			INNER JOIN @Muestras m
-				ON m.IdMuestra = f.IdMuestra;
+			WHERE f.Observaciones = 'Aceptado'
+				AND f.IdEstatusAuditoria <> 3
+				AND EXISTS (
+					SELECT 1
+					FROM [Calibrador].[Fn_DocumentosFolio](f.RegistroTraspasoId) d
+					WHERE d.EnLista = 1
+						AND NOT EXISTS (
+							SELECT 1 FROM [Calibrador].[tbl_EvaluacionDocumento] v
+							WHERE v.IdMuestraFolio = f.IdMuestraFolio
+								AND v.IdDocumentoExpediente = d.IdDocumentoExpediente
+								AND v.Vigente = 1
+						)
+				);
+
+			IF @p_Observaciones IS NOT NULL
+				DELETE FROM @Filtrados
+				WHERE ISNULL(Observaciones, '') <> @p_Observaciones;
+
+			-- Periodo de muestra ordena por su fecha inicial; vacíos (sin zona, sin observaciones) van juntos
+			UPDATE @Filtrados
+			SET Llave = CASE @p_OrdenarPor
+							WHEN 'Folio'			THEN FolioSolicitud
+							WHEN 'FechaSolicitud'	THEN CONVERT(VARCHAR(19), FechaFirma, 120)
+							WHEN 'Zona'				THEN ISNULL(Zona, '')
+							WHEN 'Sucursal'			THEN ISNULL(Sucursal, '')
+							WHEN 'NSS'				THEN ISNULL(NSS, '')
+							WHEN 'Observaciones'	THEN ISNULL(Observaciones, '')
+							WHEN 'Estatus'			THEN CONVERT(VARCHAR(3), IdEstatusAuditoria)	-- orden del flujo, no alfabético
+							ELSE CONVERT(VARCHAR(10), PeriodoDesde, 120)
+						END;
 
 			SELECT @TotalRegistros = COUNT(*) FROM @Filtrados;
 		END

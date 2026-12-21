@@ -40,7 +40,7 @@ Versión 0.13 (2026-12-18). Las reglas viven en `SPEC.md`; aquí están el orden
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 antes de liberar | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ✅ (2026-12-18) |
-| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica ⬜ |
+| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica 🟦 |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
 
 Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C → D, cuando se pueda. Después, 3.
@@ -163,7 +163,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | D.1 | SP con datos de ejemplo: `Sps_ReporteAuditorias` (consulta paginada y Excel). Contrato en el SPEC primero (VoBo). `Calibrador.Sps_ReporteDetallado` no cambia de contrato | Fija qué pide y qué entrega el reporte | `EXEC` de ejemplo | ✅ probada por el dev (2026-12-15) |
 | D.2 | `CalibradorReporteAuditoriasController` (endpoints 19 y 20, Excel como archivo) | El API expone el reporte | Swagger; el Excel se descarga | ✅ probada por el dev (2026-12-15) |
 | D.3 | Pestaña *Reporte de auditorías* (solo 1, 29 y 30; se decide P-19), botón desde Generación de muestreo y Excel | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-08 | ✅ probada por el dev (2026-12-15) |
-| D.4 | Lógica real: reporte (Observaciones según SPEC §4.5) y `ALTER` de `Calibrador.Sps_ReporteDetallado` (SPEC §4.7) con rollback a la versión liberada | Consultar las auditorías y que *Folio marcado* refleje las marcas | Pruebas de salida de abajo | ⬜ |
+| D.4 | Lógica real: reporte (Observaciones según SPEC §4.5) y `ALTER` de `Calibrador.Sps_ReporteDetallado` (SPEC §4.7) con rollback a la versión liberada | Consultar las auditorías y que *Folio marcado* refleje las marcas | Pruebas de salida de abajo | 🟦 D.4.2 escrita (2026-12-18), falta ejecutar y probar; D.4.3 espera la versión de producción (D.4.1) |
 | D.5 | Pruebas del flujo en desa | Reportes funcionando con datos reales | Pruebas de salida y recorrido | ⬜ |
 
 **Pruebas de salida (lógica real):**

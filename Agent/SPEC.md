@@ -1117,8 +1117,8 @@ Coordenadas: las del mockup. El último documento del folio coincide con el domi
 | `Observaciones` | `VARCHAR(10)` | `Aceptado`, `Rechazado` o `NULL` (§4.5) |
 | `IdEstatusAuditoria`, `Estatus` | `TINYINT`, `VARCHAR(30)` | Del catálogo; `IdEstatusAuditoria` no va al Excel |
 
-- **Lógica real (D.4):** lee `tbl_Muestra` y `tbl_MuestraFolio` (la foto), las evaluaciones y marcas vigentes para Observaciones (§4.5), zona y sucursal con §4.4 y el NSS de `dbo.tbl_Solicitud_RegistroTraspaso`.
-- **Ejemplo:** los 80 folios de la muestra 1, los mismos de `Sps_MuestreoDiario` y con los estados del expediente: 1 a 50 *Pendiente* sin observaciones; 51 a 65 *En revisión* y *Rechazado* (ya tienen documentos incorrectos); 66 a 80 *Finalizado*, nones *Aceptado* y pares *Rechazado*. Múltiplos de 4 (UEAP) sin zona ni sucursal; del resto, nones *Norte* / `MONTERREY 7` y pares *Sur* / `QUERETARO 3`. NSS ficticio `99` + número.
+- **Lógica real (D.4, escrita el 2026-12-18):** *Aceptado* sin finalizar exige al menos una evaluación y ningún documento de `Fn_DocumentosFolio` pendiente. Lee `tbl_Muestra` y `tbl_MuestraFolio` (la foto), las evaluaciones y marcas vigentes para Observaciones (§4.5), zona y sucursal con §4.4 y el NSS de `dbo.tbl_Solicitud_RegistroTraspaso`.
+- **Ejemplo (esqueleto D.1; desde la D.4 los datos son reales):** los 80 folios de la muestra 1, los mismos de `Sps_MuestreoDiario` y con los estados del expediente: 1 a 50 *Pendiente* sin observaciones; 51 a 65 *En revisión* y *Rechazado* (ya tienen documentos incorrectos); 66 a 80 *Finalizado*, nones *Aceptado* y pares *Rechazado*. Múltiplos de 4 (UEAP) sin zona ni sucursal; del resto, nones *Norte* / `MONTERREY 7` y pares *Sur* / `QUERETARO 3`. NSS ficticio `99` + número.
 
 **Endpoints (tarea D.2)**, `CalibradorReporteAuditoriasController`, `api/calibrador/reporte-auditorias`, mismo patrón que la Consulta general (HU-02):
 
