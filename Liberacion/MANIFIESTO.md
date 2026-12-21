@@ -162,3 +162,4 @@ En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 | 2026-12-18 | D.4.2: script 25 con datos reales, mismos parámetros y columnas. Pruebas en `Pruebas/FlujoD/D4_Pruebas.sql` (no se libera). Escrito, pendiente de ejecutar y probar | D.4.2 |
 | 2026-12-21 | D.4.2 probada en desa. D.4.3: script 32 sobre la versión de producción (igual a la liberada) y su rollback; pruebas en `Pruebas/FlujoD/D4_Pruebas_ReporteDetallado.sql` (no se libera). Escrito, pendiente de ejecutar y probar | D.4 |
 | 2026-12-21 | D.4.3 ejecutada y probada en desa por el dev: D.4 completa | D.4 |
+| 2026-12-21 | D.5: recorrido del flujo D en desa; flujo D cerrado | D.5 |

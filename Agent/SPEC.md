@@ -1195,3 +1195,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.40 | 2026-12-18 | C.4 implementada y probada en desa (pseudocódigo con VoBo); C.5, recorrido del flujo C en el portal |
 | 0.41 | 2026-12-18 | C.6: mapa de la evidencia con Google Maps, probado en desa; DEC-A09 y P-39 cerradas |
 | 0.42 | 2026-12-21 | D.4 implementada y probada en desa: reporte con datos reales y marcas de Auditoría en Consulta general (§4.7, §10.D) |
+| 0.43 | 2026-12-21 | D.5: recorrido del flujo D en desa; los cuatro flujos cerrados |

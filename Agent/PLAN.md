@@ -1,6 +1,6 @@
 # PLAN: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.14 (2026-12-21). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
+Versión 0.15 (2026-12-21). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
 
 ## Cómo trabajamos
 
@@ -40,7 +40,7 @@ Versión 0.14 (2026-12-21). Las reglas viven en `SPEC.md`; aquí están el orden
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 antes de liberar | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ✅ (2026-12-18) |
-| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica 🟦 |
+| 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica ✅ (2026-12-21) |
 | 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
 
 Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C → D, cuando se pueda. Después, 3.
@@ -164,10 +164,10 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | D.2 | `CalibradorReporteAuditoriasController` (endpoints 19 y 20, Excel como archivo) | El API expone el reporte | Swagger; el Excel se descarga | ✅ probada por el dev (2026-12-15) |
 | D.3 | Pestaña *Reporte de auditorías* (solo 1, 29 y 30; se decide P-19), botón desde Generación de muestreo y Excel | La pantalla funciona con los datos de ejemplo | Recorrido contra HU-08 | ✅ probada por el dev (2026-12-15) |
 | D.4 | Lógica real: reporte (Observaciones según SPEC §4.5) y `ALTER` de `Calibrador.Sps_ReporteDetallado` (SPEC §4.7) con rollback a la versión liberada | Consultar las auditorías y que *Folio marcado* refleje las marcas | Pruebas de salida de abajo | ✅ D.4.1 a D.4.3 en desa (2026-12-21) |
-| D.5 | Pruebas del flujo en desa | Reportes funcionando con datos reales | Pruebas de salida y recorrido | ⬜ |
+| D.5 | Pruebas del flujo en desa | Reportes funcionando con datos reales | Pruebas de salida y recorrido (`Docs/Flujo_ReporteAuditorias/`) | ✅ recorrido en desa (2026-12-21) |
 
 **Pruebas de salida (lógica real):**
-- [ ] Más recientes primero; los filtros coinciden con SQL; el Excel trae lo mismo que la tabla.
+- [x] Más recientes primero; los filtros coinciden con SQL; el Excel trae lo mismo que la tabla.
 - [x] Observaciones vacías sin evaluaciones; Aceptado o Rechazado según SPEC §4.5.
 - [x] La Consulta general muestra la marca y el filtro *Folio marcado* la respeta; su Excel no cambia de columnas.
 
@@ -206,3 +206,4 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | 0.12 | 2026-12-18 | Lógica real del flujo C cerrada (C.4 y C.5) con domicilio y tolerancia provisionales; queda el mapa (C.6) |
 | 0.13 | 2026-12-18 | C.6 probada en desa: flujo C cerrado. Sigue la D.4 |
 | 0.14 | 2026-12-21 | D.4 probada en desa. Sigue la D.5 |
+| 0.15 | 2026-12-21 | D.5: flujo D cerrado; los cuatro flujos con lógica real. Sigue la Fase 3 |
