@@ -72,8 +72,9 @@ Liberacion/
 | `.Dominio`: `IReporteAuditoriasRepositorio`; `Request`, `Response`, `Entidades` y `StoreProcedures` en `Calibrador/ReporteAuditorias` | NUEVO | D.2 | ✅ probado (2026-12-15) |
 | `Servicios/ServiciosExtension.cs` (1 línea `AddScoped`) | MODIFICADO | D.2 | ✅ probado (2026-12-15) |
 | `.Dominio`, en `Entidades/Calibrador/Expediente`: `GeolocalizacionComparacion` (`ToleranciaMetros`) y `GeolocalizacionDocumento` (`DistanciaMetros`) | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
-| `.Datos/Repositorios/Calibrador/GeocodificacionGoogle.cs` (consulta a Google y clasificación); `.Dominio`, en `Calibrador/Expediente`: `DireccionDomicilioAP` y `SppPrepararDomicilioAP` | NUEVO | C.7.3 | Escrito, pendiente de compilar y probar |
-| `ExpedienteAuditoriaRepositorio.cs` (`ObtenerGeolocalizacion` llama a los SPs 35 y 36 y a Google; lee `Google:GeocodingApiKey`), `GeolocalizacionComparacion` (`DomicilioAproximado`) y `SpCierreExpediente` (comentario) | MODIFICADO | C.7.3, C.7.5 | Escrito, pendiente de compilar y probar |
+| `.Datos/Repositorios/Calibrador/GeocodificacionGoogle.cs` (consulta a Google y clasificación); `.Dominio`, en `Calibrador/Expediente`: `DireccionDomicilioAP` y `SppPrepararDomicilioAP` | NUEVO | C.7.3 | ✅ probado en desa con clave (2026-12-22) |
+| `appsettings.json`, `appsettings.Development.json` y `appsettings.QA.json`: sección `Google:GeocodingApiKey`, **vacía en git** (la clave real solo en el servidor) | MODIFICADO | C.7.3 | ✅ probado en desa (2026-12-22); vaciar antes del commit |
+| `ExpedienteAuditoriaRepositorio.cs` (`ObtenerGeolocalizacion` llama a los SPs 35 y 36 y a Google; lee `Google:GeocodingApiKey`), `GeolocalizacionComparacion` (`DomicilioAproximado`) y `SpCierreExpediente` (comentario) | MODIFICADO | C.7.3, C.7.5 | ✅ probado en desa con clave (2026-12-22) |
 
 ## Front – `PlataformaComercialOperativa`
 | Proyecto / archivo | Acción | Tarea | Estado |
@@ -103,7 +104,7 @@ Liberacion/
 | `apps/fcw-tramites`: `tramites/constants/validacion-ia.constants.ts` (Enrolamiento: pantalla 26 → 28) | MODIFICADO | B.6 | Escrito, pendiente de probar |
 | `apps/calibrador`, `features/auditoria`: `ui/mapa-evidencia` (mapa con Google Maps y `cargar-google-maps.ts`), `ui/comparacion-evidencia` (le pasa los datos) y `expediente.models.ts` | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
 | `libs/environments` (los 4 `environment*.ts`): `googleMapsApiKey` y `googleMapsMapId`, vacíos en el repo | MODIFICADO | C.6.2 | ✅ probado en desa (2026-12-18) |
-| `apps/calibrador`, `features/auditoria`: `expediente.models.ts` (`domicilioAproximado`) y `ui/comparacion-evidencia` (aviso *Ubicación aproximada (calle)*) | MODIFICADO | C.7.5 | Escrito, pendiente de compilar y probar |
+| `apps/calibrador`, `features/auditoria`: `expediente.models.ts` (`domicilioAproximado`) y `ui/comparacion-evidencia` (aviso *Ubicación aproximada (calle)*) | MODIFICADO | C.7.5 | ✅ probado en desa (2026-12-22) |
 
 ### Claves de Google Maps (en cada liberación)
 1. Poner la clave y el Map ID de producción en `environment.prod.ts`.
@@ -112,7 +113,7 @@ Liberacion/
 
 En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 
-**Geocoding (C.7):** la clave de cada ambiente va en la variable de entorno `Google__GeocodingApiKey` del sitio del API, y luego se reinicia el sitio. No va en `appsettings.json`. Valores en la página de Confluence de la C.7.1, paso 10. Sin la variable, la pestaña abre con *Sin domicilio registrado* y la bitácora anota `ERROR`.
+**Geocoding (C.7), decisión del dev 2026-12-22:** en git `Google:GeocodingApiKey` va **siempre vacío**. En el servidor, la clave de cada ambiente va en el `appsettings.json` del sitio del API: en desa la deja el dev al publicar; en producción la coloca Infraestructura con la instrucción del paso del API en el Formato de Liberación, y el paquete **no lleva** `appsettings*.json`. **Cuidado:** cualquier publicación posterior del API que copie `appsettings.json` borra la clave, sin error a la vista: la pestaña dice *Sin domicilio registrado* y la bitácora anota `ERROR` con *Sin clave de Geocoding en la configuración.* Después de cada publicación del API, revisar la bitácora. Valores en la página de Confluence de la C.7.1, paso 10.
 
 ## Historial
 | Fecha | Cambio | Tarea |
@@ -175,3 +176,5 @@ En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 | 2026-12-21 | C.7.2: domicilio real del AP. Scripts 33 (tablas), 34, 35 y 36 (SPs), y cambios al 31 y al 21. Ejecutar en desa en orden: 33, 31, 34, 35, 36, 21. Pruebas en `Pruebas/FlujoC/C7_Pruebas.sql`; se ajustan `C4_Pruebas.sql` y `QA_Reiniciar_Muestras.sql` (no se liberan). Hasta publicar el API de la C.7.3, la pestaña dice *Sin domicilio registrado*. Escrito, pendiente de ejecutar y probar | C.7.2 |
 | 2026-12-22 | C.7.2 ejecutada en desa (33, 31, 34, 35, 36, 21) y probada por el dev con `Pruebas/FlujoC/C7_Pruebas.sql`. Página de claves de Google en Confluence (valores en blanco) | C.7.2, C.7.1 |
 | 2026-12-22 | C.7.3 y C.7.5: el API consulta a Google al abrir la pestaña y la tarjeta muestra el aviso de ubicación aproximada. Escrito, pendiente de compilar y probar | C.7.3, C.7.5 |
+| 2026-12-22 | C.7.3 y C.7.5 compiladas y probadas por el dev en desa: la bitácora se guarda bien. Falta la prueba con clave (C.7.1) | C.7.3, C.7.5 |
+| 2026-12-22 | C.7.1 y prueba final en desa con la clave de Geocoding: `UBICADO`/`CALLE`, luego `GUARDADO`. Claves sin restricción de aplicación, por decisión del dev (solo Geocoding y tope diario). Falta la tolerancia de Soluciones (C.7.4) | C.7.1, C.7.3, C.7.4 |

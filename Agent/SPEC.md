@@ -347,7 +347,9 @@ El filtro por CP evita ubicar una calle con el mismo nombre en otra colonia o ci
 - `Spp_PrepararDomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`): RS1; RS2 `Direccion VARCHAR(500)`, `CodigoPostal VARCHAR(5)`, **vacío si no hay que llamar a Google**.
 - `Spi_DomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`, `@p_Direccion` tal como la entregó el anterior, `@p_Resultado`, `@p_Latitud`, `@p_Longitud`, `@p_Detalle`, `@p_ConsultoGoogle BIT = 1`): solo RS1. `@p_ConsultoGoogle = 0` si no se llegó a llamar (ej. falta la clave).
 
-**Tolerancia:** se queda en 200 m; se revisa con unos 20 domicilios reales (C.7.4).
+**Tolerancia:** se queda en 200 m (`AUD_GEO_TOLERANCIA_METROS` en `dbo.tbl_Catalogo_Parametros`, script 29) hasta que Soluciones confirme el valor (C.7.4). Cambiarla es un dato, no código.
+
+**Claves de Geocoding (2026-12-22):** sin restricción de aplicación, por decisión del dev; solo Geocoding API y tope diario. En git `Google:GeocodingApiKey` va vacío; en el servidor la clave va en el `appsettings.json` del sitio (en producción la coloca Infraestructura según el Formato de Liberación). También se puede dar con la variable de entorno `Google__GeocodingApiKey`.
 
 ---
 

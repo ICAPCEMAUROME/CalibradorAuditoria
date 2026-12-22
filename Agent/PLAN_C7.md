@@ -2,7 +2,9 @@
 
 **Objetivo:** que la pestaña *Geolocalización* compare cada captura contra el domicilio real del AP y no contra la Constancia CURP. Cubre HU-07 (CA-01 y CA-02). Reglas y pseudocódigo: SPEC §4.9.
 
-**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 ✅ ejecutada y probada en desa (2026-12-22).** **C.7.3 y C.7.5 escritas (2026-12-22), pendientes de compilar y probar.** La C.7.1 va en curso con el dev.
+**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 ✅ ejecutada y probada en desa (2026-12-22).** **C.7.1, C.7.3 y C.7.5 ✅ probadas en desa con la clave (2026-12-22).** Falta la tolerancia definitiva: se pidió a Soluciones (C.7.4).
+
+**Decisión del dev (2026-12-22):** las claves de Geocoding quedan **sin restricción de aplicación**. El dev no tiene acceso a los servidores para sacar la IP de salida, y Google no acepta restricción por sitio web en una clave de servidor. Riesgo aceptado, con dos protecciones: la clave solo sirve para Geocoding y el tope diario la limita. Si después se obtiene la IP (Infraestructura), se agrega sin cambiar código. La C.7.1 va en curso con el dev.
 
 ## Ya resuelto
 - **Fuente:** `EPC.Synonym_DatosEspecialista` con `CLA_EMPRESA = 3`, último registro por `FECHA_ING`. Cubre los 801 AP del último mes.
@@ -31,7 +33,7 @@
    $r = Invoke-RestMethod "https://maps.googleapis.com/maps/api/geocode/json?address=$dir&components=country:MX%7Cpostal_code:06600&key=$clave"
    $r.status; $r.error_message; $r.results[0].geometry
    ```
-9. **Guardar la clave en el servidor**, en la variable de entorno `Google__GeocodingApiKey` del sitio del API, y reiniciar el sitio. No va en `appsettings.json`: ese archivo sí está en git. En tu equipo, la misma variable como variable de usuario.
+9. **Guardar la clave en el servidor** (decisión del dev, 2026-12-22): en el `appsettings.json` del sitio del API. En desa la deja el dev al publicar y luego la vacía antes del commit. En producción la coloca Infraestructura, con la instrucción en el paso del API del Formato de Liberación; el paquete no lleva `appsettings*.json`. En git siempre va vacía. Una publicación posterior que copie `appsettings.json` borra la clave: revisar la bitácora después de cada publicación del API. El código también la lee de la variable de entorno `Google__GeocodingApiKey`, si algún día se prefiere esa vía.
 10. **Publicar las claves para el equipo.** Página de Confluence [Calibrador: claves de Google Maps y Geocoding](https://invercap.atlassian.net/wiki/spaces/AFIDEV/pages/1415217153), creada el 2026-12-22 con los valores en blanco; la llena el dev, con las claves del mapa y las de Geocoding por ambiente. Es solo la referencia del equipo: los valores se siguen poniendo en `libs/environments` al compilar y en la variable del servidor. En estos documentos y en git va la liga, nunca los valores.
 
 **Se prueba:** el paso 8 responde `OK` desde el servidor, y `REQUEST_DENIED` desde un equipo que salga por otra IP.
