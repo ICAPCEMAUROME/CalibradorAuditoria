@@ -2,7 +2,7 @@
 
 **Objetivo:** que la pestaña *Geolocalización* compare cada captura contra el domicilio real del AP y no contra la Constancia CURP. Cubre HU-07 (CA-01 y CA-02). Reglas y pseudocódigo: SPEC §4.9.
 
-**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 escrita, pendiente de ejecutar y probar en desa.** Siguen la C.7.1 (dev) y la C.7.3.
+**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 ✅ ejecutada y probada en desa (2026-12-22).** **C.7.3 y C.7.5 escritas (2026-12-22), pendientes de compilar y probar.** La C.7.1 va en curso con el dev.
 
 ## Ya resuelto
 - **Fuente:** `EPC.Synonym_DatosEspecialista` con `CLA_EMPRESA = 3`, último registro por `FECHA_ING`. Cubre los 801 AP del último mes.
@@ -57,7 +57,8 @@ Cada uno con su rollback y su fila en MANIFIESTO. **Orden en desa:** 33, 31, 34,
 - `ObtenerGeolocalizacion` llama al 35, a Google si hace falta, al 36 y después al SP 21. El endpoint no cambia.
 - Tiempo límite de 5 segundos. Sin clave, sin red o con error de Google, la pestaña abre igual.
 - Ni la clave, ni la URL, ni la dirección se escriben en el log.
-- Una prueba de la clasificación (`UBICADO`, `CALLE`, `COLONIA`, `SIN_RESULTADO`, `ERROR`) con respuestas de ejemplo.
+- Una prueba de la clasificación (`UBICADO`, `CALLE`, `COLONIA`, `SIN_RESULTADO`, `ERROR`) con respuestas de ejemplo. El API no tiene proyecto de pruebas: se corrió aparte, fuera del repo, con 12 respuestas de ejemplo y la falta de clave (2026-12-22).
+- Escrito en `GeocodificacionGoogle.cs` y `ExpedienteAuditoriaRepositorio.cs`.
 
 **Se prueba:** abrir un folio dos veces. La primera deja `UBICADO` o `CALLE` en la bitácora; la segunda, `GUARDADO`. Sin la clave configurada queda `ERROR` y la pestaña abre.
 
