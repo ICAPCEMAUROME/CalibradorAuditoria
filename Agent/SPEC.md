@@ -69,6 +69,7 @@ Versión 0.33 (2026-12-17). Borrador para VoBo del dev.
 | DEC-A18 | Folios sin zona (P-31): en los aceptados tienen una parte proporcional a los disponibles en el periodo; el resto se reparte mitad Norte y mitad Sur. En pantalla se omite lo que falte, sin "Sin zona" ni "Sin sucursal" (§4.4) | 2026-12-15 |
 | DEC-A19 | Entran a la muestra, como **Rechazados**, los folios cancelados por la IA (`EstatusId = 91` con algún documento en estado 5), en el primer intento o al agotar las recapturas. Si el expediente quedó incompleto se muestran los documentos capturados hasta entonces, con el rechazado. Ajusta DEC-A07 (Soluciones). Los concluidos con un documento sin corregir (estado 4) siguen como Rechazados (dev). Sin firma se fechan por creación; la regla de estados 1 y 3 no cambia | 2026-12-16 |
 | DEC-A20 | Los indicadores y los máximos del modal Editar cuentan solo los folios que la generación puede elegir: `Fn_UniversoMuestra` aplica las exclusiones (AP con riesgo vigente, rechazos PROCESAR, ya muestreado). Antes los indicadores no las aplicaban (DT B1) y se pedían más folios de los que salían (dev, 2026-12-17) | Dev, tras una prueba en desa |
+| DEC-A21 | Domicilio del AP (P-10): sale de RH (`EPC.Synonym_DatosEspecialista`, `CLA_EMPRESA = 3`) y se convierte a coordenadas con Google Geocoding, una fila por AP con vigencia de 30 días y bitácora propia. Si Google solo ubica la calle se muestra la distancia con aviso; si solo la colonia, *Sin domicilio registrado* (§4.9) | 2026-12-21 |
 
 ---
 
@@ -274,7 +275,79 @@ COMPARAR(documento, domicilio):                          -- D-C2
 
 Consecuencia del domicilio dummy: la fila de la Constancia CURP siempre sale *Coincide con domicilio*.
 
-Domicilio del AP y tolerancia definitivos: **PENDIENTE P-10**. Al responderse cambia solo `Fn_DomicilioAP` y el valor del parámetro.
+Desde la C.7 el domicilio del AP es el real: §4.9. El `DOMICILIO(folio)` de arriba y su ejemplo quedan como referencia de la C.4.
+
+### 4.9 Domicilio del AP con Google (DEC-A21, P-10): VoBo 2026-12-21
+Enfoque aprobado por el dev el 2026-12-21, con ajustes del mismo día: el domicilio sale como texto de `EPC.Synonym_DatosEspecialista` (RH), el API lo convierte en coordenadas con la Geocoding API y se guarda **una fila por AP con vigencia de 30 días** (Google no permite guardar coordenadas más tiempo). Tareas en `PLAN_C7.md`.
+
+**Censo (2026-12-21, AP con trámites en el último mes, `CLA_EMPRESA = 3`):** 801 AP; 0 sin registro, 0 con varios registros (sin filtrar empresa eran 13), 676 con `NUM_EXT` y 0 sin número en ningún lado. 18 traen el CP de 4 dígitos: les falta el cero inicial. `CP_STR` no ayuda (19 inválidos) y no se usa.
+
+```
+DIRECCION(nómina AP):                                    -- Sps_DireccionAP (interno)
+  r = último registro por FECHA_ING con CLA_TRAB = nómina y CLA_EMPRESA = 3
+  si no existe r, o r no tiene CALLE:   -> sin domicilio
+  calle = CALLE; si NUM_EXT tiene valor (no 0) y CALLE no termina en él: calle = CALLE + ' ' + NUM_EXT
+  cp    = CP de 4 o 5 dígitos, con el cero inicial si le falta; vacío en otro caso
+  -> calle, COLONIA, cp, CIUDAD, ESTADO                  -- sin las partes vacías; nunca nómina ni nombre
+
+PREPARAR(folio):                                         -- Spp_PrepararDomicilioAP; valida permiso y folio como el SP 21
+  borrar de la tabla las filas con 30 días o más         -- de todos los AP
+  d = DIRECCION(AP del folio)
+  si no hay d:                          borrar la fila del AP; bitácora SIN_DOMICILIO; no se llama a Google
+  si hay fila del AP con la misma dirección:
+                                        bitácora GUARDADO; no se llama a Google
+  si no:                                -> dirección y cp; el API llama a Google
+  si la consulta a RH falla:            bitácora ERROR; no se llama a Google
+
+CLASIFICAR(respuesta de Google):                         -- API; solo cuenta el primer resultado
+  sin respuesta, o estatus distinto de OK y ZERO_RESULTS                      -> ERROR
+  ZERO_RESULTS                                                                -> SIN_RESULTADO
+  ROOFTOP o RANGE_INTERPOLATED, o tipo street_address, premise o subpremise   -> UBICADO
+  tipo route o intersection                                                   -> CALLE
+  cualquier otro (colonia, CP, ciudad)                                        -> COLONIA
+
+AL ABRIR LA PESTAÑA (API):
+  d = PREPARAR(folio)
+  si hay d: respuesta = Google(d, solo México y solo su CP), tiempo límite 5 s
+            GUARDAR(folio, d, CLASIFICAR(respuesta))
+  si algo de esto falla: se registra en el log y la pestaña abre igual
+  ejecutar el SP 21 como hoy
+
+GUARDAR(folio, dirección, resultado):                    -- Spi_DomicilioAP, en una transacción
+  bitácora: un renglón con el resultado
+  UBICADO o CALLE:           fila del AP con coordenadas
+  COLONIA o SIN_RESULTADO:   fila del AP con coordenadas NULL, para no repetir la llamada en 30 días
+  ERROR:                     no se guarda y se reintenta en la siguiente consulta;
+                             si la fila que había es de otra dirección, se borra
+
+Fn_DomicilioAP(folio):
+  -> coordenadas de la fila del AP y Aproximado (1 = CALLE), si no son NULL y tiene menos de 30 días;
+     si no, sin renglones
+```
+
+El filtro por CP evita ubicar una calle con el mismo nombre en otra colonia o ciudad: si la calle no está en ese CP, Google regresa a lo más el CP (`COLONIA`).
+
+| Caso | `Resultado` en la bitácora | Llama a Google | Qué se ve |
+|---|---|---|---|
+| La nómina no existe en RH con empresa 3, o no tiene calle | `SIN_DOMICILIO` | No | *Sin domicilio registrado* |
+| Mismo domicilio con menos de 30 días | `GUARDADO` | No | Lo mismo que cuando se guardó |
+| Domicilio nuevo, cambiado o vencido; ubica el número | `UBICADO` | Sí | Distancia y coincidencia |
+| Solo ubica la calle | `CALLE` | Sí | Distancia y coincidencia, desde el centro de la calle |
+| Solo ubica la colonia, el CP o la ciudad | `COLONIA` | Sí, una vez cada 30 días | *Sin domicilio registrado* |
+| No encuentra nada | `SIN_RESULTADO` | Sí, una vez cada 30 días | *Sin domicilio registrado* |
+| Falla Google o la consulta a RH | `ERROR` | Se reintenta en cada consulta | *Sin domicilio registrado*, o la distancia si sigue vigente la fila de esa dirección |
+
+**Tablas nuevas:**
+- `Calibrador.tbl_DomicilioAP`: `NominaAP` PK, `Direccion`, `Latitud`, `Longitud` (`NULL` = colonia o sin resultado), `Resultado`, `FechaConsulta`.
+- `Calibrador.tbl_BitacoraDomicilioAP` (solo inserción, un renglón **por cada vez que se abre la pestaña**): `NominaAP`, `IdMuestraFolio`, `Resultado`, `ConsultoGoogle BIT` (para contar las llamadas que cobran), `Detalle` (precisión y tipo que dio Google, o el error; sin la clave ni la URL), `Nomina` (quien abrió el folio), `Fecha`. **Sin coordenadas ni dirección:** la bitácora no vence y las coordenadas no se pueden conservar más de 30 días. No se usa `tbl_BitacoraEstatusFolio`: es solo de cambios de estatus.
+
+**Aviso de domicilio aproximado (VoBo 2026-12-21):** con `CALLE` el punto está sobre la calle y puede quedar a más de 200 m de la casa. El SP 21 entrega `DomicilioAproximado BIT` al final del RS2 y la tarjeta del domicilio dice *Ubicación aproximada (calle)*.
+
+**Contratos nuevos:**
+- `Spp_PrepararDomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`): RS1; RS2 `Direccion VARCHAR(500)`, `CodigoPostal VARCHAR(5)`, **vacío si no hay que llamar a Google**.
+- `Spi_DomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`, `@p_Direccion` tal como la entregó el anterior, `@p_Resultado`, `@p_Latitud`, `@p_Longitud`, `@p_Detalle`, `@p_ConsultoGoogle BIT = 1`): solo RS1. `@p_ConsultoGoogle = 0` si no se llegó a llamar (ej. falta la clave).
+
+**Tolerancia:** se queda en 200 m; se revisa con unos 20 domicilios reales (C.7.4).
 
 ---
 
@@ -393,7 +466,8 @@ Se toma el DT, cambiando `Aud.` por `Calibrador.` y aplicando las bajas de §2.
 | SP bandeja | `Sps_MuestreoDiario` (tabla Folios y bandeja) | A.1 | A.4 |
 | SPs expediente | `Sps_ExpedienteAuditoria`, `Spi_EvaluacionDocumento`, `Sps_DatosCapturadosDocumento` (nuevo: capturados vs. extraídos, endpoint 13 del DT) | B.1 | B.4 |
 | SPs geolocalización y cierre | `Sps_GeolocalizacionFolio`, `Spi_MarcajeGeolocalizacion`, `Spu_FinalizarAuditoria`, `Spu_ReabrirFolio` | C.1 | C.4 |
-| Funciones de geolocalización | `Fn_CoordenadasFolio`, `Fn_DomicilioAP` (provisional, P-10) | — | C.4 |
+| Funciones de geolocalización | `Fn_CoordenadasFolio`, `Fn_DomicilioAP` | — | C.4, C.7 |
+| Domicilio del AP | `tbl_DomicilioAP`, `tbl_BitacoraDomicilioAP`, `Sps_DireccionAP` (interno), `Spp_PrepararDomicilioAP`, `Spi_DomicilioAP` (§4.9) | C.7 | C.7 |
 | SP reporte | `Sps_ReporteAuditorias` | D.1 | D.4 |
 | SP modificado | `Calibrador.Sps_ReporteDetallado` (§4.7) | sin cambio | D.4 |
 
@@ -969,6 +1043,7 @@ La HU y los mockups evalúan **por separado** documentos que comparten pantalla 
 | `IdObservacionMarcaje`, `IdDocumentoEvidencia` | `TINYINT` | Para precargar una marca guardada; `NULL` sin marca |
 | `Marcaje` | `VARCHAR(250)` | *Geolocalización-Residencia AP (Evidencia: Enrolamiento)*; `NULL` sin marca. El título *Marcaje de riesgo en este folio:* lo pone el front |
 | `ToleranciaMetros` | `INT` | Se agrega en la C.4 (D-C3): radio del círculo en el mapa |
+| `DomicilioAproximado` | `BIT` | Se agrega en la C.7: 1 = Google solo ubicó la calle; la tarjeta dice *Ubicación aproximada (calle)* |
 
 - **RS3 Documentos (en el orden del expediente):**
 

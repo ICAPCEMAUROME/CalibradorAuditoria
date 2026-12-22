@@ -7,7 +7,7 @@ Las da seguimiento el dev junto con el arquitecto.
 
 | ID | Pregunta | Quién responde | Bloquea | Mientras tanto |
 |---|---|---|---|---|
-| P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | La liberación (ya no frena la C.4) | Provisional desde el 2026-12-18: el domicilio es la coordenada de la Constancia CURP del folio (`Fn_DomicilioAP`, esa fila siempre coincide) y la tolerancia 200 m (`AUD_GEO_TOLERANCIA_METROS`). Si el domicilio llega como texto, habrá que geocodificarlo y guardarlo |
+| P-10 | ¿Dónde están las coordenadas del domicilio del AP y cuál es la tolerancia para "Coincide con domicilio"? | Dev con el arquitecto | La liberación (ya no frena la C.4) | Provisional desde el 2026-12-18: el domicilio es la coordenada de la Constancia CURP del folio (`Fn_DomicilioAP`, esa fila siempre coincide) y la tolerancia 200 m (`AUD_GEO_TOLERANCIA_METROS`). **2026-12-21:** el domicilio existe como texto en `EPC.Synonym_DatosEspecialista` (`CLA_EMPRESA = 3`); enfoque con Geocoding aprobado, reglas en SPEC §4.9 y tareas en `PLAN_C7.md`, con VoBo. Base de datos escrita (C.7.2), sin ejecutar. El dev confirmó que la aprobación de datos personales (P-39) cubre enviar el domicilio escrito del AP a Google, y que el servidor del API sale a `maps.googleapis.com`. Falta: clave de Geocoding (C.7.1) y la tolerancia definitiva (C.7.4) |
 | P-11c | Documento sin coordenadas en ninguna fuente: ¿fila vacía y "Sin coincidencia"? | Analista funcional | No | Así |
 | P-25 | Visor sin descarga: ¿basta con quitar botones y menú contextual? | Analista funcional | No | Así |
 | P-26 | Revisar el Figma contra las pantallas al llegar al front | Dev | No | Se revisa en cada fase de front |

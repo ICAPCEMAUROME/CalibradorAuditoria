@@ -14,7 +14,7 @@ GO
 					 que borraría. No toca catálogos, parámetros, perfiles ni nada de fuera del esquema Calibrador.
 	Cuidado        : desa se comparte con QA y con desarrollo. Con @Nomina solo se pueden borrar las muestras que generó esa nómina.
 					 Una muestra con folios En revisión o Finalizados no se borra salvo que pongas @BorrarConAvance = 1.
-	Qué borra      : marcajes, evaluaciones, bitácora, folios y la muestra, en ese orden. Con @BorrarConfiguracionesDeHoy = 1 también
+	Qué borra      : marcajes, evaluaciones, bitácoras (estatus y domicilio del AP), folios y la muestra, en ese orden. Con @BorrarConfiguracionesDeHoy = 1 también
 					 las configuraciones de muestra registradas hoy (las de tu nómina) que ya no use ninguna muestra, para que la
 					 configuración vigente vuelva a ser la predeterminada.		*/
 
@@ -129,6 +129,10 @@ BEGIN
 		INNER JOIN [Calibrador].[tbl_MuestraFolio] f ON f.IdMuestraFolio = b.IdMuestraFolio
 		INNER JOIN @Ids i ON i.IdMuestra = f.IdMuestra;
 		SET @Bitacora = @@ROWCOUNT;
+
+		DELETE b FROM [Calibrador].[tbl_BitacoraDomicilioAP] b
+		INNER JOIN [Calibrador].[tbl_MuestraFolio] f ON f.IdMuestraFolio = b.IdMuestraFolio
+		INNER JOIN @Ids i ON i.IdMuestra = f.IdMuestra;
 
 		DELETE f FROM [Calibrador].[tbl_MuestraFolio] f INNER JOIN @Ids i ON i.IdMuestra = f.IdMuestra;
 		SET @Folios = @@ROWCOUNT;

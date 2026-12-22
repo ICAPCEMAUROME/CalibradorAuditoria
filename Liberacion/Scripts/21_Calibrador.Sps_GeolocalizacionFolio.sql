@@ -23,7 +23,7 @@ AS
 					  del AP, y la respuesta de riesgo guardada. Contrato: SPEC §10.C. Reglas: SPEC §4.8.
 	Resultado		: RS1 EjecucionCorrecta, Mensaje. RS2 domicilio del AP, respuesta de riesgo y tolerancia (una fila).
 					  RS3 documentos analizados por la IA con su captura, sin los de plantilla DATOS.
-	Pendiente		: el domicilio del AP y la tolerancia son provisionales -- PENDIENTE (P-10).
+	Domicilio del AP: el que guardó Spi_DomicilioAP. El API lo pide a Google antes de llamar a este SP (SPEC §4.9).
 
 	Ejemplos
 		EXEC [Calibrador].[Sps_GeolocalizacionFolio] @p_Nomina = 123456, @p_IdMuestraFolio = 111;
@@ -32,6 +32,7 @@ AS
 	----------------------------------------------------------------------------------------------------------------
 	0001	Mauro Mendez			2026-12-14		Creación: esqueleto con datos de ejemplo (tarea C.1).
 	0002	Mauro Mendez			2026-12-18		Datos reales; agrega ToleranciaMetros y DistanciaMetros (tarea C.4.3).
+	0003	Mauro Mendez			2026-12-21		Agrega DomicilioAproximado al final del RS2 (tarea C.7.5).
 	----------------------------------------------------------------------------------------------------------------
 	*/
 BEGIN
@@ -47,6 +48,7 @@ BEGIN
 		@ToleranciaMetros		INT,
 		@LatitudDomicilio		DECIMAL(9,6),
 		@LongitudDomicilio		DECIMAL(9,6),
+		@DomicilioAproximado	BIT				= 0,	-- 1 = Google solo ubicó la calle
 		@Domicilio				GEOGRAPHY,
 		@RespuestaRiesgoGeo		BIT,				-- NULL = sin responder
 		@IdObservacionMarcaje	TINYINT,
@@ -87,7 +89,7 @@ BEGIN
 		IF @Ejecucion = 1
 		BEGIN
 			--------------------------------------------------------------------------------------------------------------
-			-- 2. DOMICILIO DEL AP Y TOLERANCIA (PENDIENTE P-10)
+			-- 2. DOMICILIO DEL AP Y TOLERANCIA
 			--------------------------------------------------------------------------------------------------------------
 			SELECT @ToleranciaMetros = CASE WHEN Valor <> '' AND Valor NOT LIKE '%[^0-9]%' THEN CONVERT(INT, Valor) END
 			FROM dbo.tbl_Catalogo_Parametros WITH (NOLOCK)
@@ -95,7 +97,7 @@ BEGIN
 
 			SET @ToleranciaMetros = ISNULL(@ToleranciaMetros, 200);
 
-			SELECT @LatitudDomicilio = Latitud, @LongitudDomicilio = Longitud
+			SELECT @LatitudDomicilio = Latitud, @LongitudDomicilio = Longitud, @DomicilioAproximado = Aproximado
 			FROM [Calibrador].[Fn_DomicilioAP](@RegistroTraspasoId);
 
 			IF @LatitudDomicilio IS NOT NULL
@@ -155,7 +157,8 @@ BEGIN
 		@IdObservacionMarcaje															AS IdObservacionMarcaje,
 		@IdDocumentoEvidencia															AS IdDocumentoEvidencia,
 		@Marcaje																		AS Marcaje,
-		@ToleranciaMetros																AS ToleranciaMetros
+		@ToleranciaMetros																AS ToleranciaMetros,
+		@DomicilioAproximado															AS DomicilioAproximado
 	WHERE @Ejecucion = 1;
 
 	-- RS3 Documentos

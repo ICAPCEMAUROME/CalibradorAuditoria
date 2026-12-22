@@ -7,10 +7,10 @@ GO
 	Pedido		: 26021 Calibrador › Auditoría, tareas C.4.3 y C.4.4. Probar las coordenadas (scripts 29, 30, 31 y 21)
 				  y el marcaje, finalizar y reabrir (22, 23 y 24). NO se libera. SOLO DESA.
 	Seguro		: los bloques 2 y 3 escriben dentro de transacciones que SIEMPRE terminan en ROLLBACK.
-	Antes		: ejecutar 29, 30, 31, 21, 22, 23 y 24, con al menos un folio en la muestra.
+	Antes		: ejecutar 29, 30, 33, 31, 21, 22, 23 y 24, con al menos un folio en la muestra.
 	Cómo		: pon tu nómina en @Nomina (perfil 29 o 1) y corre todo.
-	Espera		: 1. el folio con sus datos reales: la Constancia CURP, si tiene coordenada, a 0 m y 'Coincide con
-					 domicilio'; sin domicilio, todos 'Sin domicilio registrado'.
+	Espera		: 1. el folio con sus datos reales; sin domicilio guardado del AP, todos 'Sin domicilio registrado'.
+					 El domicilio del AP se prueba en C7_Pruebas.sql.
 				  2A. los 9 renglones en 'OK'.
 				  2B. Constancia CURP 25.7853, -100.3010 a 0 m 'Coincide'; si el folio lista INE, a unos 525 m y
 					 'Sin coincidencia'. RS2 con ToleranciaMetros 200.
@@ -84,7 +84,17 @@ BEGIN TRY
 		ON x.IdDocumentoExpediente = e.IdDoc
 	ORDER BY e.IdDoc;
 
-	-- 2B
+	-- 2B. Domicilio del AP de prueba, en el mismo punto que la Constancia CURP
+	DELETE d
+	FROM Calibrador.tbl_DomicilioAP d
+	INNER JOIN Calibrador.tbl_MuestraFolio f ON f.NominaAP = d.NominaAP
+	WHERE f.IdMuestraFolio = @IdMuestraFolio;
+
+	INSERT INTO Calibrador.tbl_DomicilioAP (NominaAP, Direccion, Latitud, Longitud, Resultado)
+	SELECT NominaAP, 'PRUEBA', 25.785259, -100.300980, 'UBICADO'
+	FROM Calibrador.tbl_MuestraFolio
+	WHERE IdMuestraFolio = @IdMuestraFolio;
+
 	EXEC Calibrador.Sps_GeolocalizacionFolio @p_Nomina = @Nomina, @p_IdMuestraFolio = @IdMuestraFolio;
 
 	ROLLBACK TRANSACTION;
