@@ -2,7 +2,7 @@
 
 Pedido 26021, tarea B.5. Del borrón y cuenta nueva a un expediente evaluado por completo. Los datos son reales.
 
-**Sigue en** `Docs/Flujo_Geolocalizacion/`: la pestaña *Geolocalización*, *Finalizar auditoría* y *Reabrir*. El *Reporte de auditorías* todavía muestra datos de ejemplo (flujo D).
+**Sigue en** `Docs/Flujo_Geolocalizacion/`: la pestaña *Geolocalización*, *Finalizar auditoría* y *Reabrir*. El recorrido completo por perfil está en `Docs/QA_Guion_PuntaAPunta.md`, la guía oficial de QA.
 
 ## 0. Limpiar (solo desa)
 

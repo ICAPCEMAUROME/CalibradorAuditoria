@@ -2,7 +2,7 @@
 
 **Objetivo:** que la pestaña *Geolocalización* compare cada captura contra el domicilio real del AP y no contra la Constancia CURP. Cubre HU-07 (CA-01 y CA-02). Reglas y pseudocódigo: SPEC §4.9.
 
-**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 ✅ ejecutada y probada en desa (2026-12-22).** **C.7.1, C.7.3 y C.7.5 ✅ probadas en desa con la clave (2026-12-22).** C.7.4: tolerancia de 30 m (2026-12-23). Sigue el cierre (C.7.6).
+**Estado (2026-12-21):** plan con VoBo, incluido el aviso de la C.7.5. **C.7.2 ✅ ejecutada y probada en desa (2026-12-22).** **C.7.1, C.7.3 y C.7.5 ✅ probadas en desa con la clave (2026-12-22).** C.7.4: tolerancia de 30 m (2026-12-23). **C.7.6 ✅ (2026-12-23): guía de QA al día y P-10 cerrada. C.7 cerrada.**
 
 **Decisión del dev (2026-12-22):** las claves de Geocoding quedan **sin restricción de aplicación**. El dev no tiene acceso a los servidores para sacar la IP de salida, y Google no acepta restricción por sitio web en una clave de servidor. Riesgo aceptado, con dos protecciones: la clave solo sirve para Geocoding y el tope diario la limita. Si después se obtiene la IP (Infraestructura), se agrega sin cambiar código. La C.7.1 va en curso con el dev.
 
@@ -65,7 +65,7 @@ Cada uno con su rollback y su fila en MANIFIESTO. **Orden en desa:** 33, 31, 34,
 **Se prueba:** abrir un folio dos veces. La primera deja `UBICADO` o `CALLE` en la bitácora; la segunda, `GUARDADO`. Sin la clave configurada queda `ERROR` y la pestaña abre.
 
 ### C.7.4 Precisión con domicilios reales
-**✅ 2026-12-23: 30 m** (SPEC §4.9; script 29). **Logra:** saber si 200 m es una tolerancia razonable. **Para qué:** no marcar a un AP por un punto mal ubicado ni dejar pasar una coincidencia real.
+**✅ 2026-12-23: 30 m** (SPEC §4.9; script 29), probada en desa por el dev. **Logra:** saber si 200 m es una tolerancia razonable. **Para qué:** no marcar a un AP por un punto mal ubicado ni dejar pasar una coincidencia real.
 - Abrir unos 20 folios de AP distintos y contar por `Resultado` en la bitácora.
 - Comparar en Google Maps el punto obtenido contra el domicilio de RH.
 - Ajustar `AUD_GEO_TOLERANCIA_METROS` si hace falta; es un dato, no código.

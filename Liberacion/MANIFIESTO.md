@@ -179,3 +179,7 @@ En desa es igual con `environment.desarrollo.ts` y `build:desa:plataforma`.
 | 2026-12-22 | C.7.3 y C.7.5 compiladas y probadas por el dev en desa: la bitácora se guarda bien. Falta la prueba con clave (C.7.1) | C.7.3, C.7.5 |
 | 2026-12-22 | C.7.1 y prueba final en desa con la clave de Geocoding: `UBICADO`/`CALLE`, luego `GUARDADO`. Claves sin restricción de aplicación, por decisión del dev (solo Geocoding y tope diario). Falta la tolerancia de Soluciones (C.7.4) | C.7.1, C.7.3, C.7.4 |
 | 2026-12-23 | C.7.4: tolerancia de 30 m. Soluciones pidió *el mismo domicilio*; el dev fijó 30 m (mismo predio con el margen del GPS). Script 29 con valor inicial 30; en desa, `UPDATE` de una vez | C.7.4 |
+| 2026-12-23 | 29 actualizado en desa a 30 m y probado por el dev. B.6: la prueba del trámite UEAP pasa a QA | C.7.4, B.6 |
+| 2026-12-23 | C.7.6: guía de QA de geolocalización con el domicilio real (casos D-01 a D-05) y 30 m; P-10 cerrada. C.7 cerrada | C.7.6 |
+| 2026-12-23 | 3.1: guion de punta a punta por perfil, `Docs/QA_Guion_PuntaAPunta.md` (guía oficial de QA). Se borra `Docs/QA_Guia_Pruebas_Diseno.md` (queda en el historial de git) | 3.1 |
+| 2026-12-23 | 3.1 revisada por el dev. Documentación al día: PLAN 0.16, SPEC 0.44 | 3.1 |

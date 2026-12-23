@@ -1,6 +1,6 @@
 # PLAN: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.15 (2026-12-21). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
+Versión 0.16 (2026-12-23). Las reglas viven en `SPEC.md`; aquí están el orden, qué logra cada tarea, cómo se prueba y el avance. Sin horas: se registran en Jira.
 
 ## Cómo trabajamos
 
@@ -39,9 +39,9 @@ Versión 0.15 (2026-12-21). Las reglas viven en `SPEC.md`; aquí están el orden
 | 1 | Base de datos | Tablas, catálogos, parámetros y perfiles en desa; la regla del resultado IA comprobada con folios reales | Todas | Historia "Base de datos" | — | ✅ |
 | 2A | Muestreo | El coordinador elige fechas, ve indicadores, configura, genera y reparte la muestra | HU-04 | Historia "Generación de muestreo" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
 | 2B | Revisión documental | El calibrador abre su folio, revisa cada documento y guarda su evaluación | HU-05, HU-06 | Historia "Revisión documental" (sugerida) | — | Esqueleto ✅ (contrato congelado 2026-12-14) · Lógica ✅ |
-| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 antes de liberar | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ✅ (2026-12-18) |
+| 2C | Geolocalización y cierre | Coordenadas y mapa, marcaje, finalizar y reabrir | HU-07; Reabrir de HU-04 | Historia "Geolocalización y cierre" (sugerida) | P-10 ✅ resuelta (C.7) | Esqueleto ✅ · Lógica ✅ (2026-12-18) · Mapa (C.6) ✅ (2026-12-18) |
 | 2D | Reportes | Reporte de auditorías con Excel; las marcas se ven en Consulta general | HU-08; impacto en HU-02 | Historia "Reportes" (sugerida) | — | Esqueleto ✅ · Lógica ✅ (2026-12-21) |
-| 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | ⬜ |
+| 3 | QA y liberación | Recorrido completo por perfil y paquete entregado | Todas | Historia "Pruebas y liberación" (sugerida) | — | 🟡 3.1 ✅; siguen la liberación a QA, 3.2, 3.3 y 3.4 |
 
 Orden: 0 → 1 → esqueletos A → B → C → D. Lógica real A → B → C → D, cuando se pueda. Después, 3.
 
@@ -121,7 +121,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | B.4.4 | 20 real: valida (un apoyo no se evalúa); en una transacción con el folio bloqueado, la evaluación y marca anteriores quedan `Vigente = 0`, inserta las nuevas, *Pendiente* pasa a *En revisión* con su bitácora (D4, D5) | Registrar el juicio del calibrador por documento | `Pruebas/FlujoB/B4_Pruebas_Evaluacion.sql` (deshace lo que escribe) y guardar desde el portal | ✅ probada en desa (2026-12-18) |
 | B.7 | Rotar imágenes en el visor: 90° a cada lado en principal y apoyos; se recuerda mientras el folio está abierto; no cambia el archivo; sin PDF ni video. Solo front (`visor-documento`) | Revisar tomas que llegan de lado | Girar una INE o foto tomada de lado; el zoom sigue funcionando | ✅ probada en el portal (2026-12-18) |
 | B.5 | Pruebas del flujo en desa | Revisión documental funcionando con datos reales | Pruebas de salida y recorrido (`Docs/Flujo_RevisionDocumental/`) | ✅ recorrido completo en desa (2026-12-18) |
-| B.6 ∥ | Corregir `PantallaIAEnum.FORMATO_ENROLAMIENTO` de 26 a 28 en `fcw-tramites`, después de buscar todos sus usos en front, API y SPs. Cambia el comportamiento: UEAP empieza a registrar el Enrolamiento en la IA | Que los folios UEAP nuevos traigan su Enrolamiento (P-33) | Un trámite UEAP nuevo, capturado en desa, guarda el Enrolamiento en la pantalla 28 y la captura termina igual que antes | 🟡 escrita (2026-12-18), falta probar en desa |
+| B.6 ∥ | Corregir `PantallaIAEnum.FORMATO_ENROLAMIENTO` de 26 a 28 en `fcw-tramites`, después de buscar todos sus usos en front, API y SPs. Cambia el comportamiento: UEAP empieza a registrar el Enrolamiento en la IA | Que los folios UEAP nuevos traigan su Enrolamiento (P-33) | Un trámite UEAP nuevo, capturado en desa, guarda el Enrolamiento en la pantalla 28 y la captura termina igual que antes | 🟡 escrita (2026-12-18); la prueba del trámite UEAP la hace QA (2026-12-23) |
 
 **Pruebas de salida (lógica real):**
 - [x] El calibrador solo ve sus folios; los coordinadores, todos; filtros y paginación coinciden con SQL.
@@ -145,7 +145,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | C.4 | Lógica real: cerrar P-10 (domicilio del AP y tolerancia) y agregar su parámetro; geolocalización y marcaje (fuentes de SPEC §4.8); finalizar y reabrir | Detectar documentos capturados lejos del domicilio y cerrar el ciclo del folio | Pruebas de salida de abajo | ✅ C.4.1 a C.4.5 en desa (2026-12-18). Domicilio y tolerancia provisionales (P-10) |
 | C.5 | Pruebas del flujo en desa | Ciclo del folio completo con datos reales | Pruebas de salida y recorrido (`Docs/Flujo_Geolocalizacion/`) | ✅ recorrido completo en desa (2026-12-18) |
 | C.6 | Mapa de la evidencia contra el domicilio del AP, en un componente aparte (`mapa-evidencia`) que recibe los dos puntos: cambiar de proveedor solo toca ese componente. Con Google Maps (decidido por el dev, 2026-12-15). Se hace en cuanto el jefe del dev comparta los datos de P-39, sin orden fijo respecto a C.4 y C.5 | Ver en el mapa qué tan lejos se capturó cada documento (HU-07 CA-03) | Al elegir otra fila se mueven los puntos sin volver a cargar el mapa; carga desde un equipo de Operaciones; si el mapa falla, la tabla y las tarjetas siguen funcionando | ✅ probada en desa (2026-12-18), con las etiquetas y la línea punteada del Figma. Las claves van en `libs/environments` sin commitear |
-| C.7 | Domicilio real del AP con Google Geocoding, una fila por AP con vigencia de 30 días y bitácora (plan en `PLAN_C7.md`, reglas en SPEC §4.9) | Comparar contra el domicilio registrado del AP y no contra la Constancia CURP; cierra la P-10 | Abrir un folio dos veces: la segunda no llama a Google; una nómina sin registro dice *Sin domicilio registrado* | Plan con VoBo. C.7.2 (BD) ✅ probada en desa; C.7.1, C.7.3 y C.7.5 ✅ probadas en desa con la clave; tolerancia de 30 m (C.7.4, 2026-12-23); sigue el cierre (C.7.6) |
+| C.7 | Domicilio real del AP con Google Geocoding, una fila por AP con vigencia de 30 días y bitácora (plan en `PLAN_C7.md`, reglas en SPEC §4.9) | Comparar contra el domicilio registrado del AP y no contra la Constancia CURP; cierra la P-10 | Abrir un folio dos veces: la segunda no llama a Google; una nómina sin registro dice *Sin domicilio registrado* | Plan con VoBo. C.7.2 (BD) ✅ probada en desa; C.7.1, C.7.3 y C.7.5 ✅ probadas en desa con la clave; tolerancia de 30 m (C.7.4); cierre C.7.6 con la guía de QA al día y P-10 cerrada. ✅ (2026-12-23) |
 
 **Pruebas de salida (lógica real):**
 - [x] Las coordenadas coinciden con la BD (fuentes de SPEC §4.8); la evidencia es la fila seleccionada.
@@ -181,7 +181,7 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 
 | # | Tarea | Estado |
 |---|---|---|
-| 3.1 | Guion de prueba de punta a punta por perfil | ⬜ |
+| 3.1 | Guion de prueba de punta a punta por perfil: `Docs/QA_Guion_PuntaAPunta.md`, guía oficial de QA (un usuario que cambia de perfil; reemplaza a la guía de diseño) | ✅ revisado por el dev (2026-12-23) |
 | 3.2 | Corrección de hallazgos de QA | ⬜ |
 | 3.3 | Script de asignación de usuarios a los perfiles nuevos con las nóminas de Operaciones (P-32b) | ⬜ |
 | 3.4 | Paquete de liberación (skill `liberacion-paquete`): scripts en orden, API y micro apps `calibrador` y `fcw-tramites` | ⬜ |
@@ -208,3 +208,4 @@ Folios para la 1.5 (la parte 1 del script los busca): aceptado; rechazado; recap
 | 0.13 | 2026-12-18 | C.6 probada en desa: flujo C cerrado. Sigue la D.4 |
 | 0.14 | 2026-12-21 | D.4 probada en desa. Sigue la D.5 |
 | 0.15 | 2026-12-21 | D.5: flujo D cerrado; los cuatro flujos con lógica real. Sigue la Fase 3 |
+| 0.16 | 2026-12-23 | C.7 cerrada (domicilio real del AP, 30 m, P-10 resuelta). 3.1: guion de punta a punta por perfil, guía oficial de QA. B.6 la prueba QA. Siguen la liberación a QA, 3.2, 3.3 y 3.4 |

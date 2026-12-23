@@ -5,14 +5,15 @@ Pedido 26021. Esta guía sirve para probar, con datos reales de desa, la pantall
 - **Qué incluye:** indicadores, configuración (Editar, Historial, Reutilizar), Generar, tabla Folios, Auto-asignar folios y Muestreo diario por perfil.
 - **Qué no incluye:** la revisión documental del expediente, la geolocalización, el reporte de auditorías y el diseño visual (tienen su propia guía).
 - **Las reglas de negocio** (cómo se eligen los folios, qué se excluye, cómo se reparten por día y por zona) están en `Algoritmo_Muestreo.md`, en esta misma carpeta. Si un resultado no cuadra, se revisa ahí primero.
-- **Los datos ya son reales.** A diferencia de la guía de diseño, aquí no hay folios de ejemplo (`EJ000000001`…): cada muestra que se genera se guarda y gasta sus días y sus folios. Ver **Reiniciar tus pruebas**.
+- **Para el recorrido completo por perfil** se usa `Docs/QA_Guion_PuntaAPunta.md`, la guía oficial de QA; esta guía tiene el detalle de los casos G.
+- **Los datos son reales.** No hay folios de ejemplo (`EJ000000001`…): cada muestra que se genera se guarda y gasta sus días y sus folios. Ver **Reiniciar tus pruebas**.
 
 ---
 
 ## 1. Antes de empezar
 
 ### 1.1 Cambiar de perfil
-Igual que en la guía de diseño: ejecuten `Pruebas/QA/QA_Cambiar_Perfil.sql` en desa (capturen su nómina y el perfil, **anoten el *PerfilOriginal***, cierren sesión y vuelvan a entrar). Para regresar, ejecútenlo con el *PerfilOriginal*.
+Ejecuten `Pruebas/QA/QA_Cambiar_Perfil.sql` en desa (capturen su nómina y el perfil, **anoten el *PerfilOriginal***, cierren sesión y vuelvan a entrar). Para regresar, ejecútenlo con el *PerfilOriginal*.
 
 | Perfil | Qué debe ver en esta pantalla |
 |---|---|

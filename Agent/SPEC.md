@@ -1,6 +1,6 @@
 # SPEC: Pedido 26021, Calibrador › Auditoría
 
-Versión 0.33 (2026-12-17). Borrador para VoBo del dev.
+Versión 0.44 (2026-12-23). Los cuatro flujos con lógica real y probados en desa; Fase 3 (QA y liberación) en curso.
 
 **Cómo se lee:** el diseño base es el DT del arquitecto (`Docs/26021-DefinicionTecnica/`). Este documento **no lo copia**: registra lo que cambia respecto al DT (§2), las decisiones del dev y de negocio (§3), y las reglas de datos ya cerradas (§4 a §7). Si el DT y este SPEC no coinciden, manda este SPEC.
 
@@ -253,8 +253,8 @@ COORDENADAS(folio, documento):
   si g existe:                  -> (g.FechaCreacion, coordenadas de g)
   -> sin fecha ni coordenadas
 
-DOMICILIO(folio):                                        -- PENDIENTE (P-10): dummy, D-C1
-  -> COORDENADAS(folio, Constancia CURP), aunque la IA no la haya analizado
+DOMICILIO(folio):                                        -- C.7 (P-10 resuelta): §4.9
+  -> coordenadas guardadas del domicilio de RH del AP (Fn_DomicilioAP); ya no la Constancia CURP
 
 COMPARAR(documento, domicilio):                          -- D-C2
   si no hay domicilio:          -> sin distancia, Coincide = 0, "Sin domicilio registrado"
@@ -1273,3 +1273,4 @@ El API valida la forma (página ≥ 1, tamaño 10, 25, 50 o 100, observaciones d
 | 0.41 | 2026-12-18 | C.6: mapa de la evidencia con Google Maps, probado en desa; DEC-A09 y P-39 cerradas |
 | 0.42 | 2026-12-21 | D.4 implementada y probada en desa: reporte con datos reales y marcas de Auditoría en Consulta general (§4.7, §10.D) |
 | 0.43 | 2026-12-21 | D.5: recorrido del flujo D en desa; los cuatro flujos cerrados |
+| 0.44 | 2026-12-23 | §4.9 (C.7): domicilio real del AP con Google Geocoding, probado en desa; tolerancia 30 m; P-10 cerrada |
