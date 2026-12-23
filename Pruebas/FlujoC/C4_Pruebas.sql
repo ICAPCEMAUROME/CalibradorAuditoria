@@ -13,7 +13,7 @@ GO
 					 El domicilio del AP se prueba en C7_Pruebas.sql.
 				  2A. los 9 renglones en 'OK'.
 				  2B. Constancia CURP 25.7853, -100.3010 a 0 m 'Coincide'; si el folio lista INE, a unos 525 m y
-					 'Sin coincidencia'. RS2 con ToleranciaMetros 200.
+					 'Sin coincidencia'. RS2 con ToleranciaMetros 30.
 				  3A y 3B. todos los renglones en 'OK' (con tu nómina en perfil 29 o 1: el 3 también reabre).
 	----------------------------------------------------------------------------------------------------------------	*/
 SET NOCOUNT ON;

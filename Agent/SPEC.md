@@ -260,7 +260,7 @@ COMPARAR(documento, domicilio):                          -- D-C2
   si no hay domicilio:          -> sin distancia, Coincide = 0, "Sin domicilio registrado"
   si no hay coordenadas:        -> sin distancia, Coincide = 0, "Sin coincidencia"
   metros = distancia entre los dos puntos (geography), redondeada a entero
-  Coincide = 1 si metros <= AUD_GEO_TOLERANCIA_METROS (200)
+  Coincide = 1 si metros <= AUD_GEO_TOLERANCIA_METROS (30)
   -> "Coincide con domicilio" o "Sin coincidencia"
 ```
 
@@ -347,7 +347,7 @@ El filtro por CP evita ubicar una calle con el mismo nombre en otra colonia o ci
 - `Spp_PrepararDomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`): RS1; RS2 `Direccion VARCHAR(500)`, `CodigoPostal VARCHAR(5)`, **vacío si no hay que llamar a Google**.
 - `Spi_DomicilioAP` (`@p_Nomina`, `@p_IdMuestraFolio`, `@p_Direccion` tal como la entregó el anterior, `@p_Resultado`, `@p_Latitud`, `@p_Longitud`, `@p_Detalle`, `@p_ConsultoGoogle BIT = 1`): solo RS1. `@p_ConsultoGoogle = 0` si no se llegó a llamar (ej. falta la clave).
 
-**Tolerancia:** se queda en 200 m (`AUD_GEO_TOLERANCIA_METROS` en `dbo.tbl_Catalogo_Parametros`, script 29) hasta que Soluciones confirme el valor (C.7.4). Cambiarla es un dato, no código.
+**Tolerancia (2026-12-23, C.7.4): 30 m** (`AUD_GEO_TOLERANCIA_METROS` en `dbo.tbl_Catalogo_Parametros`, script 29). Soluciones respondió que negocio marca coincidencia solo con *el mismo domicilio*. Una coincidencia exacta no se puede medir: el GPS varía de 10 a 50 m y el punto de Google cae en el centro del predio. Por eso el dev fijó 30 m, que equivale al mismo predio con el margen del GPS. Con `CALLE` casi nunca coincidirá; queda así, con el aviso de la C.7.5. Cambiarla es un dato, no código.
 
 **Claves de Geocoding (2026-12-22):** sin restricción de aplicación, por decisión del dev; solo Geocoding API y tope diario. En git `Google:GeocodingApiKey` va vacío; en el servidor la clave va en el `appsettings.json` del sitio (en producción la coloca Infraestructura según el Formato de Liberación). También se puede dar con la variable de entorno `Google__GeocodingApiKey`.
 
